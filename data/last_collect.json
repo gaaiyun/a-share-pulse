@@ -1,30 +1,15 @@
 {
  "date": "2026-12-01",
- "at": "2026-12-01 18:43",
- "wave": "close",
+ "at": "2026-12-02 08:42",
+ "wave": "morning",
  "next": "2026-12-02",
- "ok": 15,
+ "ok": 14,
  "total": 15,
  "steps": [
   {
    "step": "指数日线",
    "ok": true,
    "sec": 5.3
-  },
-  {
-   "step": "乐咕估值与宽度",
-   "ok": true,
-   "sec": 15.6
-  },
-  {
-   "step": "两融账户",
-   "ok": true,
-   "sec": 10.2
-  },
-  {
-   "step": "国债收益率",
-   "ok": true,
-   "sec": 3.8
   },
   {
    "step": "涨停池回填",
@@ -52,11 +37,6 @@
    "sec": 2.9
   },
   {
-   "step": "上交所宽基ETF份额",
-   "ok": true,
-   "sec": 12.4
-  },
-  {
    "step": "赚钱效应(乐咕)",
    "ok": true,
    "sec": 0.8
@@ -80,6 +60,26 @@
    "step": "全市场聚合",
    "ok": true,
    "sec": 2.1
+  },
+  {
+   "step": "两融账户",
+   "ok": true,
+   "sec": 12.2
+  },
+  {
+   "step": "乐咕估值与宽度",
+   "ok": false,
+   "err": "RuntimeError: ebs: \"['股债利差均线'] not in index\""
+  },
+  {
+   "step": "国债收益率",
+   "ok": true,
+   "sec": 4.4
+  },
+  {
+   "step": "上交所宽基ETF份额",
+   "ok": true,
+   "sec": 4.2
   }
  ]
 }
