@@ -16,7 +16,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import akshare as ak
-import numpy as np
 import pandas as pd
 
 from collect import retry, sina_spot, spot_metrics, trade_days
@@ -65,7 +64,6 @@ def snapshot(codes, masks, imap):
            'open_win': round(float((s['iret'] > 0).mean()) * 100, 1)}
     plays = []
     if masks is not None:
-        pos = pd.Series(np.arange(len(codes)), index=codes)
         ir = s.set_index('code')['iret']
         cant = s.set_index('code')['cant']
         for k in PLAY_SHOW:
@@ -101,7 +99,8 @@ def publish(payload):
         Path(d, 'live.json').write_text(json.dumps(payload, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         env = {**os.environ, 'GIT_AUTHOR_NAME': 'a-share-pulse-bot', 'GIT_AUTHOR_EMAIL': 'a-share-pulse-bot@users.noreply.github.com',
                'GIT_COMMITTER_NAME': 'a-share-pulse-bot', 'GIT_COMMITTER_EMAIL': 'a-share-pulse-bot@users.noreply.github.com'}
-        run = lambda *c: subprocess.run(c, cwd=d, env=env, check=True, capture_output=True)
+        def run(*c):
+            return subprocess.run(c, cwd=d, env=env, check=True, capture_output=True)
         run('git', 'init', '-q', '-b', 'live')
         run('git', 'add', 'live.json')
         run('git', 'commit', '-q', '-m', 'chore(盘中): 快照')

@@ -126,10 +126,10 @@ def _spread(sig, ret, ok):
 def day_stats(b, i):
     """交易日 i 的全市场聚合。所有分组都只用 i 之前（含信号日）已知的数据。"""
     rec = {'date': str(b.dates[i])}
-    O, H, C, P = b.open[i], b.high[i], b.close[i], b.pre_close[i]
+    OP, H, C, P = b.open[i], b.high[i], b.close[i], b.pre_close[i]
     ok = b.elig(i)
     with np.errstate(invalid='ignore', divide='ignore'):
-        iret = C / O - 1
+        iret = C / OP - 1
         rec['open_win'] = float(np.mean(iret[ok] > 0)) * 100 if ok.any() else np.nan
         rec['open_ret'] = float(nanmean(iret[ok])) * 100
         rec['fade'] = float(nanmean((C / H - 1)[ok])) * 100
@@ -138,7 +138,7 @@ def day_stats(b, i):
     if i >= 2:
         s, b1 = i - 2, i - 1
         with np.errstate(invalid='ignore', divide='ignore'):
-            r = O * (b.close[b1] / P) / b.open[b1] - 1  # 卖出价按除权比例还原
+            r = OP * (b.close[b1] / P) / b.open[b1] - 1  # 卖出价按除权比例还原
         can = (np.nan_to_num(b.cant[b1]) == 0) & (b.open[b1] > 0) & ~np.isnan(r)
         for k, m in play_masks(b, s).items():
             x = r[m & can]
@@ -148,8 +148,8 @@ def day_stats(b, i):
     # ---- 今天开盘买、收盘浮盈：昨天选股，反映今天的体感（还没扣成本，也还不能卖）
     if i >= 1:
         with np.errstate(invalid='ignore', divide='ignore'):
-            q = C / O - 1
-        can = (np.nan_to_num(b.cant[i]) == 0) & (O > 0) & ~np.isnan(q)
+            q = C / OP - 1
+        can = (np.nan_to_num(b.cant[i]) == 0) & (OP > 0) & ~np.isnan(q)
         for k, m in play_masks(b, i - 1).items():
             x = q[m & can]
             rec['q_' + k] = float(x.mean()) * 100 if len(x) >= 3 else np.nan

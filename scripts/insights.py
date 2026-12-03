@@ -90,7 +90,8 @@ def funnel(md):
     for k, lab in ((1, '首板→2板'), (2, '2板→3板'), (3, '3板→4板'), (4, '4板及以上→再板')):
         p, n = md[f'fp{k}'], md[f'fn{k}']
         # 家数加权：小样本的日子不该和 50 只的日子同权
-        wavg = lambda a, b: rd((a * b).sum() / b[a.notna()].sum(), 1) if b[a.notna()].sum() else None
+        def wavg(a, b):
+            return rd((a * b).sum() / b[a.notna()].sum(), 1) if b[a.notna()].sum() else None
         out.append({'label': lab, 'today': rd(p.iloc[-1], 0), 'n': rd(n.iloc[-1], 0), 'm20': wavg(p.tail(20), n.tail(20)),
                     'y1': wavg(p.tail(250), n.tail(250)), 'all': wavg(p, n)})
     return out
@@ -318,11 +319,10 @@ def sayings(m, md, piv, ma, bn):
     r = sh.pct_change()
     down5 = (r < 0).rolling(5).sum() == 5
     up5 = (r > 0).rolling(5).sum() == 5
-    q = lambda s, a: s.rolling(250, min_periods=120).quantile(a)
+    def q(s, a):
+        return s.rolling(250, min_periods=120).quantile(a)
     bal = ma.drop_duplicates('日期', keep='last').set_index('日期')['融资余额'].reindex(idx).ffill() if ma is not None else pd.Series(np.nan, index=idx)
     mdx = md.reindex(idx)
-    micro = (1 + m['micro_ret'].fillna(0) / 100).cumprod()
-    rel20 = (micro / micro.shift(20) - 1) - (hs / hs.shift(20) - 1)
     hs_r = hs.pct_change()
     B = bn.drop_duplicates('date', keep='last').set_index('date')['below_net_asset_ratio'].reindex(idx).ffill() if bn is not None else pd.Series(np.nan, index=idx)
     items = [

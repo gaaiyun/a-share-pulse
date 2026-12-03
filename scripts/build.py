@@ -129,6 +129,12 @@ def forward(series_close, h):
     return series_close.shift(-h) / series_close - 1
 
 
+def known_extreme(series, q=.9, min_periods=120):
+    """当日数值是否达到“截至当日”的历史 q 分位。门槛只用当日及以前的数据，前 min_periods 天不判。"""
+    s = pd.Series(series, dtype=float)
+    return s >= s.expanding(min_periods=min_periods).quantile(q)
+
+
 def base_rate(mask, fwd):
     x = fwd[mask].dropna()
     if len(x) < 15:
@@ -372,7 +378,7 @@ def main():
         r = hl.iloc[-1]
         net20 = hl['high20'] - hl['low20']
         f5 = hl['close'].shift(-5) / hl['close'] - 1
-        extreme = hl['low20'] >= hl['low20'].quantile(.9)
+        extreme = known_extreme(hl['low20'])
         breadth = {'date': str(r['date']), 'high20': int(r['high20']), 'low20': int(r['low20']), 'high60': int(r['high60']),
                    'low60': int(r['low60']), 'high120': int(r['high120']), 'low120': int(r['low120']),
                    'low20_p': hist_pct(hl['low20'], r['low20']), 'net20_p': hist_pct(net20, net20.iloc[-1]),
@@ -518,7 +524,8 @@ def main():
         for tr, codes in track_of.groupby(track_of).groups.items():
             a = amt[list(codes)].sum(axis=1, min_count=1)
             sv = sh[list(codes)].sum(axis=1)
-            d = lambda k: rd(a.iloc[-1] - a.iloc[-1 - k], 1) if len(a) > k else None
+            def d(k, a=a):
+                return rd(a.iloc[-1] - a.iloc[-1 - k], 1) if len(a) > k else None
             etf['tracks'][tr] = {'shares': rd(sv.iloc[-1]), 'aum': rd(a.iloc[-1], 0), 'd1': d(1), 'd5': d(5), 'd20': d(20),
                                  'series': [rd(x, 1) for x in flow[list(codes)].sum(axis=1, min_count=1)]}
         if pmap:
@@ -712,7 +719,7 @@ def takeaways(D):
         s = f"{b['date']} 创 20 日新高 {b['high20']} 家、新低 {b['low20']} 家（新低数处于近两年 {b['low20_p']:.0f}% 分位）。"
         if b['low20_p'] and b['low20_p'] >= 90 and b['after_extreme_low']:
             x = b['after_extreme_low']
-            s += f" 近两年新低数处在前 10% 的 {x['n']} 天里，上证此后 5 日上涨概率 {x['win']:.0f}%、中位数 {fmt_pct(x['med'], 2)}——普跌之后短线反抽并不少见，但样本只有两年。"
+            s += f" 新低数达到当时已知历史前 10% 的 {x['n']} 天里，上证此后 5 日上涨概率 {x['win']:.0f}%、中位数 {fmt_pct(x['med'], 2)}——普跌之后短线反抽并不少见，但样本只有两年。"
         out.append({'tag': '新高新低', 'text': s})
 
     et = D['etf']
