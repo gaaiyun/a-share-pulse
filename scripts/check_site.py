@@ -304,6 +304,25 @@ def check_factor_audit(model, html, problems):
         problems.append('因子体检含多余字段')
 
 
+def check_formula_recalc(model, html, problems):
+    """选股模型「挖掘公式复查」：只放条数、白话类名和区间，不含公式文本或内部列名。"""
+    block = ((model or {}).get('models') or {}).get('formula_recalc')
+    if not block:
+        return
+    if 'id="m_fml"' not in html:
+        problems.append('首页缺少挖掘公式复查')
+    if set(block) - {'updated', 'total', 'counts', 'covered', 'long_new', 'themes', 'best', 'matched'}:
+        problems.append('挖掘公式复查含多余字段')
+    if any(set(t) - {'name', 'n'} for t in block.get('themes') or []):
+        problems.append('挖掘公式复查含多余字段')
+    text = normalize('\n'.join(lab_strings(block)))
+    for label, pattern in LAB_FORBIDDEN.items():
+        if re.search(pattern, text, re.I):
+            problems.append(f'挖掘公式复查含禁用内容（{label}）')
+    if re.search(r'[$()]|seed\d|' + FACTOR_INTERNAL, '\n'.join(t.get('name', '') for t in block.get('themes') or [])):
+        problems.append('挖掘公式复查含公式文本或内部列名')
+
+
 def check_best(model, html, problems):
     """选股模型「当前最好的组合、模型与因子」：只放聚合数字，不含内部实验编号、证券代码或名称。"""
     best = ((model or {}).get('models') or {}).get('best')
@@ -415,6 +434,7 @@ def main():
     check_script(html, 'index.html', problems)
     check_best(D.get('model'), html, problems)
     check_factor_audit(D.get('model'), html, problems)
+    check_formula_recalc(D.get('model'), html, problems)
     check_lab_artifacts(html, problems)
     for p in problems:
         print('[FAIL]', p)

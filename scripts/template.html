@@ -526,6 +526,7 @@ section > .plate{margin-top:28px}
       <h3>手工因子体检</h3><p class="sub" id="m_fac_sub"></p>
       <div class="scroll"><table class="yt mt bst" id="m_fac_top"></table></div>
       <details class="more"><summary id="m_fac_more"></summary><div class="scroll"><table class="yt mt bst" id="m_fac_all"></table></div></details>
+      <p class="sub" id="m_fml" style="margin:10px 0 0" hidden></p>
       <p class="sub" style="margin:10px 0 0">口径：每周一个截面，非 ST、非停牌、上市满 120 日；周五收盘出信号，下一交易日进场，持有 5 日。“值大一端”“值小一端”是因子值最大、最小的五分之一相对全体股票的年化差，没扣交易成本。显著性用重叠样本修正后的 t 值，并对全部因子一起做多重检验校正。因子按原始方向报告，不按结果翻转。这是样本内的描述，回测期被反复看过，往后要打折。</p>
     </div>
     <div class="card" style="margin-top:18px" id="m_small" hidden>
@@ -864,6 +865,18 @@ function texts() {
       $('m_fac_top').append(...body(lead));
       $('m_fac_more').textContent = '全部 ' + FA.total + ' 个因子';
       $('m_fac_all').append(...body(FA.rows));
+    }
+    const FM = MM.formula_recalc;
+    if (FM && FA) {
+      // 自动挖掘公式的复查（聚合统计；只有条数和白话类名，没有公式文本）
+      const c = FM.counts;
+      let s = '自动挖掘的价量公式另做了一次复查（更新于 ' + FM.updated + '）：按公式文本独立重算 ' + FM.total + ' 条，和挖掘时存下的取值对账，'
+        + FM.matched[1] + ' 组里 ' + FM.matched[0] + ' 组几乎完全一致。放到上面同一把尺子上，能单独做多头的 ' + c['可做多头'] + ' 条，只适合排除的 '
+        + c['只适合排除'] + ' 条，信息弱 ' + c['信息弱'] + ' 条，切不开 ' + c['分组退化'] + ' 条，样本外不满三年 ' + c['样本不足'] + ' 条。';
+      if (FM.long_new) s += '能做多头的里面有 ' + FM.long_new + ' 条和上表任何一个因子的相似度都不到 0.7，说的是：'
+        + FM.themes.map(t => t.name + '（' + t.n + ' 条）').join('、') + '；较好一端每年比全体多 ' + FM.best[0].toFixed(1) + '–' + FM.best[1].toFixed(1)
+        + ' 个点，没扣成本，而且都偏向成交少或波动小的股票。放进十只组合有没有用还没检验，目前没有采用。';
+      $('m_fml').textContent = s; $('m_fml').hidden = false;
     }
     if (MM.board) {
       $('m_board_sub').textContent = '同一套滚动样本外口径，按信息比率排序；包括没成立的和还在跑的。累计登记试验 ' + MM.board.n_trials + ' 次，排在前面的有选择偏差';
