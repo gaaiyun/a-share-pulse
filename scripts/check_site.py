@@ -277,6 +277,33 @@ def check_lab(html, payload, home=''):
 BEST_INTERNAL = r'C1|R1|PVPLUS|PVW|NN3T1|FAC1|EVT_|MIX\w|AWF|DL10|B4060|EQ4|袖|影子'
 
 
+FACTOR_INTERNAL = r'[a-z]{2,}_[a-z0-9]+|\b(?:ret|vol|turn|amt|mf|zt|dt|max|skew)\d+\b|NN3|R1\b'
+
+
+def check_factor_audit(model, html, problems):
+    """选股模型「手工因子体检」：只放聚合数字和白话名称，不含内部列名、证券代码或名称。"""
+    audit = ((model or {}).get('models') or {}).get('factor_audit')
+    if not audit:
+        return
+    if 'id="m_fac"' not in html:
+        problems.append('首页缺少因子体检')
+    text = normalize('\n'.join(lab_strings(audit)))
+    for label, pattern in LAB_FORBIDDEN.items():
+        if re.search(pattern, text, re.I):
+            problems.append(f'因子体检含禁用内容（{label}）')
+    shown = '\n'.join(str(r.get(k, '')) for r in audit.get('rows') or [] for k in ('name', 'family', 'verdict'))
+    if re.search(FACTOR_INTERNAL, shown):
+        problems.append('因子体检含内部列名')
+    names = stock_name_pattern()
+    if any(names.search(re.sub(r'[ \t　]+', '', line)) for line in text.splitlines()):
+        problems.append('因子体检含禁用内容（证券名称）')
+    allowed = {'name', 'family', 'ic', 'ic_t', 'top', 'top_t', 'bottom', 'bottom_t', 'q', 'verdict', 'unique'}
+    if any(set(r) - allowed for r in audit.get('rows') or []):
+        problems.append('因子体检含多余字段')
+    if set(audit) - {'updated', 'periods', 'counts', 'unique', 'total', 'rows'}:
+        problems.append('因子体检含多余字段')
+
+
 def check_best(model, html, problems):
     """选股模型「当前最好的组合、模型与因子」：只放聚合数字，不含内部实验编号、证券代码或名称。"""
     best = ((model or {}).get('models') or {}).get('best')
@@ -387,6 +414,7 @@ def main():
             problems.append('Agent 研究产物没有脱敏')
     check_script(html, 'index.html', problems)
     check_best(D.get('model'), html, problems)
+    check_factor_audit(D.get('model'), html, problems)
     check_lab_artifacts(html, problems)
     for p in problems:
         print('[FAIL]', p)
