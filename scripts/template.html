@@ -875,7 +875,13 @@ function texts() {
         + c['只适合排除'] + ' 条，信息弱 ' + c['信息弱'] + ' 条，切不开 ' + c['分组退化'] + ' 条，样本外不满三年 ' + c['样本不足'] + ' 条。';
       if (FM.long_new) s += '能做多头的里面有 ' + FM.long_new + ' 条和上表任何一个因子的相似度都不到 0.7，说的是：'
         + FM.themes.map(t => t.name + '（' + t.n + ' 条）').join('、') + '；较好一端每年比全体多 ' + FM.best[0].toFixed(1) + '–' + FM.best[1].toFixed(1)
-        + ' 个点，没扣成本，而且都偏向成交少或波动小的股票。放进十只组合有没有用还没检验，目前没有采用。';
+        + ' 个点，没扣成本，而且都偏向成交少或波动小的股票。';
+      const R = FM.recheck;
+      if (FM.long_new && R) s += '扣掉规模、成交额、波动这一族之后，' + R.of + ' 条里还有 ' + R.kept + ' 条过线'
+        + (R.delta ? '；放进十只组合（扣成本）对同池随机十只每年多 ' + R.delta[0].toFixed(1) + '–' + R.delta[1].toFixed(1) + ' 个点，区间'
+          + (R.clear ? '有 ' + R.clear + ' 条整体在零以上' : '都跨零') + '，和价量模型的周收益相关 ' + R.pv_corr[0].toFixed(2) + '–' + R.pv_corr[1].toFixed(2) : '')
+        + (R.candidates ? '，其中 ' + R.candidates + ' 条进了组合候选。' : '，目前没有采用。');
+      else if (FM.long_new) s += '放进十只组合有没有用还没检验，目前没有采用。';
       $('m_fml').textContent = s; $('m_fml').hidden = false;
     }
     if (MM.board) {

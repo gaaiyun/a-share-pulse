@@ -32,6 +32,11 @@ class FormulaRecalcCheckTest(unittest.TestCase):
         self.assertTrue(problems(dict(CLEAN, themes=[dict(name='成交量水平低', n=2, formula='x')])))
         self.assertTrue(problems(CLEAN, html='<p></p>'))
 
+    def test_recheck_allows_only_counts_and_ranges(self):
+        ok = dict(of=7, kept=4, clear=0, delta=[2.1, 11.0], pv_corr=[.64, .69], candidates=0)
+        self.assertEqual(problems(dict(CLEAN, recheck=ok)), [])
+        self.assertTrue(problems(dict(CLEAN, recheck=dict(ok, formulas=['x']))))
+
 
 if __name__ == '__main__':
     unittest.main()
