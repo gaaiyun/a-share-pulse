@@ -211,6 +211,8 @@ tbody tr:hover td{background:var(--panel2)}
 .spec div{padding:7px 0;border-top:1px solid var(--line)}
 .spec dt{color:var(--ink3);font-size:12.5px}.spec dd{margin:0;color:var(--ink2)}
 .mt td,.mt th{white-space:nowrap}.mt td:first-child{font-family:var(--cjk)}
+.bst td:first-child{white-space:normal;min-width:190px;max-width:300px}.bst td:first-child span{display:block;color:var(--ink3);font-size:12px;line-height:1.5}
+@media(max-width:640px){.bst td:first-child{min-width:124px;max-width:150px}}
 .tx{width:100%}.tx td,.tx th{text-align:left;vertical-align:top;line-height:1.65;font-size:13.5px;color:var(--ink2)}
 .tx td:first-child{white-space:nowrap;color:var(--ink)}
 .ck td:last-child{white-space:nowrap}
@@ -515,6 +517,11 @@ section > .plate{margin-top:28px}
     <div class="sh"><span class="no">10</span><h2>选股模型</h2></div>
     <dl class="spec" id="m_spec"></dl>
     <div class="card" style="margin-top:18px"><h3>模型一览</h3><p class="sub" id="m_tb_sub"></p><div class="scroll"><table class="yt mt" id="m_table"></table></div></div>
+    <div class="card" style="margin-top:18px" id="m_best" hidden>
+      <h3>当前最好的组合、模型与因子</h3><p class="sub" id="m_best_sub"></p>
+      <div id="m_best_groups"></div>
+      <p class="sub" id="m_best_note" style="margin:10px 0 0"></p>
+    </div>
     <div class="card" style="margin-top:18px" id="m_small" hidden>
       <h3>小资金十只组合</h3><p class="sub" id="m_small_sub"></p>
       <div class="scroll"><table class="yt mt" id="m_small_tiers"></table></div>
@@ -804,6 +811,31 @@ function texts() {
       h('tbody', null, MM.order.map(k => { const s = MM.stats[k], m = MM.meta[k];
         return h('tr', null, h('td', null, m.name), h('td', {class: 'c'}, h('b', {class: cls(s.ex)}, p1(s.ex))), h('td', {class: 'c'}, s.ir.toFixed(2)), h('td', {class: 'c'}, p1(s.ex_mdd)),
           h('td', {class: 'c ' + cls(s.ex_1923)}, p1(s.ex_1923)), h('td', {class: 'c ' + cls(s.ex_2426)}, p1(s.ex_2426)), h('td', {class: 'c'}, s.win_years), h('td', {class: 'c'}, p1(s.cagr)), h('td', {class: 'c'}, s.sharpe == null ? '—' : s.sharpe.toFixed(2)), h('td', {class: 'c'}, p1(s.mdd)), h('td', {class: 'c'}, m.expect), h('td', {style: 'font-family:var(--cjk);color:var(--ink2)'}, m.status)); })));
+    const BE = MM.best;
+    if (BE) {
+      // 当前最好的组合、模型与因子（私有研究导出的聚合统计；数字已是百分数）
+      $('m_best').hidden = false;
+      $('m_best_sub').textContent = BE.sub + '回测期 ' + BE.period[0] + ' 至 ' + BE.period[1] + '，更新于 ' + BE.updated + '。';
+      $('m_best_note').textContent = BE.note;
+      const f2 = (v) => v == null ? '—' : v.toFixed(2), q1 = (v) => v == null ? '—' : pct(v, 1), pp = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
+      const txt = 'font-family:var(--cjk);text-align:left';
+      $('m_best_groups').append(...BE.groups.flatMap(g => {
+        const corr = g.rows.some(r => r.corr_pv != null);
+        const head = ['名称', '状态', '年化', '夏普', '最大回撤', '最差自然年', '对照', '每年差几个点（5%–95%）', ...(corr ? ['与价量模型相关'] : [])];
+        return [h('h3', {style: 'margin-top:20px;font-size:15px'}, g.title), h('p', {class: 'sub'}, g.lede + '（' + g.unit + '）'),
+          h('div', {class: 'scroll'}, h('table', {class: 'yt mt bst'},
+            h('thead', null, h('tr', null, ...head.map((x, i) => h('th', i === 1 || i === 6 ? {style: 'text-align:left'} : null, x)))),
+            h('tbody', null, g.rows.map(r => h('tr', r.ref ? {style: 'color:var(--ink2)'} : null,
+              h('td', null, r.ref ? r.name : h('b', null, r.name), h('span', null, r.desc)),
+              h('td', {style: txt + ';color:var(--ink2)'}, r.role),
+              h('td', {class: 'c'}, r.ref ? q1(r.ann) : h('b', null, q1(r.ann))), h('td', {class: 'c'}, f2(r.sharpe)),
+              h('td', {class: 'c'}, q1(r.mdd)), h('td', {class: 'c ' + cls(r.worst)}, q1(r.worst)),
+              h('td', {style: txt}, r.vs ? [h(/^明显/.test(r.vs.verdict) ? 'b' : 'span', /^无/.test(r.vs.verdict) ? {style: 'color:var(--ink3)'} : null, r.vs.verdict),
+                h('span', {style: 'color:var(--ink3)'}, ' · 对' + r.vs.bench)] : '—'),
+              h('td', {class: 'c ' + (r.vs ? cls(r.vs.p50) : 'flat')}, r.vs ? pp(r.vs.p50) + ' [' + pp(r.vs.p05) + ', ' + pp(r.vs.p95) + ']' : '—'),
+              corr ? h('td', {class: 'c'}, f2(r.corr_pv)) : null)))))];
+      }));
+    }
     if (MM.board) {
       $('m_board_sub').textContent = '同一套滚动样本外口径，按信息比率排序；包括没成立的和还在跑的。累计登记试验 ' + MM.board.n_trials + ' 次，排在前面的有选择偏差';
       $('m_board').append(h('thead', null, h('tr', null, ...['模型', '做法', '年化超额', '信息比率', '夏普', '超额回撤', '跑赢年数', '结论'].map(x => h('th', null, x)))),

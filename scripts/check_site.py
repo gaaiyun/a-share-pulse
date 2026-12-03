@@ -274,6 +274,32 @@ def check_lab(html, payload, home=''):
     return problems
 
 
+BEST_INTERNAL = r'C1|R1|PVPLUS|PVW|NN3T1|FAC1|EVT_|MIX\w|AWF|DL10|B4060|EQ4|袖|影子'
+
+
+def check_best(model, html, problems):
+    """选股模型「当前最好的组合、模型与因子」：只放聚合数字，不含内部实验编号、证券代码或名称。"""
+    best = ((model or {}).get('models') or {}).get('best')
+    if not best:
+        return
+    if 'id="m_best"' not in html:
+        problems.append('首页缺少最好组合榜单')
+    text = normalize('\n'.join(lab_strings(best)))
+    for label, pattern in LAB_FORBIDDEN.items():
+        if re.search(pattern, text, re.I):
+            problems.append(f'最好组合榜单含禁用内容（{label}）')
+    if re.search(BEST_INTERNAL, text):
+        problems.append('最好组合榜单含内部实验编号')
+    names = stock_name_pattern()
+    if any(names.search(re.sub(r'[ \t　]+', '', line)) for line in text.splitlines()):
+        problems.append('最好组合榜单含禁用内容（证券名称）')
+    for g in best.get('groups') or []:
+        for r in g.get('rows') or []:
+            if set(r) - {'name', 'desc', 'role', 'ref', 'ann', 'sharpe', 'mdd', 'worst', 'corr_pv', 'vs'}:
+                problems.append('最好组合榜单含多余字段')
+                return
+
+
 def check_script(html, label, problems):
     scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
     if not scripts:
@@ -360,6 +386,7 @@ def main():
             r'5070|GPU|CUDA|tokens|\bHTTP\b|断点|重放|worker|supervisor')):
             problems.append('Agent 研究产物没有脱敏')
     check_script(html, 'index.html', problems)
+    check_best(D.get('model'), html, problems)
     check_lab_artifacts(html, problems)
     for p in problems:
         print('[FAIL]', p)
