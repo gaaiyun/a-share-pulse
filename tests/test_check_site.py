@@ -37,6 +37,14 @@ class FormulaRecalcCheckTest(unittest.TestCase):
         self.assertEqual(problems(dict(CLEAN, recheck=ok)), [])
         self.assertTrue(problems(dict(CLEAN, recheck=dict(ok, formulas=['x']))))
 
+    def test_recheck_rows_allow_ic_but_not_formula_text(self):
+        row = dict(name='成交量起伏小', ic=-.046, ic_t=-9.6, ic_res=-.021, ic_res_t=-6.7, verdict='可做多头', delta=11.0)
+        ok = dict(of=7, kept=4, clear=0, delta=[2.1, 11.0], pv_corr=[.64, .69], candidates=0, rows=[row])
+        self.assertEqual(problems(dict(CLEAN, recheck=ok)), [])
+        self.assertTrue(problems(dict(CLEAN, recheck=dict(ok, rows=[dict(row, formula='Std($volume,40d)')]))))
+        self.assertTrue(problems(dict(CLEAN, recheck=dict(ok, rows=[dict(row, name='Std($volume,40d)')]))))
+        self.assertTrue(problems(dict(CLEAN, recheck=dict(ok, rows=[dict(row, name='turn20 起伏')]))))
+
 
 if __name__ == '__main__':
     unittest.main()

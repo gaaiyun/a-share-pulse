@@ -527,6 +527,7 @@ section > .plate{margin-top:28px}
       <div class="scroll"><table class="yt mt bst" id="m_fac_top"></table></div>
       <details class="more"><summary id="m_fac_more"></summary><div class="scroll"><table class="yt mt bst" id="m_fac_all"></table></div></details>
       <p class="sub" id="m_fml" style="margin:10px 0 0" hidden></p>
+      <div class="scroll" id="m_fml_wrap" hidden><table class="yt mt bst" id="m_fml_tb"></table></div>
       <p class="sub" style="margin:10px 0 0">口径：每周一个截面，非 ST、非停牌、上市满 120 日；周五收盘出信号，下一交易日进场，持有 5 日。“值大一端”“值小一端”是因子值最大、最小的五分之一相对全体股票的年化差，没扣交易成本。显著性用重叠样本修正后的 t 值，并对全部因子一起做多重检验校正。因子按原始方向报告，不按结果翻转。这是样本内的描述，回测期被反复看过，往后要打折。</p>
     </div>
     <div class="card" style="margin-top:18px" id="m_small" hidden>
@@ -851,12 +852,12 @@ function texts() {
       $('m_fac_sub').textContent = '把手工构造的 ' + FA.total + ' 个因子放到同一把尺子上（' + FA.periods + ' 个周截面，更新于 ' + FA.updated + '）：能单独做多头的 '
         + c['可做多头'] + ' 个，只适合用来排除股票的 ' + c['只适合排除'] + ' 个，信息弱的 ' + c['信息弱'] + ' 个，多数股票取零、五分位切不开的 ' + c['分组退化']
         + ' 个。彼此高度相似的算一个，去重后剩 ' + FA.unique + ' 个。预测相关性高不等于做多能赚钱：不少因子的信息集中在该回避的那一端。';
-      const head = ['因子', '类别', '秩相关 ×100', 't 值', '值大一端年化差', '值小一端年化差', '校正后 q', '判定'];
+      const head = ['因子', '类别', 'IC', 'IC t 值', '值大一端年化差', '值小一端年化差', '校正后 q', '判定'];
       const body = (rows) => [h('thead', null, h('tr', null, ...head.map((x, i) => h('th', i === 1 || i === 7 ? {style: 'text-align:left'} : null, x)))),
         h('tbody', null, rows.map(r => h('tr', r.unique ? null : {style: 'color:var(--ink3)'},
           h('td', null, r.verdict === '可做多头' ? h('b', null, r.name) : r.name, r.unique ? null : h('span', null, '与更强的因子高度相似')),
           h('td', {style: 'font-family:var(--cjk);text-align:left;color:var(--ink2)'}, r.family),
-          h('td', {class: 'c'}, sg(r.ic)), h('td', {class: 'c'}, sg(r.ic_t)),
+          h('td', {class: 'c'}, sg(r.ic, 3)), h('td', {class: 'c'}, sg(r.ic_t)),
           h('td', {class: 'c ' + cls(r.top)}, r.top == null ? '—' : sg(r.top) + '（' + sg(r.top_t) + '）'),
           h('td', {class: 'c ' + cls(r.bottom)}, r.bottom == null ? '—' : sg(r.bottom) + '（' + sg(r.bottom_t) + '）'),
           h('td', {class: 'c'}, r.q == null ? '—' : r.q.toFixed(2)),
@@ -883,6 +884,15 @@ function texts() {
         + (R.candidates ? '，其中 ' + R.candidates + ' 条进了组合候选。' : '，目前没有采用。');
       else if (FM.long_new) s += '放进十只组合有没有用还没检验，目前没有采用。';
       $('m_fml').textContent = s; $('m_fml').hidden = false;
+      if (R?.rows?.length) {
+        // 每条公式一行：白话类名，原始 IC 与扣掉规模、成交额、波动之后的 IC；不放公式文本
+        const sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(d);
+        $('m_fml_tb').append(h('thead', null, h('tr', null, ...['公式类别', '原始 IC', 't 值', '扣风格后 IC', 't 值', '扣风格后判定', '十只组合对随机每年多'].map((x, i) => h('th', i === 0 || i === 5 ? {style: 'text-align:left'} : null, x)))),
+          h('tbody', null, R.rows.map(r => h('tr', null, h('td', null, r.name), h('td', {class: 'c'}, sg(r.ic, 3)), h('td', {class: 'c'}, sg(r.ic_t)),
+            h('td', {class: 'c'}, sg(r.ic_res, 3)), h('td', {class: 'c'}, sg(r.ic_res_t)), h('td', {style: 'font-family:var(--cjk);text-align:left'}, r.verdict),
+            h('td', {class: 'c ' + (r.delta == null ? 'flat' : cls(r.delta))}, r.delta == null ? '—' : sg(r.delta) + ' 个点')))));
+        $('m_fml_wrap').hidden = false;
+      }
     }
     if (MM.board) {
       $('m_board_sub').textContent = '同一套滚动样本外口径，按信息比率排序；包括没成立的和还在跑的。累计登记试验 ' + MM.board.n_trials + ' 次，排在前面的有选择偏差';

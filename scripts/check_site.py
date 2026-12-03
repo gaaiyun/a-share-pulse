@@ -313,8 +313,13 @@ def check_formula_recalc(model, html, problems):
         problems.append('首页缺少挖掘公式复查')
     if set(block) - {'updated', 'total', 'counts', 'covered', 'long_new', 'themes', 'best', 'matched', 'recheck'}:
         problems.append('挖掘公式复查含多余字段')
-    if set(block.get('recheck') or {}) - {'of', 'kept', 'clear', 'delta', 'pv_corr', 'candidates'}:
+    recheck = block.get('recheck') or {}
+    if set(recheck) - {'of', 'kept', 'clear', 'delta', 'pv_corr', 'candidates', 'rows'}:
         problems.append('挖掘公式复查含多余字段')
+    if any(set(r) - {'name', 'ic', 'ic_t', 'ic_res', 'ic_res_t', 'verdict', 'delta'} for r in recheck.get('rows') or []):
+        problems.append('挖掘公式复查含多余字段')
+    if re.search(r'[$()]|seed\d|' + FACTOR_INTERNAL, '\n'.join(str(r.get('name', '')) for r in recheck.get('rows') or [])):
+        problems.append('挖掘公式复查含公式文本或内部列名')
     if any(set(t) - {'name', 'n'} for t in block.get('themes') or []):
         problems.append('挖掘公式复查含多余字段')
     text = normalize('\n'.join(lab_strings(block)))
