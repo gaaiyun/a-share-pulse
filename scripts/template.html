@@ -128,6 +128,7 @@ section>*{grid-column:2;min-width:0}
 .verdict:empty{display:none}
 .grid{display:grid;gap:36px clamp(24px,3vw,44px)}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g32{grid-template-columns:3fr 2fr}.g23{grid-template-columns:2fr 3fr}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ch4{font-size:13px;font-weight:600;margin:0 0 6px;color:var(--ink2);font-family:var(--cjk)}
 section>[style*="margin-top:18px"]{margin-top:36px!important}
 .card{min-width:0;border-top:1px solid var(--line2);padding-top:11px}
 .card .grid .cw{min-width:0}
@@ -540,6 +541,28 @@ section > .plate{margin-top:28px}
       <details class="more"><summary>最近试过的改进</summary><div class="scroll"><table class="tx" id="m_small_tried"></table></div></details>
       <p class="sub" id="m_small_note" style="margin-bottom:0"></p>
     </div>
+    <div class="card" style="margin-top:18px" id="m_budget" hidden>
+      <h3>股票放多少：按回撤上限倒推</h3><p class="sub" id="m_budget_sub"></p>
+      <div class="chart" id="c_budget" style="height:300px" role="img" aria-label="股票类占比与最大回撤"></div>
+      <div class="scroll"><table class="yt mt" id="m_budget_tb"></table></div>
+      <p class="sub" id="m_budget_note" style="margin-bottom:0"></p>
+    </div>
+    <div class="card" style="margin-top:18px" id="m_attr" hidden>
+      <h3>收益从哪来：市场、风格还是选股</h3><p class="sub" id="m_attr_sub"></p>
+      <div class="grid g2">
+        <div><h4 class="ch4">拆成五块（年化，个百分点）</h4><div class="chart" id="c_attr_blocks" style="height:340px" role="img" aria-label="收益拆分柱状图"></div></div>
+        <div><h4 class="ch4">风格那一块里是哪几项</h4><div class="chart" id="c_attr_styles" style="height:340px" role="img" aria-label="风格贡献柱状图"></div></div>
+      </div>
+      <h4 class="ch4" style="margin-top:14px">价量十只分年拆分（年化，个百分点）</h4>
+      <div class="scroll"><table class="yt mt" id="m_attr_years"></table></div>
+      <p class="sub" id="m_attr_note" style="margin-bottom:0"></p>
+    </div>
+    <div class="card" style="margin-top:18px" id="m_fwd" hidden>
+      <h3>前瞻记录：模拟账户对各自的候选池</h3><p class="sub" id="m_fwd_sub"></p>
+      <div class="chart" id="c_fwd" style="height:280px" role="img" aria-label="模拟账户累计超额"></div>
+      <div class="scroll"><table class="yt mt" id="m_fwd_tb"></table></div>
+      <p class="sub" id="m_fwd_note" style="margin-bottom:0"></p>
+    </div>
     <div class="card" style="margin-top:18px" id="agent_research" hidden>
       <h3>新因子与模型改进</h3><p class="sub" id="agent_research_sub"></p>
       <p class="verdict" id="agent_research_verdict" style="margin-bottom:12px"></p>
@@ -918,6 +941,59 @@ function texts() {
       $('m_small_tried').append(h('thead', null, h('tr', null, ...['试了什么', '结果', '结论'].map(x => h('th', null, x)))),
         h('tbody', null, SM.tried.map(r => h('tr', null, h('td', null, r[0]), h('td', {style: 'color:var(--ink2)'}, r[1]), h('td', null, r[2])))));
       $('m_small_note').textContent = SM.note;
+    }
+    const IN = MM.insight;
+    if (IN) {
+      // 回撤预算、收益归因、前瞻记录（私有研究导出的聚合数字，已是百分数）；图在 drawInsight 里画
+      const sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(d), p1x = (v) => v == null ? '—' : v.toFixed(1) + '%';
+      const BU = IN.budget;
+      if (BU?.rows?.length) {
+        const pick = BU.rows.find(r => r.share === BU.chosen), top = BU.rows[BU.rows.length - 1];
+        $('m_budget').hidden = false;
+        $('m_budget_sub').textContent = BU.period[0] + '–' + BU.period[1] + ' 年长段回放、' + BU.paths + ' 条随机路径。假如最多能承受 ' + BU.limit + '% 的回撤，股票类最多放 '
+          + BU.chosen + '%：偏离 10 点就调回时，最坏那条路径回撤 ' + p1x(pick.mdd_worst) + '，中位 ' + p1x(pick.mdd) + '，长段年化 ' + p1x(pick.ann)
+          + '。同样的仓位只在年初调回，最坏会到 ' + p1x(pick.year_worst) + '，所以“偏离就调回”是这个上限成立的前提。放到 ' + top.share + '% 每年多 '
+          + (top.ann - pick.ann).toFixed(1) + ' 个点，最坏回撤深到 ' + p1x(top.mdd_worst) + '。';
+        const over = (v) => v < BU.limit ? h('b', null, p1x(v)) : p1x(v);
+        const head = ['股票类', '长段年化', '2019 起年化', '夏普', '回撤中位', '最坏路径', '2015 股灾', '2018 年', '2022 年', '最差 12 个月', '只年初调回·最坏', '假想熊市'];
+        $('m_budget_tb').append(h('thead', null, h('tr', null, ...head.map(x => h('th', null, x)))),
+          h('tbody', null, BU.rows.map(r => h('tr', r.share === BU.chosen ? {style: 'background:var(--panel2)'} : null,
+            h('td', null, r.share === BU.chosen ? h('b', null, r.share + '%') : r.share + '%'),
+            h('td', {class: 'c'}, p1x(r.ann)), h('td', {class: 'c'}, p1x(r.ann_near)), h('td', {class: 'c'}, r.sharpe.toFixed(2)),
+            h('td', {class: 'c'}, p1x(r.mdd)), h('td', {class: 'c'}, over(r.mdd_worst)),
+            ...[r.crash_2015, r.y2018, r.y2022, r.worst_12m].map(v => h('td', {class: 'c ' + cls(v)}, pct(v, 1))),
+            h('td', {class: 'c'}, over(r.year_worst)), h('td', {class: 'c'}, over(r.shock))))));
+        $('m_budget_note').textContent = BU.note + '加粗的格子超过了 ' + BU.limit + '% 的上限。回测不是预期：这段历史里国债走了长牛，往后股债的搭配效果要打折。';
+      }
+      const AT = IN.attribution;
+      if (AT?.objects?.length) {
+        $('m_attr').hidden = false;
+        const o = AT.objects[0], b = o.blocks, pool = AT.objects.find(x => x.name.startsWith('候选池'));
+        const st = AT.styles.map((n, i) => [n, o.style[i]]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 3);
+        $('m_attr_sub').textContent = AT.period[0] + ' 至 ' + AT.period[1] + '，' + AT.weeks + ' 周。' + o.name + '年化 ' + p1x(o.total) + '，跟大盘走的 '
+          + b[0].toFixed(1) + ' 个点，风格 ' + b[2].toFixed(1) + ' 个点（' + st.map(([n, v]) => n + ' ' + sg(v)).join('、') + '），选股本身只有 '
+          + b[3].toFixed(1) + ' 个点，t 值 ' + o.specific_t.toFixed(2) + '，和零分不开。'
+          + (pool ? '作为对照，' + pool.name + '（不计成本）选股本身是 ' + pool.blocks[3].toFixed(1) + ' 个点，t 值 ' + pool.specific_t.toFixed(2) + '。' : '')
+          + '多数收益来自几项风格暴露，风格逆风的年份会一起往下拉。';
+        const rows = [...AT.blocks, '合计'];
+        $('m_attr_years').append(h('thead', null, h('tr', null, h('th', null, ''), ...AT.years.map(y => h('th', null, y)))),
+          h('tbody', null, rows.map((n, i) => h('tr', i === rows.length - 1 ? {style: 'border-top:1px solid var(--line2)'} : null,
+            h('td', {style: 'font-family:var(--cjk)'}, i === rows.length - 1 ? h('b', null, n) : n),
+            ...AT.yearly[i].map(v => h('td', {class: 'c ' + cls(v)}, i === rows.length - 1 ? h('b', null, sg(v)) : sg(v)))))));
+        $('m_attr_note').textContent = AT.note + '2026 年只到 ' + AT.period[1].slice(5) + '，同样年化。';
+      }
+      const FW = IN.forward;
+      if (FW?.accounts?.length) {
+        $('m_fwd').hidden = false;
+        const A = FW.accounts, last = (a) => a.ex[a.ex.length - 1], win = A.filter(a => last(a) > 0).length;
+        const starts = A.map(a => a.start).sort(), n = A.map(a => a.d.length - 1), end = A.map(a => a.d[a.d.length - 1]).sort().pop();
+        $('m_fwd_sub').textContent = A.length + ' 个账户里 ' + win + ' 个跑赢各自的候选池。起始日 ' + starts[0] + ' 至 ' + starts[starts.length - 1] + '，截至 ' + end
+          + '，各走了 ' + Math.min(...n) + '–' + Math.max(...n) + ' 个交易日。';
+        $('m_fwd_tb').append(h('thead', null, h('tr', null, ...['账户', '起始日', '交易日', '账户累计', '候选池累计', '超额'].map(x => h('th', null, x)))),
+          h('tbody', null, A.map(a => h('tr', null, h('td', null, a.name), h('td', {class: 'c'}, a.start), h('td', {class: 'c'}, a.d.length - 1),
+            h('td', {class: 'c ' + cls(a.nav)}, pct(a.nav, 2)), h('td', {class: 'c ' + cls(a.pool)}, pct(a.pool, 2)), h('td', {class: 'c ' + cls(last(a))}, h('b', null, pct(last(a), 2)))))));
+        $('m_fwd_note').textContent = FW.note;
+      }
     }
     const AR = D.factor_research;
     if (AR?.overview) {
@@ -1460,6 +1536,7 @@ function drawCharts() {
       series: names.map((n, i) => line(n, ET.tracks[n].series, pal[i % pal.length], 1.8))});
   }
   drawModels();
+  guard('模型拆解', drawInsight);
   drawModelLab();
   guard('新图', () => {
     const F = X.feel;
@@ -1523,7 +1600,62 @@ function drawModels() {
     tooltip: {valueFormatter: (v) => v == null ? '—' : mKind === 'ex' ? pct((v - 1) * 100, 1) : v.toFixed(3)},
     yAxis: {axisLabel: {formatter: (v) => mKind === 'ex' ? pct((v - 1) * 100, 0) : v.toFixed(1)}}, series: ser});
 }
-if ($('m_tabs')) $('m_tabs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; [...$('m_tabs').children].forEach(x => x.classList.toggle('on', x === b)); mKind = b.dataset.k; drawModels(); };
+// 回撤预算（仓位—回撤）、收益归因（横向分组柱 + P10–P90 横线）、前瞻记录（累计超额）
+function drawInsight() {
+  const IN = D.model?.models?.insight; if (!IN) return;
+  const ink = css('--ink'), ink2 = css('--ink2'), ink3 = css('--ink3'), ln = css('--line'), s2 = css('--s2'), s3 = css('--s3'), s4 = css('--s4'), up = css('--up');
+  const lg = {top: 0, left: 0, itemWidth: 16, itemHeight: 3, icon: 'path://M0,0 L16,0 L16,3 L0,3 Z', textStyle: {color: ink2, fontSize: 12}};
+  const f1 = (v) => v == null || Number.isNaN(v) ? '—' : (v > 0 ? '+' : '') + v.toFixed(1);
+  const BU = IN.budget;
+  if (BU?.rows?.length) {
+    const R = BU.rows, dot = (w, c, type = 'solid', s = 6) => ({showSymbol: true, symbolSize: s, lineStyle: {width: w, color: c, type}});
+    mk('c_budget', {zoom: false, grid: {top: 44, left: 46, right: 30, bottom: 28}, legend: {...lg, type: 'scroll', right: 0},
+      xAxis: {data: R.map(r => '股票 ' + r.share + '%'), boundaryGap: false},
+      yAxis: {scale: false, max: 0, axisLabel: {formatter: '{value}%'}},
+      tooltip: {valueFormatter: (v) => v == null ? '—' : v.toFixed(1) + '%'},
+      series: [
+        line('回撤中位', R.map(r => r.mdd), ink, 2.4, {...dot(2.4, ink, 'solid', 7),
+          markLine: {silent: true, symbol: 'none', lineStyle: {color: ink3, type: 'dashed'}, label: {color: ink2, fontSize: 11, formatter: (p) => p.name},
+            data: [{yAxis: BU.limit, name: '回撤上限 ' + BU.limit + '%', label: {position: 'insideStartBottom'}}, {xAxis: '股票 ' + BU.chosen + '%', name: '取 ' + BU.chosen + '%', label: {position: 'insideEndTop'}}]}}),
+        line('最坏路径', R.map(r => r.mdd_worst), s2, 1.8, dot(1.8, s2)),
+        line('只年初调回·最坏', R.map(r => r.year_worst), s3, 1.6, dot(1.6, s3, 'dashed')),
+        line('假想熊市', R.map(r => r.shock), ink3, 1.4, dot(1.4, ink3, 'dotted', 5)),
+      ]});
+  }
+  const AT = IN.attribution;
+  if (AT?.objects?.length) {
+    const O = AT.objects, col = [s2, s3, ink3], bw = 8, step = bw * 1.5;
+    const hbar = (cats, vals, bands, tipRow) => ({zoom: false, grid: {top: 30, left: 78, right: 22, bottom: 24},
+      legend: {...lg, icon: 'rect', itemWidth: 10, itemHeight: 10, data: O.map(o => o.name)},
+      xAxis: {type: 'value', boundaryGap: [0, 0], axisLine: {show: false}, axisLabel: {color: ink3, fontSize: 11}, splitLine: {lineStyle: {color: ln}}},
+      yAxis: {type: 'category', data: cats, inverse: true, scale: false, axisLine: {show: true, lineStyle: {color: ln}}, axisTick: {show: false}, axisLabel: {color: ink2, fontSize: 12}, splitLine: {show: false}},
+      tooltip: {axisPointer: {type: 'shadow'}, formatter: (ps) => { const j = ps[0].dataIndex; return cats[j] + O.map((o, i) => '<br>' + o.name + ' ' + tipRow(i, j)).join(''); }},
+      series: [...O.map((o, i) => ({type: 'bar', name: o.name, data: vals(i), barWidth: bw, barGap: '50%', itemStyle: {color: col[i], borderRadius: 2}})),
+        ...(bands ? O.map((o, i) => ({type: 'custom', name: o.name, silent: true, encode: {x: [0, 1], y: 2}, z: 5,
+          data: cats.map((_, j) => { const b = bands(i, j); return b ? [b[0], b[1], j] : [NaN, NaN, j]; }),
+          renderItem: (p, api) => { const lo = api.value(0), hi = api.value(1), j = api.value(2); if (Number.isNaN(lo)) return null;
+            const off = (i - (O.length - 1) / 2) * step, a = api.coord([lo, j]), b = api.coord([hi, j]), y = a[1] + off;
+            const st = {stroke: ink, lineWidth: 1};
+            return {type: 'group', children: [{type: 'line', shape: {x1: a[0], y1: y, x2: b[0], y2: y}, style: st},
+              {type: 'line', shape: {x1: a[0], y1: y - 3, x2: a[0], y2: y + 3}, style: st}, {type: 'line', shape: {x1: b[0], y1: y - 3, x2: b[0], y2: y + 3}, style: st}]}; }})) : [])]});
+    mk('c_attr_blocks', hbar(AT.blocks, (i) => O[i].blocks, (i, j) => O[i].bands[j],
+      (i, j) => { const b = O[i].bands[j]; return f1(O[i].blocks[j]) + (b ? '（P10–P90 ' + f1(b[0]) + ' 至 ' + f1(b[1]) + '）' : ''); }));
+    const order = AT.styles.map((n, k) => k).sort((x, y) => Math.abs(O[0].style[y]) - Math.abs(O[0].style[x]));
+    mk('c_attr_styles', hbar(order.map(k => AT.styles[k]), (i) => order.map(k => O[i].style[k]), null, (i, j) => f1(O[i].style[order[j]])));
+  }
+  const FW = IN.forward;
+  if (FW?.accounts?.length) {
+    const days = [...new Set(FW.accounts.flatMap(a => a.d))].sort();
+    const col = {NN3: ink, 'NN3 小资金': s4, P14: s2, LGB: s3, 'T5 稳进': up, v1: ink3};
+    const ser = FW.accounts.map((a, i) => { const m = Object.fromEntries(a.d.map((d, k) => [d, a.ex[k]]));
+      return line(a.name, days.map(d => m[d] ?? null), col[a.name] || ink3, a.name === 'NN3' ? 2.4 : 1.6, i ? {} : {markLine: {silent: true, symbol: 'none', label: {show: false}, lineStyle: {color: ink3, type: 'dashed'}, data: [{yAxis: 0}]}}); });
+    const lastOf = (n) => { const a = FW.accounts.find(x => x.name === n); return a ? a.ex[a.ex.length - 1] : null; };
+    mk('c_fwd', {zoom: false, grid: {top: 34, right: 18}, legend: {...lg, type: 'scroll', right: 0, formatter: (n) => n + '  ' + pct(lastOf(n), 1)},
+      xAxis: {data: days, axisLabel: {formatter: (v) => v.slice(5)}}, yAxis: {axisLabel: {formatter: '{value}%'}},
+      tooltip: {valueFormatter: (v) => v == null ? '—' : pct(v, 2)}, series: ser});
+  }
+}
+if ($('m_tabs')) $('m_tabs').onclick =(e) => { const b = e.target.closest('button'); if (!b) return; [...$('m_tabs').children].forEach(x => x.classList.toggle('on', x === b)); mKind = b.dataset.k; drawModels(); };
 
 function drawModelLab() {
   const el = $('m_lab_chart'), picker = $('m_lab_groups');

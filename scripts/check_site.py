@@ -353,6 +353,43 @@ def check_best(model, html, problems):
                 return
 
 
+INSIGHT_FIELDS = {
+    '': {'updated', 'attribution', 'budget', 'forward'},
+    'attribution': {'period', 'weeks', 'paths', 'objects', 'blocks', 'styles', 'years', 'yearly', 'note'},
+    'attribution.objects': {'name', 'total', 'blocks', 'bands', 'style', 'specific_t'},
+    'budget': {'period', 'paths', 'limit', 'chosen', 'rows', 'note'},
+    'budget.rows': {'share', 'ann', 'ann_near', 'sharpe', 'mdd', 'mdd_worst', 'mdd_best', 'crash_2015', 'y2018',
+                    'y2022', 'worst_12m', 'year_worst', 'shock'},
+    'forward': {'accounts', 'note'},
+    'forward.accounts': {'name', 'start', 'd', 'ex', 'nav', 'pool'},
+}
+
+
+def check_insight(model, html, problems):
+    """选股模型「股票放多少 / 收益从哪来 / 前瞻记录」：字段白名单，只放聚合数字和白话名称。"""
+    block = ((model or {}).get('models') or {}).get('insight')
+    if not block:
+        return
+    for id_ in ('m_budget', 'm_attr', 'm_fwd', 'c_budget', 'c_attr_blocks', 'c_attr_styles', 'c_fwd'):
+        if f'id="{id_}"' not in html:
+            problems.append(f'首页缺少 {id_}')
+    for path, allowed in INSIGHT_FIELDS.items():
+        node, *rest = [block] if not path else [block] + path.split('.')
+        for key in rest:
+            node = node.get(key) if isinstance(node, dict) else None
+        rows = node if isinstance(node, list) else [node]
+        if any(isinstance(r, dict) and set(r) - allowed for r in rows):
+            problems.append(f'模型拆解含多余字段（{path or "顶层"}）')
+    text = normalize('\n'.join([*lab_strings({k: v for k, v in block.items() if k != 'forward'})]
+                               + [a.get('name', '') for a in (block.get('forward') or {}).get('accounts') or []]
+                               + [(block.get('forward') or {}).get('note', '')]))
+    for label, pattern in LAB_FORBIDDEN.items():
+        if re.search(pattern, text, re.I):
+            problems.append(f'模型拆解含禁用内容（{label}）')
+    if re.search(BEST_INTERNAL, text):
+        problems.append('模型拆解含内部实验编号')
+
+
 def check_script(html, label, problems):
     scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
     if not scripts:
@@ -462,6 +499,7 @@ def main():
     check_best(D.get('model'), html, problems)
     check_factor_audit(D.get('model'), html, problems)
     check_formula_recalc(D.get('model'), html, problems)
+    check_insight(D.get('model'), html, problems)
     check_lab_artifacts(html, problems)
     check_desk(html, problems)
     for p in problems:
