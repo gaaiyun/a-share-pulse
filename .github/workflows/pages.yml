@@ -16,7 +16,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: vault
         run: |
-          if git fetch -q --depth 1 origin vault; then git show FETCH_HEAD:vault.json > site/vault.json; else echo "还没有 vault 分支"; fi
+          if git fetch -q --depth 1 origin vault; then
+            git show FETCH_HEAD:vault.json > site/vault.json
+            if git cat-file -e FETCH_HEAD:desk.json 2>/dev/null; then git show FETCH_HEAD:desk.json > site/desk.json; else echo "vault 分支还没有研究台账"; fi
+          else echo "还没有 vault 分支"; fi
           if git fetch -q --depth 1 origin live; then git show FETCH_HEAD:live.json > site/live.json; else echo "还没有 live 分支"; fi
       - uses: actions/upload-pages-artifact@v3
         with:

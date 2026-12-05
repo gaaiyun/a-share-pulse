@@ -46,5 +46,27 @@ class FormulaRecalcCheckTest(unittest.TestCase):
         self.assertTrue(problems(dict(CLEAN, recheck=dict(ok, rows=[dict(row, name='turn20 起伏')]))))
 
 
+class DeskCheckTest(unittest.TestCase):
+    """研究台账：站内只放解密壳，首页导航有入口；壳里混进台账内容或丢了解密入口都要拦下。"""
+    NAV = '<nav class="toc" id="toc"><a href="lab.html">研究</a><a class="lock2" href="desk.html">研究台账 · 需密码</a></nav>'
+    SHELL = (Path(__file__).resolve().parent.parent / 'scripts' / 'desk.html').read_text(encoding='utf-8')
+
+    def desk(self, index, html):
+        out = []
+        check_site.check_desk(index, out, html)
+        return out
+
+    def test_shell_passes(self):
+        self.assertEqual(self.desk(self.NAV, self.SHELL), [])
+
+    def test_missing_nav_link(self):
+        self.assertTrue(self.desk('<nav class="toc" id="toc"><a href="lab.html">研究</a></nav>', self.SHELL))
+
+    def test_content_in_shell_or_no_decrypt(self):
+        leaked = self.SHELL.replace('</body>', '<script type="application/json" id="wb-data">{}</script></body>')
+        self.assertTrue(self.desk(self.NAV, leaked))
+        self.assertTrue(self.desk(self.NAV, self.SHELL.replace("fetch('desk.json", "fetch('other.json")))
+
+
 if __name__ == '__main__':
     unittest.main()

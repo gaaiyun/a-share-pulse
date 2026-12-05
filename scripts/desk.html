@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>研究台账 · 需要密码</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230e1013'/><path d='M5 22 L12 14 L17 18 L27 7' stroke='%23f0433a' stroke-width='3' fill='none'/></svg>">
+<script>try{var t=localStorage.getItem('asp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* 研究台账的密码页。台账内容加密放在 desk.json（部署时从 vault 分支取，不进 main 的历史），和实操页同一个密码；
+   解开后把页面里的字体换成本地 blob 地址，整页写入。这一页只是壳，不含台账内容。 */
+@font-face{font-family:"WB Cond";src:url(assets/barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light;--paper:#F2F1EC;--ink:#16181B;--ink2:#43474D;--ink3:#6E7279;--rule:#16181B;--hair:#CDCBC2;--crit:#B3301E;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#101418;--ink:#E4E6E9;--ink2:#B2B7BE;--ink3:#848A92;--rule:#E4E6E9;--hair:#2B3138;--crit:#E0644F}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--paper:#101418;--ink:#E4E6E9;--ink2:#B2B7BE;--ink3:#848A92;--rule:#E4E6E9;--hair:#2B3138;--crit:#E0644F}}
+*{box-sizing:border-box}
+html,body{background:var(--paper)}
+body{margin:0;color:var(--ink);font:400 15px/1.75 var(--serif);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.page{max-width:1320px;margin:0 auto;padding:0 40px 56px}
+.mast{padding-top:18px;text-align:center}
+.ears{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink2);letter-spacing:.12em;padding-bottom:7px;border-bottom:1px solid var(--rule)}
+.ears .cond{font-family:"WB Cond",var(--serif);font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:13px}
+.ears .site{display:flex;gap:16px}
+.ears .site a{color:var(--ink2)}
+.ears .site a:hover{color:var(--ink)}
+.title{font-weight:600;font-size:clamp(44px,7.2vw,92px);line-height:1.04;letter-spacing:.24em;margin:20px 0 16px;padding-left:.24em}
+.rule2{height:6px;border-top:3px solid var(--rule);border-bottom:1px solid var(--rule)}
+.gate{max-width:420px;margin:52px auto 0}
+.lede{margin:0 0 30px;color:var(--ink2)}
+.pw{display:block;font-size:12.5px;letter-spacing:.12em;color:var(--ink3)}
+.pw input{display:block;width:100%;margin-top:4px;padding:6px 0 8px;font:500 24px/1.2 var(--mono);letter-spacing:.3em;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--rule);border-radius:0;outline:none}
+.keep{display:flex;align-items:center;gap:8px;margin:16px 0 24px;font-size:14px;color:var(--ink2);cursor:pointer}
+.keep input{accent-color:var(--ink);margin:0}
+#go{font:600 15px/1 var(--serif);letter-spacing:.3em;padding:12px 22px 12px 25px;color:var(--paper);background:var(--ink);border:0;border-radius:0;cursor:pointer}
+#go:disabled{opacity:.55;cursor:progress}
+.err{min-height:1.75em;margin:14px 0 0;color:var(--crit);font-size:14px}
+@media (max-width:900px){.page{padding:0 18px 40px}.ears span:nth-child(2){display:none}.title{letter-spacing:.16em;padding-left:.16em}.gate{margin-top:36px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="mast">
+    <div class="ears"><span>私有页面 · 凭密码查看</span><span class="cond">ashare</span><span class="site"><a href="./">看板</a><a href="lab.html">研究</a><a href="vault.html">实操页</a></span></div>
+    <h1 class="title">研究台账</h1>
+    <div class="rule2"></div>
+  </header>
+  <main class="gate">
+    <form id="gform" autocomplete="off">
+      <p class="lede">和实操页同一个密码。台账加密存放，只在你的浏览器里解开，服务器和公开仓库里只有密文。</p>
+      <label class="pw">密码<input id="pw" type="password" inputmode="numeric" autocomplete="off" aria-label="密码" required></label>
+      <label class="keep"><input type="checkbox" id="remember">在这台设备上记住</label>
+      <button type="submit" id="go">解锁</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </main>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'asp-vault';                      // 和实操页共用：任一页解锁过，另一页直接打开
+  const store = {
+    get: (k) => { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v, keep) => { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
+    del: (k) => { try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch (e) {} },
+  };
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  let ENC = null;
+
+  // PBKDF2-SHA256 派生 AES-256-GCM 密钥，内容是 gzip 过的 JSON：{html, fonts}
+  async function decrypt(pw) {
+    if (!ENC) {
+      const r = await fetch('desk.json?t=' + Date.now(), {cache: 'no-store'});
+      if (!r.ok) throw new Error('missing');
+      ENC = await r.json();
+    }
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(ENC.salt), iterations: ENC.iter, hash: 'SHA-256'},
+      base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    let plain;
+    try { plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(ENC.iv)}, key, b64(ENC.ct)); } catch (e) { throw new Error('wrong'); }
+    const ds = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return JSON.parse(await new Response(ds).text());
+  }
+
+  // 台账自带样式和脚本：字体换成本地 blob 地址后整页写入（Barlow 用站内 assets 的同名文件）
+  function show(page) {
+    let html = page.html;
+    for (const [name, data] of Object.entries(page.fonts || {})) {
+      html = html.split('assets/' + name).join(URL.createObjectURL(new Blob([b64(data)], {type: 'font/woff2'})));
+    }
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  const MESSAGES = {wrong: '密码不对。', missing: '台账还没有发布。', old: '这个浏览器不支持页面解密，换新版 Chrome / Edge / Safari 再试。'};
+  async function unlock(pw, remember, quiet) {
+    $('go').disabled = true;
+    $('err').textContent = quiet ? '' : '正在解密…';
+    try {
+      if (!window.crypto?.subtle || !window.DecompressionStream) throw new Error('old');
+      const page = await decrypt(pw);
+      store.set(KEY, pw, remember);
+      show(page);
+    } catch (e) {
+      if (e.message === 'wrong') store.del(KEY);
+      $('err').textContent = quiet && e.message === 'wrong' ? '' : MESSAGES[e.message] || '解密失败：' + e.message;
+      $('go').disabled = false;
+      $('pw').select();
+    }
+  }
+
+  $('gform').addEventListener('submit', (e) => { e.preventDefault(); unlock($('pw').value, $('remember').checked); });
+  const saved = store.get(KEY);
+  if (saved) unlock(saved, (() => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } })(), true);
+  else $('pw').focus();
+})();
+</script>
+</body>
+</html>

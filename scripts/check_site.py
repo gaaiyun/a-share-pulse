@@ -412,6 +412,26 @@ def check_lab_artifacts(index, problems):
         problems.append('研究产物缺失、不可读取或字段校验失败（' + type(exc).__name__ + '）')
 
 
+def check_desk(index, problems, html=None):
+    """研究台账是加密页：站内只放静态壳，密文 desk.json 部署时从 vault 分支取。壳里不能带台账内容；首页导航要有入口。"""
+    nav = re.search(r'<nav\b[^>]*\bid="toc"[^>]*>(.*?)</nav>', index, re.S)
+    if not nav or 'href="desk.html"' not in nav[1]:
+        problems.append('首页导航缺少研究台账入口')
+    if html is None:
+        try:
+            html = (SITE / 'desk.html').read_text(encoding='utf-8')
+        except OSError:
+            problems.append('缺少 desk.html')
+            return
+        if html != (ROOT / 'scripts/desk.html').read_text(encoding='utf-8'):
+            problems.append('desk.html 与构建模板不一致')
+    if "fetch('desk.json" not in html or 'crypto.subtle.decrypt' not in html:
+        problems.append('desk.html 缺少解密入口')
+    if 'id="wb-data"' in html or len(html.encode('utf-8')) > 40_000:
+        problems.append('desk.html 只能是壳，不能带台账内容')
+    check_script(html, 'desk.html', problems)
+
+
 def main():
     D = json.loads((SITE / 'data.json').read_text(encoding='utf-8'))
     problems = []
@@ -443,6 +463,7 @@ def main():
     check_factor_audit(D.get('model'), html, problems)
     check_formula_recalc(D.get('model'), html, problems)
     check_lab_artifacts(html, problems)
+    check_desk(html, problems)
     for p in problems:
         print('[FAIL]', p)
     print('自检', '不通过' if problems else '通过', D.get('asof'))
