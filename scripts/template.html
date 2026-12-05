@@ -1509,9 +1509,11 @@ function drawCharts() {
 // 三套模型的曲线：累计超额（÷ 股票池等权）或净值，两个视图共用一张图
 function drawModels() {
   const MM = D.model?.models; if (!MM) return;
-  const C = MM.curve, col = {nn3: css('--ink'), f2: css('--s2'), v1: css('--ink3'), p14: css('--s2'), lgb: css('--s3'), mix: css('--s4'), t5: css('--up')};
-  const name = {nn3: 'NN3', f2: 'F2', v1: 'v1', p14: 'P14', lgb: 'LGB', mix: 'P14+LGB 各半', t5: 'T5 稳进'};
-  const ser = MM.order.map(k => line(name[k], mKind === 'ex' ? C[k].map((v, i) => +(v / C.ew[i]).toFixed(4)) : C[k], col[k], k === 'nn3' ? 2.6 : 1.5));
+  const C = MM.curve, col = {nn3: css('--ink'), f2: css('--s2'), libm: css('--s4'), v1: css('--ink3'), p14: css('--s2'), lgb: css('--s3'), mix: css('--s4'), t5: css('--up')};
+  const name = {nn3: 'NN3', f2: 'F2', libm: '公式因子库', v1: 'v1', p14: 'P14', lgb: 'LGB', mix: 'P14+LGB 各半', t5: 'T5 稳进'};
+  const dash = {libm: true};   // 与 P14+LGB 同色，用虚线区分
+  const ser = MM.order.map(k => line(name[k] || MM.meta?.[k]?.name || k, mKind === 'ex' ? C[k].map((v, i) => +(v / C.ew[i]).toFixed(4)) : C[k], col[k], k === 'nn3' ? 2.6 : 1.5,
+    dash[k] ? {lineStyle: {width: 1.5, color: col[k], type: 'dashed'}} : undefined));
   if (mKind === 'ex') ser[0].markLine = {silent: true, symbol: 'none', label: {show: false}, lineStyle: {color: css('--ink3'), type: 'dashed'}, data: [{yAxis: 1}]};
   else ser.push(line('股票池等权', C.ew, css('--ink2'), 1.2, {lineStyle: {width: 1.2, color: css('--ink2'), type: 'dashed'}}), line('中证1000', C.csi1000, css('--line2'), 1.2));
   const last = (n) => { const s = ser.find(x => x.name === n); return s ? s.data[s.data.length - 1] : null; };
