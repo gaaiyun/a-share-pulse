@@ -11,8 +11,9 @@
 /* 研究台账的密码页。台账内容加密放在 desk.json（部署时从 vault 分支取，不进 main 的历史），和实操页同一个密码；
    解开后把页面里的字体换成本地 blob 地址，整页写入。这一页只是壳，不含台账内容。报头、目录、字体和首页、研究页同一套。 */
 @font-face{font-family:Plex;src:url(assets/plexmono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:NSC;src:url(assets/serif-sc.woff2) format('woff2');font-weight:600;font-display:swap}
 :root{color-scheme:light;--bg:#F4F6F9;--line:#DCE1E9;--line2:#B3BBC8;--ink:#10151C;--ink2:#444D5B;--ink3:#76808F;--up:#B3301E;
-  --cjk:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--mono:Plex,"SFMono-Regular",Consolas,var(--cjk);--gut:clamp(16px,3.2vw,44px)}
+  --cjk:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--mono:Plex,"SFMono-Regular",Consolas,var(--cjk);--serif:NSC,"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;--gut:clamp(16px,3.2vw,44px)}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0F1318;--line:#272C35;--line2:#444B57;--ink:#E8EBF0;--ink2:#AEB5C0;--ink3:#78808D;--up:#E0503F}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--bg:#0F1318;--line:#272C35;--line2:#444B57;--ink:#E8EBF0;--ink2:#AEB5C0;--ink3:#78808D;--up:#E0503F}}
 *{box-sizing:border-box}
@@ -20,14 +21,16 @@ html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:15px/1.7 var(--cjk)}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1360px;margin:0 auto;padding:0 var(--gut)}
-.mast{display:flex;align-items:baseline;gap:20px;padding:14px 0 9px;border-bottom:1px solid var(--ink)}
-.mast h1{margin:0;font:700 23px/1.2 var(--cjk);letter-spacing:-.01em;white-space:nowrap}
+.mast{display:flex;align-items:flex-end;gap:20px;padding:13px 0 0;border-bottom:1px solid var(--ink)}
+.pages{display:flex;gap:26px;margin-left:10px}
+.pages a{padding:0 1px 10px;font:600 16px/1.4 var(--serif);color:var(--ink3);text-decoration:none;white-space:nowrap;transition:color .15s}
+.pages a:hover{color:var(--ink)}
+.pages a[aria-current]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.pages i{margin-left:5px;font:400 11.5px/1 var(--cjk);color:var(--ink3)}
+.mast h1{margin:0 0 9px;font:700 23px/1.2 var(--cjk);letter-spacing:-.01em;white-space:nowrap}
 .mast h1 span{font-weight:400;color:var(--ink2);margin-right:1px}
 .mast h1 em{font-style:normal;font-weight:400;color:var(--ink2);margin-left:12px;padding-left:12px;border-left:1px solid var(--line2)}
-.meta{flex:1;text-align:right;font-size:12.5px;color:var(--ink3)}
-.toc{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line)}
-.toc a{color:var(--ink2);font:13.5px/38px var(--cjk);transition:color .15s}
-.toc a:hover{color:var(--ink)}
+.meta{flex:1;text-align:right;padding-bottom:10px;font-size:12.5px;color:var(--ink3)}
 .gate{max-width:420px;margin:56px 0 0;padding-bottom:64px}
 .lede{margin:0 0 28px;color:var(--ink2);font-size:14px;line-height:1.75}
 .pw{display:block;font-size:12.5px;color:var(--ink3)}
@@ -38,16 +41,16 @@ a{color:inherit;text-decoration:none}
 #go:disabled{opacity:.55;cursor:progress}
 .err{min-height:1.75em;margin:14px 0 0;color:var(--up);font-size:13.5px}
 :focus-visible{outline:1px solid var(--ink);outline-offset:3px}
-@media (max-width:720px){.mast{flex-wrap:wrap;gap:2px 12px;padding-top:12px}.mast h1{font-size:21px}.meta{flex:1 1 100%;text-align:left}.gate{margin-top:36px}}
+@media (max-width:720px){.mast{flex-wrap:wrap;gap:0 12px;padding-top:12px}.mast h1{font-size:21px;margin-bottom:4px}.meta{order:2;flex:1 1 0;padding-bottom:6px}.pages{order:3;flex:0 0 100%;margin:0;gap:20px;overflow-x:auto;scrollbar-width:none}.pages a{font-size:15.5px;padding-bottom:9px}.pages i{display:none}.gate{margin-top:36px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="mast">
-    <h1><a href="./"><span>A股</span>盘后</a><em>研究台账</em></h1>
+    <h1><a href="./"><span>A股</span>盘后</a></h1>
+    <nav class="pages" aria-label="站内页面"><a href="./">每日复盘</a><a href="lab.html">研究看板</a><a href="vault.html">实操页<i>需密码</i></a><a href="desk.html" aria-current="page">研究台账<i>需密码</i></a></nav>
     <div class="meta">私有页面 · 凭密码查看</div>
   </header>
-  <nav class="toc" aria-label="站内页面"><a href="./">每日复盘</a><a href="lab.html">研究看板</a><a href="vault.html">实操页</a></nav>
   <main class="gate">
     <form id="gform" autocomplete="off">
       <p class="lede">和实操页同一个密码。台账加密存放，只在你的浏览器里解开，服务器和公开仓库里只有密文。</p>

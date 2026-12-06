@@ -46,6 +46,30 @@ class FormulaRecalcCheckTest(unittest.TestCase):
         self.assertTrue(problems(dict(CLEAN, recheck=dict(ok, rows=[dict(row, name='turn20 起伏')]))))
 
 
+class PagesCheckTest(unittest.TestCase):
+    """报头的站内页签：四个入口都在，且正好标出一个当前页。"""
+    TABS = ('<nav class="pages" aria-label="站内页面"><a href="./" aria-current="page">每日复盘</a><a href="lab.html">研究看板</a>'
+            '<a href="vault.html">实操页</a><a href="desk.html">研究台账</a></nav>')
+
+    def pages(self, html):
+        out = []
+        check_site.check_pages(html, '首页', out)
+        return out
+
+    def test_full_tabs_pass(self):
+        self.assertEqual(self.pages('<header>' + self.TABS + '</header>'), [])
+
+    def test_templates_carry_tabs(self):
+        scripts = Path(__file__).resolve().parent.parent / 'scripts'
+        for name in ('template.html', 'lab.html', 'desk.html'):
+            self.assertEqual(self.pages((scripts / name).read_text(encoding='utf-8')), [], name)
+
+    def test_missing_or_ambiguous(self):
+        self.assertTrue(self.pages('<nav class="toc" id="toc"><a href="lab.html">研究</a></nav>'))
+        self.assertTrue(self.pages(self.TABS.replace('<a href="lab.html">研究看板</a>', '')))
+        self.assertTrue(self.pages(self.TABS.replace(' aria-current="page"', '')))
+
+
 class DeskCheckTest(unittest.TestCase):
     """研究台账：站内只放解密壳，首页导航有入口；壳里混进台账内容或丢了解密入口都要拦下。"""
     NAV = '<nav class="toc" id="toc"><a href="lab.html">研究</a><a class="lock2" href="desk.html">研究台账 · 需密码</a></nav>'

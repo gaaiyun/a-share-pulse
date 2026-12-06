@@ -414,6 +414,19 @@ def check_style_data(style, problems):
         problems.append('风格因子收益含路径')
 
 
+def check_pages(html, name, problems):
+    """报头里的站内页签：每日复盘、研究看板和两张加密页都要有入口，研究看板不能再只是目录末尾的一个小链接。"""
+    nav = re.search(r'<nav\b[^>]*\bclass="pages"[^>]*>(.*?)</nav>', html, re.S)
+    if not nav:
+        problems.append(name + '缺少站内页签')
+        return
+    for href in ('./', 'lab.html', 'vault.html', 'desk.html'):
+        if f'href="{href}"' not in nav[1]:
+            problems.append(f'{name}的站内页签缺 {href}')
+    if nav[1].count('aria-current="page"') != 1:
+        problems.append(name + '的站内页签要正好标出一个当前页')
+
+
 def check_lab_artifacts(index, problems):
     model = re.search(r'<section\b[^>]*\bid="model_sec"[^>]*>(.*?)</section>', index, re.S)
     home = model[1].partition('<div id="m_lab"')[2] if model else ''
@@ -426,8 +439,7 @@ def check_lab_artifacts(index, problems):
     if '<!--__LAB_' in home:
         problems.append('首页研究数据没有进入构建产物')
     nav = re.search(r'<nav\b[^>]*\bid="toc"[^>]*>(.*?)</nav>', index, re.S)
-    if '<a href="lab.html">研究</a>' not in index:
-        problems.append('首页缺少研究导航')
+    check_pages(index, '首页', problems)
     if not nav or 'href="#model_sec"' not in nav[1]:
         problems.append('首页模型导航配置错误')
     try:
@@ -444,6 +456,7 @@ def check_lab_artifacts(index, problems):
                 problems.append('lab.html 缺少模型或逐年收益控件')
         validate_lab(payload)
         problems.extend(check_lab(html, payload, home))
+        check_pages(html, '研究页', problems)
         check_script(html, 'lab.html', problems)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         # 不回显输入值，避免在失败日志中暴露私有数据。

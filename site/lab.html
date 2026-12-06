@@ -33,11 +33,16 @@ a{color:inherit}
 .up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--ink2)}
 .wrap{max-width:1360px;margin:0 auto;padding:0 var(--gut)}
 /* 报头、目录 */
-.mast{display:flex;align-items:baseline;gap:20px;padding:14px 0 9px;border-bottom:1px solid var(--ink)}
-.mast h1{margin:0;font:700 23px/1.2 var(--cjk);letter-spacing:-.01em;white-space:nowrap}
+.mast{display:flex;align-items:flex-end;gap:20px;padding:13px 0 0;border-bottom:1px solid var(--ink)}
+.pages{display:flex;gap:26px;margin-left:10px}
+.pages a{padding:0 1px 10px;font:600 16px/1.4 var(--serif);color:var(--ink3);text-decoration:none;white-space:nowrap;transition:color .15s}
+.pages a:hover{color:var(--ink)}
+.pages a[aria-current]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.pages i{margin-left:5px;font:400 11.5px/1 var(--cjk);color:var(--ink3)}
+.mast h1{margin:0 0 9px;font:700 23px/1.2 var(--cjk);letter-spacing:-.01em;white-space:nowrap}
 .mast h1 a{text-decoration:none}.mast h1 span{font-weight:400;color:var(--ink2);margin-right:1px}
 .mast h1 em{font-style:normal;font-weight:400;color:var(--ink2);margin-left:12px;padding-left:12px;border-left:1px solid var(--line2)}
-.meta{flex:1;display:flex;align-items:baseline;justify-content:flex-end;gap:16px;font-size:12.5px;color:var(--ink3)}
+.meta{flex:1;display:flex;align-items:baseline;justify-content:flex-end;gap:16px;padding-bottom:10px;font-size:12.5px;color:var(--ink3)}
 .tbtn{border:0;background:none;color:var(--ink3);font:12.5px var(--cjk);padding:0;cursor:pointer;transition:color .15s}
 .tbtn:hover{color:var(--ink)}
 .toc{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line);margin:0 calc(50% - 50vw);padding:0 max(var(--gut),calc(50vw - 680px + var(--gut)))}
@@ -140,7 +145,8 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
 }
 @media (max-width:720px){
   body{font-size:14.5px}
-  .mast{flex-wrap:wrap;gap:2px 12px;padding-top:12px}.mast h1{font-size:21px}
+  .mast{flex-wrap:wrap;gap:0 12px;padding-top:12px}.mast h1{font-size:21px;margin-bottom:4px}.meta{order:2;flex:1 1 0;gap:12px;padding-bottom:6px}
+  .pages{order:3;flex:0 0 100%;margin:0;gap:20px;overflow-x:auto;scrollbar-width:none}.pages a{font-size:15.5px;padding-bottom:9px}.pages i{display:none}
   .toc{gap:16px}.toc a{line-height:42px}
   .verdict{font-size:15.5px}.gist{font-size:15px}
   .scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--bg);z-index:1}
@@ -154,14 +160,14 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
 <body>
 <div class="wrap">
   <header class="mast">
-    <h1><a href="index.html"><span>A股</span>盘后</a><em>研究看板</em></h1>
+    <h1><a href="./"><span>A股</span>盘后</a></h1>
+    <nav class="pages" aria-label="站内页面"><a href="./">每日复盘</a><a href="lab.html" aria-current="page">研究看板</a><a href="vault.html">实操页<i>需密码</i></a><a href="desk.html">研究台账<i>需密码</i></a></nav>
     <div class="meta"><span id="asof"></span><button class="tbtn" id="theme" type="button">明/暗</button></div>
   </header>
   <nav class="toc" id="toc" aria-label="研究目录">
     <a href="#sum">结论</a><a href="#strategies">策略</a><a href="#annual">逐年收益</a><a href="#accounts">模拟账户</a><a href="#models">模型与实验臂</a>
     <a href="#factors">因子</a><a href="#experiments">实验登记</a><a href="#dataset">公告数据集</a><a href="#ten-stock-review">十只策略复核</a>
-    <a class="lock" href="index.html#model_sec">回到每日复盘</a>
-    <a class="lock2" href="desk.html">研究台账 · 需密码</a>
+    <a class="lock" href="index.html#model_sec">每日复盘 · 模型版块</a>
   </nav>
   <main>
     <p id="status" class="lede" role="status" style="margin:24px 0">正在读取研究数据…</p>
