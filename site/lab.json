@@ -5191,7 +5191,7 @@
     ]
   },
   "experiments": {
-    "total": 269,
+    "total": 285,
     "species": [
       {
         "name": "集成与种子",
@@ -5255,7 +5255,7 @@
           {
             "id": "LIBM_PV",
             "conclusion": "待核",
-            "metrics": "年化 0.185%，夏普 0.89，回撤 -0.3054%"
+            "metrics": "年化 18.5%，夏普 0.89，回撤 -30.54%"
           }
         ]
       },
@@ -5331,7 +5331,7 @@
           {
             "id": "LIBM_H60",
             "conclusion": "待核",
-            "metrics": "年化 0.0834%"
+            "metrics": "年化 8.34%"
           }
         ]
       },
@@ -5387,17 +5387,17 @@
           {
             "id": "HIST1",
             "conclusion": "待核",
-            "metrics": "年化 0.1174%"
+            "metrics": "年化 11.74%"
           },
           {
             "id": "HIST2",
             "conclusion": "待核",
-            "metrics": "年化 0.2085%"
+            "metrics": "年化 20.85%"
           },
           {
             "id": "LIBM_L",
             "conclusion": "待核",
-            "metrics": "年化 0.1439%"
+            "metrics": "年化 14.39%"
           }
         ]
       },
@@ -5770,12 +5770,12 @@
           {
             "id": "K1PVTGATE",
             "conclusion": "待核",
-            "metrics": "差值 0.0079 pp"
+            "metrics": "差值 0.79 pp"
           },
           {
             "id": "MM2",
             "conclusion": "待核",
-            "metrics": "年化 0.0834%"
+            "metrics": "年化 8.34%"
           }
         ]
       },
@@ -5876,7 +5876,7 @@
           {
             "id": "FML2",
             "conclusion": "待核",
-            "metrics": "年化 0.0402%，夏普 0.287，回撤 -0.465%"
+            "metrics": "年化 4.02%，夏普 0.287，回撤 -46.5%"
           },
           {
             "id": "CHAN1",
@@ -5942,7 +5942,7 @@
           {
             "id": "GRID1",
             "conclusion": "待核",
-            "metrics": "年化 0.0108%，夏普 0.48，回撤 -0.055%"
+            "metrics": "年化 1.08%，夏普 0.48，回撤 -5.5%"
           },
           {
             "id": "GRID2",
@@ -6058,7 +6058,7 @@
           {
             "id": "SMALLCAP2W",
             "conclusion": "不过线",
-            "metrics": "差值 0.0109 pp"
+            "metrics": "差值 1.09 pp"
           },
           {
             "id": "AWRP",
@@ -6073,12 +6073,12 @@
           {
             "id": "AW10",
             "conclusion": "待核",
-            "metrics": "差值 0.02503 pp"
+            "metrics": "差值 2.503 pp"
           },
           {
             "id": "AW11",
             "conclusion": "待核",
-            "metrics": "差值 0.01248 pp"
+            "metrics": "差值 1.248 pp"
           },
           {
             "id": "C10S",
@@ -6118,22 +6118,22 @@
           {
             "id": "MIX4",
             "conclusion": "待核",
-            "metrics": "年化 0.126%，夏普 1.3，回撤 -0.085%"
+            "metrics": "年化 12.6%，夏普 1.3，回撤 -8.5%"
           },
           {
             "id": "STRESS1",
             "conclusion": "待核",
-            "metrics": "年化 0.184%，夏普 0.78，回撤 -0.497%"
+            "metrics": "年化 18.4%，夏普 0.78，回撤 -49.7%"
           },
           {
             "id": "STRESS2",
             "conclusion": "待核",
-            "metrics": "年化 0.115%，夏普 0.89，回撤 -0.32%"
+            "metrics": "年化 11.5%，夏普 0.89，回撤 -32%"
           },
           {
             "id": "DRIFT1",
             "conclusion": "待核",
-            "metrics": "年化 0.116%，夏普 0.95，回撤 -0.271%"
+            "metrics": "年化 11.6%，夏普 0.95，回撤 -27.1%"
           },
           {
             "id": "POL1",
@@ -6147,6 +6147,61 @@
           },
           {
             "id": "DEF1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "DIV1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "ALLOC_SKF",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "STREAMS1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "ALLOC_SKF2",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "DIVLV1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "HAIRCUT1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "T5SUB1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "RET1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "T5SUB2",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "DIVOPT1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "STYLE1",
             "conclusion": "待核",
             "metrics": ""
           }
@@ -6284,12 +6339,27 @@
           {
             "id": "BRK1",
             "conclusion": "待核",
-            "metrics": "年化 -0.004%，夏普 0.1，回撤 -0.524%"
+            "metrics": "年化 -0.4%，夏普 0.1，回撤 -52.4%"
           },
           {
             "id": "ANA1",
             "conclusion": "待核",
-            "metrics": "年化 0.034%，t 1.01"
+            "metrics": "年化 3.4%，t 1.01"
+          },
+          {
+            "id": "GATE1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "GATE1B",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "REL1",
+            "conclusion": "待核",
+            "metrics": ""
           }
         ]
       },
@@ -6361,12 +6431,12 @@
           {
             "id": "RULER2",
             "conclusion": "待核",
-            "metrics": "年化 0.126%"
+            "metrics": "年化 12.6%"
           },
           {
             "id": "PLC1",
             "conclusion": "待核",
-            "metrics": "年化 0.117%"
+            "metrics": "年化 11.7%"
           }
         ]
       },
@@ -6423,6 +6493,16 @@
             "id": "COST1",
             "conclusion": "待核",
             "metrics": ""
+          },
+          {
+            "id": "MULTI1",
+            "conclusion": "待核",
+            "metrics": ""
+          },
+          {
+            "id": "DIVTAX1",
+            "conclusion": "待核",
+            "metrics": ""
           }
         ]
       },
@@ -6432,7 +6512,7 @@
         "representative": {
           "id": "LOWTURN1",
           "conclusion": "待核",
-          "metrics": "年化 0.0834%"
+          "metrics": "年化 8.34%"
         },
         "records": [
           {
@@ -6453,12 +6533,12 @@
           {
             "id": "FREQ1",
             "conclusion": "待核",
-            "metrics": "年化 0.062%，夏普 0.38，回撤 -0.518%"
+            "metrics": "年化 6.2%，夏普 0.38，回撤 -51.8%"
           },
           {
             "id": "LOWTURN1",
             "conclusion": "待核",
-            "metrics": "年化 0.0834%"
+            "metrics": "年化 8.34%"
           }
         ]
       },
@@ -6640,7 +6720,7 @@
           {
             "id": "FILT2",
             "conclusion": "待核",
-            "metrics": "年化 0.0697%"
+            "metrics": "年化 6.97%"
           }
         ]
       },
@@ -6656,7 +6736,7 @@
           {
             "id": "PAIRGATE1",
             "conclusion": "待核",
-            "metrics": "差值 0.01445 pp"
+            "metrics": "差值 1.445 pp"
           },
           {
             "id": "K3RECON",
@@ -6671,18 +6751,18 @@
         "representative": {
           "id": "STY2",
           "conclusion": "不过线",
-          "metrics": "差值 0.009 pp"
+          "metrics": "差值 0.8813 pp"
         },
         "records": [
           {
             "id": "STY1",
             "conclusion": "不过线",
-            "metrics": "差值 -0.0311 pp"
+            "metrics": "差值 -3.11 pp"
           },
           {
             "id": "STY2",
             "conclusion": "不过线",
-            "metrics": "差值 0.009 pp"
+            "metrics": "差值 0.8813 pp"
           }
         ]
       },
@@ -6692,13 +6772,13 @@
         "representative": {
           "id": "CB1R",
           "conclusion": "待核",
-          "metrics": "年化 0.1134%，夏普 0.873，回撤 -0.222%"
+          "metrics": "年化 11.34%，夏普 0.873，回撤 -22.2%"
         },
         "records": [
           {
             "id": "CB1",
             "conclusion": "待核",
-            "metrics": "差值 0.03988 pp"
+            "metrics": "差值 3.988 pp"
           },
           {
             "id": "CB2",
@@ -6708,17 +6788,17 @@
           {
             "id": "CBS1",
             "conclusion": "待核",
-            "metrics": "年化 0.1023%，夏普 0.718，回撤 -0.28%"
+            "metrics": "年化 10.23%，夏普 0.718，回撤 -28%"
           },
           {
             "id": "CBS1B",
             "conclusion": "待核",
-            "metrics": "年化 0.0991%，夏普 0.69，回撤 -0.342%"
+            "metrics": "年化 9.91%，夏普 0.69，回撤 -34.2%"
           },
           {
             "id": "CB1R",
             "conclusion": "待核",
-            "metrics": "年化 0.1134%，夏普 0.873，回撤 -0.222%"
+            "metrics": "年化 11.34%，夏普 0.873，回撤 -22.2%"
           }
         ]
       },
@@ -6728,7 +6808,7 @@
         "representative": {
           "id": "PRE1",
           "conclusion": "待核",
-          "metrics": "年化 0.0675%"
+          "metrics": "年化 6.75%"
         },
         "records": [
           {
@@ -6749,37 +6829,37 @@
           {
             "id": "PF_FAC2",
             "conclusion": "待核",
-            "metrics": "年化 0.0967%，夏普 0.546，回撤 -0.332%"
+            "metrics": "年化 9.67%，夏普 0.546，回撤 -33.2%"
           },
           {
             "id": "LIB1_A158",
             "conclusion": "待核",
-            "metrics": "年化 0.06%"
+            "metrics": "年化 6%"
           },
           {
             "id": "LIB1_A101_191",
             "conclusion": "待核",
-            "metrics": "年化 0.077%"
+            "metrics": "年化 7.7%"
           },
           {
             "id": "LIB1_S3",
             "conclusion": "待核",
-            "metrics": "年化 0.08%，夏普 0.48，回撤 -0.364%"
+            "metrics": "年化 8%，夏普 0.48，回撤 -36.4%"
           },
           {
             "id": "LIB1_S3B",
             "conclusion": "待核",
-            "metrics": "年化 0.094%，夏普 0.54，回撤 -0.369%"
+            "metrics": "年化 9.4%，夏普 0.54，回撤 -36.9%"
           },
           {
             "id": "LIB1_S3C",
             "conclusion": "待核",
-            "metrics": "年化 0.105%，夏普 0.61，回撤 -0.34%"
+            "metrics": "年化 10.5%，夏普 0.61，回撤 -34%"
           },
           {
             "id": "PRE1",
             "conclusion": "待核",
-            "metrics": "年化 0.0675%"
+            "metrics": "年化 6.75%"
           }
         ]
       },
@@ -6821,18 +6901,18 @@
         "representative": {
           "id": "ETF_FIX1",
           "conclusion": "待核",
-          "metrics": "年化 0.0541%，夏普 0.97，回撤 -0.072%"
+          "metrics": "年化 5.41%，夏普 0.97，回撤 -7.2%"
         },
         "records": [
           {
             "id": "FIN_PIT1",
             "conclusion": "待核",
-            "metrics": "年化 -0.0121%"
+            "metrics": "年化 -1.21%"
           },
           {
             "id": "ETF_FIX1",
             "conclusion": "待核",
-            "metrics": "年化 0.0541%，夏普 0.97，回撤 -0.072%"
+            "metrics": "年化 5.41%，夏普 0.97，回撤 -7.2%"
           },
           {
             "id": "LIBL0",
