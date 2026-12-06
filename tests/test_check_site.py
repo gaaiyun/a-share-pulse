@@ -94,3 +94,23 @@ class DeskCheckTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class InsightBudgetCheckTest(unittest.TestCase):
+    """“股票放多少”这一块：模拟账户实际用的比例（聚合数）放行，多余字段拦下。"""
+    PAGE = ''.join(f'<div id="{i}"></div>' for i in ('m_budget', 'm_attr', 'm_fwd', 'c_budget', 'c_attr_blocks', 'c_attr_styles', 'c_fwd'))
+    BUDGET = dict(period=['2010', '2026'], paths=20, limit=-30.0, chosen=55, in_use=65, since='2026-12-07', note='',
+                  parts=[dict(name='价量十只', share=37.14), dict(name='T5 稳进', share=27.86), dict(name='国债', share=35.0)],
+                  rows=[dict(share=65, ann=10.96, mdd=-24.92, mdd_worst=-29.35)])
+
+    def run_check(self, budget):
+        out = []
+        check_site.check_insight(dict(models=dict(insight=dict(updated='2026-12-06', budget=budget))), self.PAGE, out)
+        return out
+
+    def test_in_use_fields_pass(self):
+        self.assertEqual(self.run_check(self.BUDGET), [])
+
+    def test_extra_fields_are_blocked(self):
+        self.assertTrue(self.run_check(dict(self.BUDGET, holdings=['x'])))
+        self.assertTrue(self.run_check(dict(self.BUDGET, parts=[dict(name='价量十只', share=37.14, code='x')])))

@@ -263,6 +263,7 @@ tbody tr:hover td{background:var(--panel2)}
 .yt td,.yt th{text-align:right}.yt td:first-child,.yt th:first-child{text-align:left}
 .yt td.c{font-family:var(--mono);font-size:13px}
 .yt tfoot td{border-top:1px solid var(--ink);border-bottom:0;color:var(--ink2);font-family:var(--mono);font-size:13px}
+#m_budget_tb td small{display:block;color:var(--ink3);font:400 12px/1.5 var(--cjk)}
 .t5s td:first-child{white-space:normal;min-width:220px;text-align:left;font-size:14px}.t5s td small{display:block;color:var(--ink3);font-size:12.5px;line-height:1.55}
 
 /* 模型 */
@@ -1044,6 +1045,7 @@ function texts() {
     const a1 = (v) => Math.abs(v).toFixed(1) + '%';
     const sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(d);
     const p1x = (v) => v == null ? '—' : v.toFixed(1) + '%';
+    const cnDay = (d) => +d.slice(5, 7) + ' 月 ' + +d.slice(8, 10) + ' 日';
     const txt = 'font-family:var(--cjk);text-align:left';
     const say = (id, t) => { const el = $(id); if (el) el.textContent = t || ''; };
     const POINTS = [], GLOSS = new Map();   // 结论那一节的“六块各一句”和名词表，下面各块边画边攒
@@ -1074,15 +1076,18 @@ function texts() {
     if (BE) {
       $('m_best').hidden = false;
       guard('模型结论', () => {
-        // 参照、现行、候选三行取自“组合策略”那一组；哪一行认不出来就不写这句，不猜
+        // 参照、基准、候选三行取自“组合策略”那一组；哪一行认不出来就不写这句，不猜
         const G = BE.groups[0].rows, ref = G.find(r => r.ref), cur = G.find(r => /基准/.test(r.role)), cand = G.find(r => r.role === '候选');
         if (!ref || !cur) return;
-        let t = '回测里（' + BE.period[0].slice(0, 7) + ' 至 ' + BE.period[1].slice(0, 7) + '），现行组合「' + cur.name + '」年化 ' + a1(cur.ann) + '、最大回撤 ' + a1(cur.mdd)
+        let t = '回测里（' + BE.period[0].slice(0, 7) + ' 至 ' + BE.period[1].slice(0, 7) + '），基准组合「' + cur.name + '」年化 ' + a1(cur.ann) + '、最大回撤 ' + a1(cur.mdd)
           + '；同期' + ref.name + ' 是 ' + a1(ref.ann) + ' / ' + a1(ref.mdd)
-          + (cur.vs ? '，现行组合每年多 ' + cur.vs.p50.toFixed(1) + ' 个点（5%–95% 区间 ' + pp(cur.vs.p05) + ' 至 ' + pp(cur.vs.p95) + '）' : '') + '。';
-        if (cand) t += '候选「' + cand.name + '」年化 ' + a1(cand.ann) + '，比现行' + (cand.ann >= cur.ann ? '高 ' : '低 ') + Math.abs(cand.ann - cur.ann).toFixed(1) + ' 个点，还没有替换。';
+          + (cur.vs ? '，基准组合每年多 ' + cur.vs.p50.toFixed(1) + ' 个点（5%–95% 区间 ' + pp(cur.vs.p05) + ' 至 ' + pp(cur.vs.p95) + '）' : '') + '。';
+        if (cand) t += '候选「' + cand.name + '」年化 ' + a1(cand.ann) + '，比基准' + (cand.ann >= cur.ann ? '高 ' : '低 ') + Math.abs(cand.ann - cur.ann).toFixed(1) + ' 个点，还没有替换。';
+        const B = MM.insight?.budget;
+        if (B?.in_use && B.parts?.length) t += '模拟账户' + (B.since ? '从 ' + cnDay(B.since) + '起' : '现在') + '按' + B.parts.map(x => x.name + ' ' + p1x(x.share)).join('、')
+          + ' 执行，股票类合计 ' + B.in_use + '%，和这组回测的比例不同；这个比例的长段回放在 10.1。';
         $('m_lead').textContent = t;
-        const rows = [['参照', ref], ['现行', cur], ...(cand ? [['候选', cand]] : [])];
+        const rows = [['参照', ref], ['基准', cur], ...(cand ? [['候选', cand]] : [])];
         $('m_lead_tb').append(h('thead', null, h('tr', null, ...['', '组合', '年化', '夏普', '最大回撤', '最差自然年', '比参照每年多 [5%–95%]'].map((x, i) => h('th', i === 1 ? {style: 'text-align:left'} : null, x)))),
           h('tbody', null, rows.map(([k, r]) => h('tr', null, h('td', null, k), h('td', {style: txt}, r.ref ? r.name : h('b', null, r.name)),
             h('td', {class: 'c'}, r.ref ? q1(r.ann) : h('b', null, q1(r.ann))), h('td', {class: 'c'}, f2(r.sharpe)), h('td', {class: 'c'}, q1(r.mdd)), h('td', {class: 'c ' + cls(r.worst)}, q1(r.worst)),
@@ -1211,16 +1216,29 @@ function texts() {
       const BU = IN.budget;
       if (BU?.rows?.length) {
         const pick = BU.rows.find(r => r.share === BU.chosen), top = BU.rows[BU.rows.length - 1];
+        // 模拟账户实际用的比例和规则反推的上限不一样时（用户放掉了余量），先写实际用的，再写规则是多少、差在哪
+        const use = BU.in_use && BU.in_use !== BU.chosen ? BU.rows.find(r => r.share === BU.in_use) : null;
+        const lim = Math.abs(BU.limit), back = BU.period[0] + '–' + BU.period[1] + ' 年长段回放、' + BU.paths + ' 条随机路径，任一部分偏离目标 10 个点就调回。';
         $('m_budget').hidden = false;
-        say('m_budget_say', '假如最多能承受 ' + Math.abs(BU.limit) + '% 的回撤，股票类最多放 ' + BU.chosen + '%：最坏那条路径回撤 ' + p1x(pick.mdd_worst) + '，中位 ' + p1x(pick.mdd) + '，长段年化 ' + p1x(pick.ann) + '。');
-        $('m_budget_sub').textContent = BU.period[0] + '–' + BU.period[1] + ' 年长段回放、' + BU.paths + ' 条随机路径，任一部分偏离目标 10 个点就调回。同样的仓位只在年初调回，最坏会到 '
+        if (use) {
+          say('m_budget_say', '模拟账户' + (BU.since ? '从 ' + cnDay(BU.since) + '起' : '现在') + '把股票类放到 ' + use.share + '%'
+            + (BU.parts?.length ? '（' + BU.parts.map(x => x.name + ' ' + p1x(x.share)).join('、') + '）' : '')
+            + '：长段回放里最坏那条路径回撤 ' + p1x(use.mdd_worst) + '，中位 ' + p1x(use.mdd) + '，年化 ' + p1x(use.ann) + '。');
+          $('m_budget_sub').textContent = '能承受的回撤上限是 ' + lim + '%。原先给它留 5 个点余量，按规则只放 ' + pick.share + '%（最坏 ' + p1x(pick.mdd_worst) + '，年化 ' + p1x(pick.ann)
+            + '）；现在不留余量，每年多 ' + (use.ann - pick.ann).toFixed(1) + ' 个点，代价是往后的行情只要比这段历史里最坏的那次再差 ' + (lim + use.mdd_worst).toFixed(1) + ' 个点，就会跌穿 ' + lim + '%。'
+            + back + '同样的仓位只在年初调回，最坏会到 ' + p1x(use.year_worst) + '，所以“偏离就调回”是前提。';
+          POINTS.push(['仓位', '模拟账户的股票类放 ' + use.share + '%，长段回放最坏路径回撤 ' + p1x(use.mdd_worst) + '，贴着 ' + lim + '% 的上限；留 5 个点余量的话只放 ' + pick.share + '%。', 'm_budget']);
+        } else {
+        say('m_budget_say', '假如最多能承受 ' + lim + '% 的回撤，股票类最多放 ' + BU.chosen + '%：最坏那条路径回撤 ' + p1x(pick.mdd_worst) + '，中位 ' + p1x(pick.mdd) + '，长段年化 ' + p1x(pick.ann) + '。');
+        $('m_budget_sub').textContent = back + '同样的仓位只在年初调回，最坏会到 '
           + p1x(pick.year_worst) + '，所以“偏离就调回”是这个上限成立的前提。放到 ' + top.share + '% 每年多 ' + (top.ann - pick.ann).toFixed(1) + ' 个点，最坏回撤深到 ' + p1x(top.mdd_worst) + '。';
-        POINTS.push(['仓位', '按最多承受 ' + Math.abs(BU.limit) + '% 的回撤倒推，股票类最多放 ' + BU.chosen + '%（最坏路径回撤 ' + p1x(pick.mdd_worst) + '）。', 'm_budget']);
+        POINTS.push(['仓位', '按最多承受 ' + lim + '% 的回撤倒推，股票类最多放 ' + BU.chosen + '%（最坏路径回撤 ' + p1x(pick.mdd_worst) + '）。', 'm_budget']);
+        }
         const over = (v) => v < BU.limit ? h('b', null, p1x(v)) : p1x(v);
         const head = ['股票类', '长段年化', '2019 起年化', '夏普', '回撤中位', '最坏路径', '2015 股灾', '2018 年', '2022 年', '最差 12 个月', '只年初调回·最坏', '假想熊市'];
         $('m_budget_tb').append(h('thead', null, h('tr', null, ...head.map(x => h('th', null, x)))),
-          h('tbody', null, BU.rows.map(r => h('tr', r.share === BU.chosen ? {style: 'background:var(--panel2)'} : null,
-            h('td', null, r.share === BU.chosen ? h('b', null, r.share + '%') : r.share + '%'),
+          h('tbody', null, BU.rows.map(r => h('tr', r === (use || pick) ? {style: 'background:var(--panel2)'} : null,
+            h('td', null, r === (use || pick) ? h('b', null, r.share + '%') : r.share + '%', use && r === use ? h('small', null, '模拟账户在用') : use && r === pick ? h('small', null, '留 5 个点余量') : null),
             h('td', {class: 'c'}, p1x(r.ann)), h('td', {class: 'c'}, p1x(r.ann_near)), h('td', {class: 'c'}, r.sharpe.toFixed(2)),
             h('td', {class: 'c'}, p1x(r.mdd)), h('td', {class: 'c'}, over(r.mdd_worst)),
             ...[r.crash_2015, r.y2018, r.y2022, r.worst_12m].map(v => h('td', {class: 'c ' + cls(v)}, pct(v, 1))),
@@ -2113,7 +2131,9 @@ function drawInsight() {
       series: [
         line('回撤中位', R.map(r => r.mdd), ink, 2.4, {...dot(2.4, ink, 'solid', 7),
           markLine: {silent: true, symbol: 'none', lineStyle: {color: ink3, type: 'dashed'}, label: {color: ink2, fontSize: 11, formatter: (p) => p.name},
-            data: [{yAxis: BU.limit, name: '回撤上限 ' + BU.limit + '%', label: {position: 'insideStartBottom'}}, {xAxis: '股票 ' + BU.chosen + '%', name: '取 ' + BU.chosen + '%', label: {position: 'insideEndTop'}}]}}),
+            data: [{yAxis: BU.limit, name: '回撤上限 ' + BU.limit + '%', label: {position: 'insideStartBottom'}}, ...(BU.in_use && BU.in_use !== BU.chosen
+              ? [{xAxis: '股票 ' + BU.in_use + '%', name: '在用 ' + BU.in_use + '%', label: {position: 'insideEndTop'}}, {xAxis: '股票 ' + BU.chosen + '%', name: '留余量 ' + BU.chosen + '%', label: {position: 'insideEndBottom'}}]
+              : [{xAxis: '股票 ' + BU.chosen + '%', name: '取 ' + BU.chosen + '%', label: {position: 'insideEndTop'}}])]}}),
         line('最坏路径', R.map(r => r.mdd_worst), s2, 1.8, dot(1.8, s2)),
         line('只年初调回·最坏', R.map(r => r.year_worst), s3, 1.6, dot(1.6, s3, 'dashed')),
         line('假想熊市', R.map(r => r.shock), ink3, 1.4, dot(1.4, ink3, 'dotted', 5)),

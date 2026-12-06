@@ -358,7 +358,9 @@ INSIGHT_FIELDS = {
     'attribution': {'period', 'weeks', 'paths', 'objects', 'blocks', 'styles', 'years', 'yearly', 'note'},
     # exposure：九项风格的平均暴露（和 styles 同序）；yearly：这个对象自己的分年拆分（和顶层 yearly 同形）。都是聚合数，可有可无
     'attribution.objects': {'name', 'total', 'blocks', 'bands', 'style', 'specific_t', 'exposure', 'yearly'},
-    'budget': {'period', 'paths', 'limit', 'chosen', 'rows', 'note'},
+    # chosen：留 5 个点余量时按规则反推的上限；in_use / since / parts：模拟账户实际用的股票类比例、起用日和三部分各占多少
+    'budget': {'period', 'paths', 'limit', 'chosen', 'in_use', 'since', 'parts', 'rows', 'note'},
+    'budget.parts': {'name', 'share'},
     'budget.rows': {'share', 'ann', 'ann_near', 'sharpe', 'mdd', 'mdd_worst', 'mdd_best', 'crash_2015', 'y2018',
                     'y2022', 'worst_12m', 'year_worst', 'shock'},
     'forward': {'accounts', 'note'},
