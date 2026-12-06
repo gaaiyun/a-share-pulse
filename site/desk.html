@@ -11,10 +11,10 @@
 /* 研究台账的密码页。台账内容加密放在 desk.json（部署时从 vault 分支取，不进 main 的历史），和实操页同一个密码；
    解开后把页面里的字体换成本地 blob 地址，整页写入。这一页只是壳，不含台账内容。 */
 @font-face{font-family:"WB Cond";src:url(assets/barlowcond-600.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{color-scheme:light;--paper:#F2F1EC;--ink:#16181B;--ink2:#43474D;--ink3:#6E7279;--rule:#16181B;--hair:#CDCBC2;--crit:#B3301E;
+:root{color-scheme:light;--paper:#F4F6F9;--ink:#10151C;--ink2:#444D5B;--ink3:#76808F;--rule:#10151C;--hair:#C6CDD8;--crit:#B3301E;
   --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#101418;--ink:#E4E6E9;--ink2:#B2B7BE;--ink3:#848A92;--rule:#E4E6E9;--hair:#2B3138;--crit:#E0644F}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--paper:#101418;--ink:#E4E6E9;--ink2:#B2B7BE;--ink3:#848A92;--rule:#E4E6E9;--hair:#2B3138;--crit:#E0644F}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0F1318;--ink:#E8EBF0;--ink2:#AEB5C0;--ink3:#78808D;--rule:#E8EBF0;--hair:#2F353F;--crit:#E0503F}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--paper:#0F1318;--ink:#E8EBF0;--ink2:#AEB5C0;--ink3:#78808D;--rule:#E8EBF0;--hair:#2F353F;--crit:#E0503F}}
 *{box-sizing:border-box}
 html,body{background:var(--paper)}
 body{margin:0;color:var(--ink);font:400 15px/1.75 var(--serif);-webkit-font-smoothing:antialiased}
@@ -85,9 +85,14 @@ a{color:inherit;text-decoration:none}
     return JSON.parse(await new Response(ds).text());
   }
 
+  // 和首页、研究页用同一套底色、墨色和线色。台账正文的颜色全走样式变量，这里只在它的样式后面改变量的取值，正文一个字不动
+  const LIGHT = '--paper:#F4F6F9;--ink:#10151C;--ink2:#444D5B;--ink3:#76808F;--rule:#10151C;--hair:#C6CDD8;--grid:#DCE1E9;--tint:#E9EDF3;--s-1:#1F6AA5;--s-base:#76808F;--s-one:#10151C;--good:#0F8058;--div-neg:#1F6AA5;--div-mid:#E3E7ED';
+  const DARK = '--paper:#0F1318;--ink:#E8EBF0;--ink2:#AEB5C0;--ink3:#78808D;--rule:#E8EBF0;--hair:#2F353F;--grid:#272C35;--tint:#191E26;--s-1:#3F96C4;--s-base:#8E949B;--s-one:#E8EBF0;--good:#2BA582;--crit:#E0503F;--div-neg:#3F96C4;--div-pos:#E0503F;--div-mid:#1D2229';
+  const TONE = '<style>:root{' + LIGHT + '}:root[data-theme="dark"]{' + DARK + '}@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){' + DARK + '}}</style>';
+
   // 台账自带样式和脚本：字体换成本地 blob 地址后整页写入（Barlow 用站内 assets 的同名文件）
   function show(page) {
-    let html = page.html;
+    let html = page.html.replace('</head>', TONE + '</head>');
     for (const [name, data] of Object.entries(page.fonts || {})) {
       html = html.split('assets/' + name).join(URL.createObjectURL(new Blob([b64(data)], {type: 'font/woff2'})));
     }

@@ -206,7 +206,20 @@ tbody tr:hover td{background:var(--panel2)}
 #pure_style_table tbody th{color:var(--ink);font-size:13.5px;border-bottom:1px solid var(--line)}
 #pure_style_table .weak{color:var(--ink3);font-size:11px}
 #s_pure_style .coverage{margin:8px 0 22px;color:var(--ink2);font-size:12.5px}
-#s_pure_style .chart{margin-top:4px}
+/* 八格小图 */
+.sm8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px clamp(18px,2.6vw,36px);margin-top:8px;touch-action:pan-y;cursor:crosshair}
+.smh{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0 6px;border-top:1px solid var(--line2);font-size:13px}
+.smh b{font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+.smv{position:relative}
+.smv svg{display:block;width:100%;height:100px;overflow:visible}
+.smv path{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.smv line{vector-effect:non-scaling-stroke;stroke:var(--line);stroke-width:1}
+.smv line.z{stroke:var(--ink3);stroke-dasharray:3 3}
+.smv line.x{stroke:var(--ink2)}
+.smv .dot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--ink)}
+.smv .yl{display:none;position:absolute;left:0;transform:translateY(-100%);padding-bottom:2px;font:10px/1 var(--mono);color:var(--ink3)}
+.sm8>.smp:nth-child(4n+1) .yl{display:block}
+@media (max-width:900px){.sm8{grid-template-columns:repeat(2,minmax(0,1fr))}.sm8>.smp:nth-child(4n+1) .yl{display:none}.sm8>.smp:nth-child(2n+1) .yl{display:block}}
 .legend-note{font-size:12.5px;line-height:1.65;color:var(--ink3);margin:10px 0 0;max-width:62em}
 .pbar{display:grid;grid-template-columns:112px 1fr 92px;align-items:center;gap:10px;padding:5px 0;font-size:13px}
 .pbar .tr{height:1px;background:var(--line2);position:relative}
@@ -273,7 +286,7 @@ tbody tr:hover td{background:var(--panel2)}
 #model_sec .card,#model_sec .subhead,#m_lab{scroll-margin-top:52px}
 /* 模型版块的说明是正文，不是图注：字号和颜色按正文给 */
 #model_sec .card .sub{font-size:13.5px;line-height:1.78;color:var(--ink2);max-width:50em}
-#m_lead_wrap{margin:-8px 0 0}#m_lead_tb td:first-child{min-width:0;color:var(--ink3);font-family:var(--cjk)}
+#m_lead_wrap{margin:-8px 0 0}#m_lead_tb td:first-child{min-width:0;white-space:nowrap;color:var(--ink3);font-family:var(--cjk)}
 #m_lead_note{margin:14px 0 0}
 .vault-link{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:34px 0 8px;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);text-decoration:none}
 .vault-link:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -382,6 +395,58 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
   .takes li{grid-template-columns:1fr;gap:1px}
 }
 @media (prefers-reduced-motion: reduce){.pulse::before{animation:none}}
+/* 模型版块：六个分页。每块的写法一样：标题 → 一句结论（.gist）→ 图或表 → 折叠起来的口径（details.how） */
+.mtabs a{padding:7px 0;font-size:13.5px}
+.mtabs a.on{font-weight:600}
+.mtab .card,.mtab .grid,.mtab>details.more{margin-top:40px}
+.mtab .grid .card,.mtab>details.more+details.more{margin-top:0}
+.mtab>details.more>.card:first-of-type,.mtab>details.more>.grid:first-of-type{margin-top:8px}.mtab>details.more>.card,.mtab>details.more>.grid{margin-bottom:26px}.mtab>details.more>.card:first-of-type{border-top:0}
+.mtab .card .grid{margin-top:8px}
+.mtab>:first-child,.mtab>div:first-child>.card:first-child{margin-top:0}
+.gist{margin:5px 0 14px;font-size:15.5px;line-height:1.76;max-width:48em;text-wrap:pretty}
+.gist:empty{display:none}
+.gist+.sub{margin-top:-6px!important}
+.card .scroll+details.more,.card .chart+details.more,.card .cw+details.more,.card .legend-note+details.more{margin-top:12px}
+details.how>.sub{margin:0 0 8px!important}
+.pts{margin:6px 0 0}
+.pts div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.72;color:var(--ink2)}
+.pts div:first-child{border-top:0}
+.pts dt{color:var(--ink3);font-size:12.5px}.pts dd{margin:0;max-width:50em}
+.pts a{margin-left:4px;color:var(--ink3);font-size:12.5px;white-space:nowrap;text-underline-offset:3px;text-decoration-thickness:1px}
+.pts a:hover{color:var(--ink)}
+.gloss{margin:0}
+.gloss div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65}
+.gloss dt{color:var(--ink)}.gloss dd{margin:0;color:var(--ink2)}
+.tabs.sm{gap:16px;margin:0 0 6px}.tabs.sm button{font:13px/1.7 var(--cjk)}
+tr.sum td{border-top:1px solid var(--ink)}
+/* 条形表：一格一个数，下面一根从零点伸出去的细条；一张表共用一把尺子 */
+.bt{min-width:420px;table-layout:fixed}
+.bt th,.bt td{padding:8px 14px 8px 0;white-space:normal}
+.bt thead th{vertical-align:bottom;line-height:1.45;color:var(--ink2)}
+.bt th:first-child,.bt td:first-child{width:7em;color:var(--ink2);white-space:nowrap}
+.bt .k{display:inline-block;width:8px;height:8px;margin-right:6px}
+.bt td.bc b{font:500 13.5px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.bt td.bc small{display:block;margin-top:4px;font:11px/1.3 var(--mono);color:var(--ink3);white-space:nowrap}
+.bt td.bc i{display:block;position:relative;height:9px;margin-top:5px;background:linear-gradient(var(--line2),var(--line2)) var(--z,0) 0/1px 100% no-repeat}
+.bt td.bc u{position:absolute;top:2px;height:5px;background:var(--c)}
+.bt td.bc s{position:absolute;top:4px;height:1px;background:var(--ink)}
+.bt td.bc s::before,.bt td.bc s::after{content:"";position:absolute;top:-2px;width:1px;height:5px;background:var(--ink)}
+.bt td.bc s::before{left:0}.bt td.bc s::after{right:0}
+.bt tr.sum td.bc b{font-weight:600}
+.bt tr.tv td{color:var(--ink3);font-size:12.5px}.bt tr.tv td b{font:500 13px var(--mono);color:var(--ink2)}
+/* 鼠标停在图上时，在区间旁边提示能怎么操作；窄图不提示，免得把一行挤成两行 */
+.cw{container-type:inline-size}
+@media (hover:hover){@container (min-width:560px){.cw:hover>.ctools .rng::after{content:"　滚轮缩放 · 按住拖动 · 双击复位";font-family:var(--cjk)}}}
+@media (max-width:900px){
+  #model_sec>.sh{display:contents}
+  #model_sec>.sh .no{display:inline;margin-right:10px}#model_sec>.sh h2{display:inline}
+  .mtabs{position:sticky;top:39px;z-index:6;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 18px;width:auto;margin:10px calc(-1*var(--gut)) 18px;padding:0 var(--gut);background:var(--bg);border-bottom:1px solid var(--line)}
+  .mtabs::-webkit-scrollbar{display:none}
+  .mtabs a{flex:none;padding:0;line-height:38px}
+  .mtabs a.on{box-shadow:inset 0 -1px 0 var(--ink)}
+  .mtab .card,.mtab .grid,.mtab>details.more{margin-top:32px}
+}
+@media (max-width:720px){.mtabs{top:43px}.gist{font-size:15px}.pts div{grid-template-columns:44px minmax(0,1fr)}.gloss div{grid-template-columns:6.5em minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -501,14 +566,10 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
     <div class="scroll" id="pure_style_scroll" role="region" aria-label="风格因子收益表" tabindex="0" hidden><table id="pure_style_table"></table></div>
     <p class="coverage" id="pure_style_coverage" hidden></p>
     <div class="card" id="pure_style_chart" hidden>
-      <h3>今年以来累计收益</h3>
-      <p class="sub">日因子收益累加（%），从有数据的交易日开始</p>
-      <div class="chart tall" id="c_pure_style" role="img" aria-label="今年以来八项风格因子累计收益曲线"></div>
-    </div>
-    <div class="card" id="pure_style_long" hidden>
-      <h3>长期累计收益</h3>
-      <p class="sub" id="pure_style_long_sub">日因子收益累加（%）</p>
-      <div class="chart tall" id="c_pure_style_long" role="img" aria-label="长期八项风格因子累计收益曲线"></div>
+      <div class="tabs" id="ps_tabs"><button class="on" data-k="ytd" type="button">今年以来</button><button data-k="all" type="button" hidden>长期</button></div>
+      <p class="sub" id="ps_sub"></p>
+      <div class="sm8" id="c_pure_style" role="img" aria-label="八项风格因子的累计收益，每项一格，纵轴相同"></div>
+      <p class="legend-note">八格用同一把纵轴，可以直接比高低，虚线是零。鼠标移到任意一格上（手机上按住左右滑），八格一起显示那一天的累计收益。</p>
     </div>
     <details class="more"><summary>怎么算的</summary>
       <p class="lede">用前一交易日收盘暴露对当日复权涨跌做截面回归，控制市场、申万一级行业和其余风格，按流通市值的平方根加权，并令行业收益按流通市值加权后相加为零。样本为非 ST、在快照中满 60 个交易日且八项暴露齐备的股票。</p>
@@ -586,92 +647,135 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
 
   <section id="model_sec" hidden>
     <div class="sh"><span class="no">10</span><h2>选股模型</h2>
-      <nav class="shnav" id="m_nav" aria-label="本版目录"><a href="#m_best">组合与模型</a><a href="#m_small">小资金十只</a><a href="#m_budget">股票放多少</a><a href="#m_attr">收益从哪来</a><a href="#m_fwd">前瞻记录</a><a href="#m_fac">因子体检</a><a href="#agent_research">新因子与改进</a><a href="#m_detail">模型明细</a><a href="#m_lab">研究页摘要</a></nav></div>
-    <p class="verdict" id="m_lead"></p>
-    <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
-    <p class="lede" id="m_lead_note" hidden></p>
-    <div class="card" style="margin-top:18px" id="m_best" hidden>
-      <h3>当前最好的组合、模型与因子</h3><p class="sub" id="m_best_sub"></p>
-      <div id="m_best_groups"></div>
-    </div>
-    <div class="card" style="margin-top:18px" id="m_small" hidden>
-      <h3>小资金十只组合</h3><p class="sub" id="m_small_sub"></p>
-      <div class="scroll"><table class="yt mt" id="m_small_tiers"></table></div>
-      <h3 style="margin-top:18px">搭配债券与全天候 ETF</h3><p class="sub" id="m_small_mix_sub"></p>
-      <div class="scroll"><table class="yt mt" id="m_small_mix"></table></div>
-      <details class="more"><summary>最近试过的改进</summary><div class="scroll"><table class="tx" id="m_small_tried"></table></div></details>
-      <p class="sub" id="m_small_note" style="margin-bottom:0"></p>
-    </div>
-    <div class="card" style="margin-top:18px" id="m_budget" hidden>
-      <h3>股票放多少：按回撤上限倒推</h3><p class="sub" id="m_budget_sub"></p>
-      <div class="chart" id="c_budget" style="height:300px" role="img" aria-label="股票类占比与最大回撤"></div>
-      <div class="scroll"><table class="yt mt" id="m_budget_tb"></table></div>
-      <p class="sub" id="m_budget_note" style="margin-bottom:0"></p>
-    </div>
-    <div class="card" style="margin-top:18px" id="m_attr" hidden>
-      <h3>收益从哪来：市场、风格还是选股</h3><p class="sub" id="m_attr_sub"></p>
-      <div class="grid g2">
-        <div><h4 class="ch4">拆成五块（年化，个百分点）</h4><div class="chart" id="c_attr_blocks" style="height:340px" role="img" aria-label="收益拆分柱状图"></div></div>
-        <div><h4 class="ch4">风格那一块里是哪几项</h4><div class="chart" id="c_attr_styles" style="height:340px" role="img" aria-label="风格贡献柱状图"></div></div>
+      <nav class="shnav mtabs" id="m_nav" aria-label="模型版块分页"><a href="#mt_sum" data-tab="sum" class="on">结论</a><a href="#mt_port" data-tab="port">组合与仓位</a><a href="#mt_model" data-tab="model">选股模型</a><a href="#mt_attr" data-tab="attr">收益归因</a><a href="#mt_factor" data-tab="factor">因子研究</a><a href="#mt_fwd" data-tab="fwd">前瞻记录</a></nav></div>
+
+    <div class="mtab" id="mt_sum" data-tab="sum">
+      <p class="verdict" id="m_lead"></p>
+      <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
+      <p class="lede" id="m_lead_note" hidden></p>
+      <div class="card" id="m_points_card" hidden><h3>另外几件事</h3><dl class="pts" id="m_points"></dl></div>
+      <div class="card" id="m_gloss_card" hidden><h3>名词表</h3>
+        <div class="grid g2"><div><h4 class="ch4">页面里的代号</h4><dl class="gloss" id="m_gloss"></dl></div>
+        <div><h4 class="ch4">表头里的指标</h4><dl class="gloss">
+          <div><dt>年化</dt><dd>把整段回测的总收益折成每年多少。</dd></div>
+          <div><dt>夏普</dt><dd>每承担一份波动换来多少收益，1 以上算不错。</dd></div>
+          <div><dt>最大回撤</dt><dd>从最高点到之后的最低点，最多亏掉多少。</dd></div>
+          <div><dt>最差自然年</dt><dd>表现最差的那个日历年的收益。</dd></div>
+          <div><dt>每年多几个点</dt><dd>和对照相比每年多赚的百分点。方括号是把历史切块重抽之后的 5%–95% 范围，整段都在零以上才写“明显”。</dd></div>
+          <div><dt>IC</dt><dd>因子打分和之后收益的相关系数，绝对值到 0.03 才算有信息。</dd></div>
+          <div><dt>t 值</dt><dd>这个数离零有多远，2 以上才不太像运气。</dd></div>
+          <div><dt>年化超额</dt><dd>模型比“股票池里每只买一样多”每年多赚多少。</dd></div>
+        </dl></div></div>
       </div>
-      <h4 class="ch4" style="margin-top:14px">价量十只分年拆分（年化，个百分点）</h4>
-      <div class="scroll"><table class="yt mt" id="m_attr_years"></table></div>
-      <p class="sub" id="m_attr_note" style="margin-bottom:0"></p>
     </div>
-    <div class="card" style="margin-top:18px" id="m_fwd" hidden>
-      <h3>前瞻记录：模拟账户对各自的候选池</h3><p class="sub" id="m_fwd_sub"></p>
-      <div class="chart" id="c_fwd" style="height:280px" role="img" aria-label="模拟账户累计超额"></div>
-      <div class="scroll"><table class="yt mt" id="m_fwd_tb"></table></div>
-      <p class="sub" id="m_fwd_note" style="margin-bottom:0"></p>
+
+    <div class="mtab" id="mt_port" data-tab="port" hidden>
+      <div id="m_best" hidden></div>
+      <div class="card" id="m_small" hidden>
+        <h3>钱少的时候：十只以内</h3><p class="gist" id="m_small_say"></p>
+        <div class="scroll"><table class="yt mt" id="m_small_tiers"></table></div>
+        <details class="more how"><summary>口径</summary><p class="sub" id="m_small_sub"></p></details>
+      </div>
+      <div class="card" id="m_mix" hidden>
+        <h3>配上债券和 ETF 之后</h3><p class="gist" id="m_mix_say"></p>
+        <div class="scroll"><table class="yt mt" id="m_small_mix"></table></div>
+        <details class="more"><summary>最近试过的改进</summary><div class="scroll"><table class="tx" id="m_small_tried"></table></div></details>
+        <details class="more how"><summary>口径与修订</summary><p class="sub" id="m_small_mix_sub"></p><p class="sub" id="m_small_note"></p></details>
+      </div>
+      <div class="card" id="m_budget" hidden>
+        <h3>股票放多少：按回撤上限倒推</h3><p class="gist" id="m_budget_say"></p><p class="sub" id="m_budget_sub"></p>
+        <div class="chart" id="c_budget" style="height:300px" role="img" aria-label="股票类占比与最大回撤"></div>
+        <div class="scroll"><table class="yt mt" id="m_budget_tb"></table></div>
+        <details class="more how"><summary>口径</summary><p class="sub" id="m_budget_note"></p></details>
+      </div>
     </div>
-    <div class="card" style="margin-top:18px" id="m_fac" hidden>
-      <h3>手工因子体检</h3><p class="sub" id="m_fac_sub"></p>
-      <div class="scroll"><table class="yt mt bst" id="m_fac_top"></table></div>
-      <details class="more"><summary id="m_fac_more"></summary><div class="scroll"><table class="yt mt bst" id="m_fac_all"></table></div></details>
-      <p class="sub" id="m_fml" style="margin:10px 0 0" hidden></p>
-      <div class="scroll" id="m_fml_wrap" hidden><table class="yt mt bst" id="m_fml_tb"></table></div>
-      <p class="sub" style="margin:10px 0 0">口径：每周一个截面，非 ST、非停牌、上市满 120 日；周五收盘出信号，下一交易日进场，持有 5 日。“值大一端”“值小一端”是因子值最大、最小的五分之一相对全体股票的年化差，没扣交易成本。显著性用重叠样本修正后的 t 值，并对全部因子一起做多重检验校正。因子按原始方向报告，不按结果翻转。这是样本内的描述，回测期被反复看过，往后要打折。</p>
+
+    <div class="mtab" id="mt_model" data-tab="model" hidden>
+      <div id="m_g_model"></div>
+      <div class="card"><h3>各模型自己的口径：比股票池多赚多少</h3><p class="gist" id="m_table_say"></p>
+        <div class="scroll"><table class="yt mt" id="m_table"></table></div>
+        <details class="more how"><summary>口径</summary><p class="sub" id="m_tb_sub"></p><dl class="spec" id="m_spec"></dl></details></div>
+      <div class="grid g32">
+        <div class="card"><div class="tabs" id="m_tabs"><button class="on" data-k="ex">累计超额</button><button data-k="nav">净值</button></div>
+          <p class="sub" id="m_curve_sub"></p><div class="chart" id="c_models" style="height:340px"></div></div>
+        <div class="card"><h3>分年超额</h3><p class="sub">相对股票池等权，费后；2019 年起每一年都是样本外</p><div class="scroll"><table class="yt" id="m_years"></table></div></div>
+      </div>
+      <div class="card"><h3>每个模型怎么做的、怕什么</h3><div class="scroll"><table class="tx" id="m_desc"></table></div></div>
+      <details class="more"><summary>各模型主要看哪些特征</summary>
+      <div class="card" id="nn3_card" hidden><h3>NN3 主要看什么</h3><p class="sub" id="m_nn3_sub"></p><div class="keys" id="m_nn3_keys"></div><div id="m_nn3"></div></div>
+      <div class="grid g2">
+        <div class="card"><h3>LGB 主要看什么</h3><p class="sub" id="m_lgb_sub"></p><div class="keys" id="m_lgb_keys"></div><div id="m_lgb"></div></div>
+        <div class="card"><h3>P14 的因子块权重</h3><p class="sub" id="m_p14_sub"></p><div id="m_p14"></div></div>
+      </div>
+      </details>
+      <details class="more"><summary>稳健性检验：P14、LGB 与 T5 稳进</summary>
+      <div class="card"><h3>P14 与 LGB</h3><p class="sub">独立复算与逐行审查</p><div class="scroll"><table class="tx ck" id="m_checks"></table></div></div>
+      <div class="card" id="t5_head" hidden><h3>T5 稳进：各区间表现与检验</h3>
+        <div class="grid g2" id="t5_card" hidden>
+          <div class="scroll"><table class="yt" id="t5_perf"></table></div>
+          <div class="scroll"><table class="tx ck" id="t5_checks"></table></div>
+        </div></div>
+      </details>
+      <details class="more"><summary>历史模型与未采用方案</summary><p class="sub" id="m_board_sub"></p><div class="scroll"><table class="yt mt" id="m_board"></table></div></details>
+      <details class="more"><summary>v1 开发期与留出期</summary>
+        <p class="lede" id="model_lede" style="margin-top:6px"></p>
+        <div class="scroll"><table id="model_years"></table></div>
+      </details>
     </div>
-    <div class="card" style="margin-top:18px" id="agent_research" hidden>
-      <h3>新因子与模型改进</h3><p class="sub" id="agent_research_sub"></p>
-      <p class="verdict" id="agent_research_verdict" style="margin-bottom:12px"></p>
-      <p id="agent_research_conclusion" style="max-width:65ch;color:var(--ink2)"></p>
-      <div class="scroll"><table class="yt mt" id="research_comparison"></table></div>
-      <p class="sub" id="research_protocol"></p>
-      <details class="more"><summary>完整对照与其他研究路线</summary><div id="agent_research_batches"></div></details>
-      <p class="sub" id="agent_research_limits" style="margin-bottom:0"></p>
+
+    <div class="mtab" id="mt_attr" data-tab="attr" hidden>
+      <div class="card" id="m_attr" hidden>
+        <h3>收益从哪来：市场、风格还是选股</h3><p class="gist" id="m_attr_say"></p><p class="sub" id="m_attr_sub"></p>
+        <div class="grid g2 attr2">
+          <div><h4 class="ch4">拆成五块</h4><div class="scroll"><table class="bt" id="c_attr_blocks" aria-label="三个对象的年化收益拆成五块"></table></div></div>
+          <div><h4 class="ch4">风格那一块里是哪几项</h4><div class="scroll"><table class="bt" id="c_attr_styles" aria-label="九项风格各自的年化贡献"></table></div></div>
+        </div>
+        <p class="legend-note">单位是年化贡献，个百分点；一行里三格用同一把尺子，短竖线是零。细横线和它下面的小字是 20 条随机路径的 P10–P90，只有价量十只是多条路径。</p>
+        <div id="m_attr_expo_wrap" hidden><h4 class="ch4" style="margin-top:26px">平均风格暴露</h4><div class="scroll"><table class="bt" id="m_attr_expo"></table></div>
+          <p class="legend-note">单位是截面标准差。规模为负表示偏小盘，换手为负表示偏冷门股。</p></div>
+        <h4 class="ch4" style="margin-top:26px" id="m_attr_years_h">分年拆分</h4>
+        <div class="tabs sm" id="m_attr_pick" hidden></div>
+        <div class="scroll"><table class="yt mt" id="m_attr_years"></table></div>
+        <details class="more how"><summary>怎么算的</summary><p class="sub" id="m_attr_note"></p></details>
+      </div>
     </div>
-    <div class="subhead" id="m_detail"><h3>模型明细</h3></div>
-    <div class="card"><h3>模型一览</h3><p class="sub" id="m_tb_sub"></p><div class="scroll"><table class="yt mt" id="m_table"></table></div>
-      <dl class="spec" id="m_spec" style="margin-top:14px"></dl></div>
-    <div class="grid g32" style="margin-top:18px">
-      <div class="card"><div class="tabs" id="m_tabs"><button class="on" data-k="ex">累计超额</button><button data-k="nav">净值</button></div>
-        <p class="sub" id="m_curve_sub"></p><div class="chart" id="c_models" style="height:340px"></div></div>
-      <div class="card"><h3>分年超额（相对股票池等权，费后）</h3><p class="sub">2019 年起每一年都是样本外</p><div class="scroll"><table class="yt" id="m_years"></table></div></div>
+
+    <div class="mtab" id="mt_factor" data-tab="factor" hidden>
+      <div id="m_g_factor"></div>
+      <div class="card" id="m_fac" hidden>
+        <h3>手工因子体检</h3><p class="gist" id="m_fac_say"></p><p class="sub" id="m_fac_sub"></p>
+        <div class="scroll"><table class="yt mt bst" id="m_fac_top"></table></div>
+        <details class="more"><summary id="m_fac_more"></summary><div class="scroll"><table class="yt mt bst" id="m_fac_all"></table></div></details>
+        <details class="more how"><summary>口径</summary><p class="sub">每周一个截面，非 ST、非停牌、上市满 120 日；周五收盘出信号，下一交易日进场，持有 5 日。“值大一端”“值小一端”是因子值最大、最小的五分之一相对全体股票的年化差，没扣交易成本。显著性用重叠样本修正后的 t 值，并对全部因子一起做多重检验校正。因子按原始方向报告，不按结果翻转。这是样本内的描述，回测期被反复看过，往后要打折。</p></details>
+      </div>
+      <div class="card" id="m_fml_card" hidden>
+        <h3>自动挖掘的公式复查</h3><p class="gist" id="m_fml_say"></p>
+        <div class="scroll" id="m_fml_wrap" hidden><table class="yt mt bst" id="m_fml_tb"></table></div>
+        <details class="more how"><summary>过程与口径</summary><p class="sub" id="m_fml"></p></details>
+      </div>
+      <div class="card" id="agent_research" hidden>
+        <h3>新因子与模型改进</h3><p class="gist" id="agent_research_verdict"></p>
+        <p class="sub" id="agent_research_conclusion"></p>
+        <div class="scroll"><table class="yt mt" id="research_comparison"></table></div>
+        <details class="more"><summary>完整对照与其他研究路线</summary><div id="agent_research_batches"></div></details>
+        <details class="more how"><summary>口径与局限</summary><p class="sub" id="agent_research_sub"></p><p class="sub" id="research_protocol"></p><p class="sub" id="agent_research_limits"></p></details>
+      </div>
+      <details class="more"><summary>常见选股信号的历史检验</summary>
+        <p class="sub" style="margin-top:6px">行业中性化后的 RankIC（与未来 10 个交易日收益的秩相关，每 10 日一个截面）；绝对值不低于 0.03 且逐年同号视为稳定</p>
+        <div class="scroll"><table id="model_factors"></table></div>
+      </details>
     </div>
-    <div class="card" style="margin-top:18px"><h3>构造与主要风险</h3><div class="scroll"><table class="tx" id="m_desc"></table></div></div>
-    <div class="card" style="margin-top:18px" id="nn3_card" hidden><h3>NN3 主要看什么</h3><p class="sub" id="m_nn3_sub"></p><div class="keys" id="m_nn3_keys"></div><div id="m_nn3"></div></div>
-    <div class="grid g2" style="margin-top:18px">
-      <div class="card"><h3>LGB 主要看什么</h3><p class="sub" id="m_lgb_sub"></p><div class="keys" id="m_lgb_keys"></div><div id="m_lgb"></div></div>
-      <div class="card"><h3>P14 的因子块权重</h3><p class="sub" id="m_p14_sub"></p><div id="m_p14"></div>
-</div>
+
+    <div class="mtab" id="mt_fwd" data-tab="fwd" hidden>
+      <div class="card" id="m_fwd" hidden>
+        <h3>前瞻记录：模拟账户对各自的候选池</h3><p class="gist" id="m_fwd_sub"></p>
+        <div class="chart" id="c_fwd" style="height:280px" role="img" aria-label="模拟账户累计超额"></div>
+        <div class="scroll"><table class="yt mt" id="m_fwd_tb"></table></div>
+        <details class="more how"><summary>怎么记的</summary><p class="sub" id="m_fwd_note"></p></details>
+      </div>
+      <a class="vault-link" href="vault.html"><div><b>实操页</b><span>按上面的模型每天收盘后自动生成。内容在浏览器里用密码解密，不公开</span></div><em>需要密码</em></a>
     </div>
-    <div class="card" style="margin-top:18px"><h3>稳健性检验</h3><p class="sub">P14 与 LGB，独立复算与逐行审查</p><div class="scroll"><table class="tx ck" id="m_checks"></table></div></div>
-    <details class="more" style="margin-top:18px"><summary>历史模型与未采用方案</summary><p class="sub" id="m_board_sub"></p><div class="scroll"><table class="yt mt" id="m_board"></table></div></details>
-    <div class="subhead" id="t5_head" hidden><h3>T5 稳进</h3></div>
-    <div class="grid g2" id="t5_card" hidden>
-      <div class="card"><h3>各区间表现</h3><div class="scroll"><table class="yt" id="t5_perf"></table></div></div>
-      <div class="card"><h3>稳健性检验</h3><div class="scroll"><table class="tx ck" id="t5_checks"></table></div></div>
-    </div>
-    <details class="more" style="margin-top:22px"><summary>v1 开发期与留出期</summary>
-      <p class="lede" id="model_lede" style="margin-top:6px"></p>
-      <div class="scroll"><table id="model_years"></table></div>
-    </details>
-    <details class="more"><summary>常见选股信号的历史检验</summary>
-      <p class="sub" style="margin-top:6px">行业中性化后的 RankIC（与未来 10 个交易日收益的秩相关，每 10 日一个截面）；绝对值不低于 0.03 且逐年同号视为稳定</p>
-      <div class="scroll"><table id="model_factors"></table></div>
-    </details>
-    <a class="vault-link" href="vault.html"><div><b>实操页</b><span>按上面的模型每天收盘后自动生成。内容在浏览器里用密码解密，不公开</span></div><em>需要密码</em></a>
+
     <div id="m_lab" style="margin-top:18px">
       <details class="more"><summary>研究页摘要：策略汇总、逐年收益、模拟账户、因子与实验</summary>
       <div class="card" id="m_lab_strategies" style="margin-top:12px">
@@ -904,10 +1008,23 @@ function texts() {
       })));
   }
 
-  // v2：三套模型 + 各半组合
+  // v2：模型版块。六个分页，每块同一个写法：标题 → 一句从数据算出来的结论 → 图或表 → 折叠的口径。
+  // 数字和说明文字来自私有研究的导出；这里只决定摆在哪、先说哪句
   const MM = MD?.models;
   if (MM) {
-    const p1 = (v) => v == null ? '—' : pct(v * 100, 1);
+    const p1 = (v) => v == null ? '—' : pct(v * 100, 1);          // 小数
+    const q1 = (v) => v == null ? '—' : pct(v, 1);                // 已是百分数
+    const f2 = (v) => v == null ? '—' : v.toFixed(2);
+    const pp = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
+    const a1 = (v) => Math.abs(v).toFixed(1) + '%';
+    const sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(d);
+    const p1x = (v) => v == null ? '—' : v.toFixed(1) + '%';
+    const txt = 'font-family:var(--cjk);text-align:left';
+    const say = (id, t) => { const el = $(id); if (el) el.textContent = t || ''; };
+    const how = (label, ...paras) => h('details', {class: 'more how'}, h('summary', null, label), ...paras.filter(Boolean).map(t => h('p', {class: 'sub'}, t)));
+    const POINTS = [], GLOSS = new Map();   // 结论页的“另外几件事”和名词表，下面各块边画边攒
+
+    // ---- 各模型自己的口径
     $('m_spec').append(...[
       ['样本外区间', MM.start + ' 至 ' + MM.end + '；每年只用此前数据定参或训练，隔离 25 个交易日'],
       ['基准', '沪深主板股票池等权'],
@@ -915,62 +1032,77 @@ function texts() {
       ['费用', '佣金万 2.5、滑点千 1、印花税按当年税率'],
       ['模拟跟踪', MM.live_since + ' 起'],
     ].map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b))));
-    $('m_tb_sub').textContent = '相对基准，费后；夏普按无风险利率 2%；预期为打折后的估计，不是回测值；v1 为旧数据，夏普按周频估算';
+    $('m_tb_sub').textContent = '相对基准，费后；夏普按无风险利率 2%；预期为打折后的估计，不是回测值；v1 为旧数据，夏普按周频估算。';
     $('m_table').append(h('thead', null, h('tr', null, ...['模型', '年化超额', '信息比率', '超额回撤', '2019-23', '2024 起', '跑赢年数', '绝对年化', '夏普', '最大回撤', '预期', '状态'].map(x => h('th', null, x)))),
       h('tbody', null, MM.order.map(k => { const s = MM.stats[k], m = MM.meta[k];
         return h('tr', null, h('td', null, m.name), h('td', {class: 'c'}, h('b', {class: cls(s.ex)}, p1(s.ex))), h('td', {class: 'c'}, s.ir.toFixed(2)), h('td', {class: 'c'}, p1(s.ex_mdd)),
           h('td', {class: 'c ' + cls(s.ex_1923)}, p1(s.ex_1923)), h('td', {class: 'c ' + cls(s.ex_2426)}, p1(s.ex_2426)), h('td', {class: 'c'}, s.win_years), h('td', {class: 'c'}, p1(s.cagr)), h('td', {class: 'c'}, s.sharpe == null ? '—' : s.sharpe.toFixed(2)), h('td', {class: 'c'}, p1(s.mdd)), h('td', {class: 'c'}, m.expect), h('td', {style: 'font-family:var(--cjk);color:var(--ink2)'}, m.status)); })));
+    guard('模型一览结论', () => {
+      const R = MM.order.map(k => ({s: MM.stats[k], m: MM.meta[k]})).filter(r => r.s?.ex != null);
+      const top = R.reduce((a, b) => b.s.ex > a.s.ex ? b : a), pos = R.filter(r => r.s.ex > 0).length;
+      say('m_table_say', R.length + ' 个模型里 ' + pos + ' 个比股票池等权多赚；最多的是 ' + top.m.name + '，每年多 ' + (top.s.ex * 100).toFixed(1) + ' 个点，信息比率 ' + top.s.ir.toFixed(2)
+        + '，超额的最大回撤 ' + a1(top.s.ex_mdd * 100) + '。这张表按各模型自己的持仓规则算，看的是模型本身的选股能力，和上面“十只”的数字不能直接比。');
+      POINTS.push(['模型', R.length + ' 个模型里 ' + top.m.name + ' 相对股票池的年化超额最高（' + pp(top.s.ex * 100) + ' 个点，信息比率 ' + top.s.ir.toFixed(2) + '）。', 'model']);
+    });
+
+    // ---- 组合、模型、单项策略、因子四组对照（十只口径）
     const BE = MM.best;
     if (BE) {
-      // 当前最好的组合、模型与因子（私有研究导出的聚合统计；数字已是百分数）
       $('m_best').hidden = false;
-      $('m_best_sub').textContent = BE.sub + '回测期 ' + BE.period[0] + ' 至 ' + BE.period[1] + '，更新于 ' + BE.updated + '。';
-      const f2 = (v) => v == null ? '—' : v.toFixed(2), q1 = (v) => v == null ? '—' : pct(v, 1), pp = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
-      const txt = 'font-family:var(--cjk);text-align:left';
       guard('模型结论', () => {
         // 参照、现行、候选三行取自“组合策略”那一组；哪一行认不出来就不写这句，不猜
         const G = BE.groups[0].rows, ref = G.find(r => r.ref), cur = G.find(r => /基准/.test(r.role)), cand = G.find(r => r.role === '候选');
         if (!ref || !cur) return;
-        const a1 = (v) => Math.abs(v).toFixed(1) + '%', BU = MM.insight?.budget;
         let t = '回测里（' + BE.period[0].slice(0, 7) + ' 至 ' + BE.period[1].slice(0, 7) + '），现行组合「' + cur.name + '」年化 ' + a1(cur.ann) + '、最大回撤 ' + a1(cur.mdd)
           + '；同期' + ref.name + ' 是 ' + a1(ref.ann) + ' / ' + a1(ref.mdd)
           + (cur.vs ? '，现行组合每年多 ' + cur.vs.p50.toFixed(1) + ' 个点（5%–95% 区间 ' + pp(cur.vs.p05) + ' 至 ' + pp(cur.vs.p95) + '）' : '') + '。';
         if (cand) t += '候选「' + cand.name + '」年化 ' + a1(cand.ann) + '，比现行' + (cand.ann >= cur.ann ? '高 ' : '低 ') + Math.abs(cand.ann - cur.ann).toFixed(1) + ' 个点，还没有替换。';
-        if (BU?.chosen != null) t += '按最多承受 ' + Math.abs(BU.limit) + '% 的回撤倒推，股票类最多放 ' + BU.chosen + '%。';
         $('m_lead').textContent = t;
         const rows = [['参照', ref], ['现行', cur], ...(cand ? [['候选', cand]] : [])];
-        $('m_lead_tb').append(h('thead', null, h('tr', null, ...['', '组合', '年化', '夏普', '最大回撤', '最差自然年', '比参照每年多（5%–95%）'].map((x, i) => h('th', i === 1 ? {style: 'text-align:left'} : null, x)))),
+        $('m_lead_tb').append(h('thead', null, h('tr', null, ...['', '组合', '年化', '夏普', '最大回撤', '最差自然年', '比参照每年多 [5%–95%]'].map((x, i) => h('th', i === 1 ? {style: 'text-align:left'} : null, x)))),
           h('tbody', null, rows.map(([k, r]) => h('tr', null, h('td', null, k), h('td', {style: txt}, r.ref ? r.name : h('b', null, r.name)),
             h('td', {class: 'c'}, r.ref ? q1(r.ann) : h('b', null, q1(r.ann))), h('td', {class: 'c'}, f2(r.sharpe)), h('td', {class: 'c'}, q1(r.mdd)), h('td', {class: 'c ' + cls(r.worst)}, q1(r.worst)),
             h('td', {class: 'c ' + (r.vs ? cls(r.vs.p50) : 'flat')}, r.vs && r.vs.bench === ref.name ? pp(r.vs.p50) + ' [' + pp(r.vs.p05) + ', ' + pp(r.vs.p95) + ']' : '—')))));
         $('m_lead_wrap').hidden = false;
         if (BE.note) { $('m_lead_note').textContent = '为什么要打折：' + BE.note; $('m_lead_note').hidden = false; }
       });
-      $('m_best_groups').append(...BE.groups.flatMap(g => {
+      const WHERE = {'组合策略': 'm_best', '选股模型': 'm_g_model', '单项策略': 'm_g_model', '因子与信号': 'm_g_factor'};
+      const cal = BE.sub.replace(/^口径与上表不同：/, '') + '回测期 ' + BE.period[0] + ' 至 ' + BE.period[1] + '，更新于 ' + BE.updated + '。';
+      for (const g of BE.groups) {
         const corr = g.rows.some(r => r.corr_pv != null);
-        const head = ['名称', '状态', '年化', '夏普', '最大回撤', '最差自然年', '对照', '每年差几个点（5%–95%）', ...(corr ? ['与价量模型相关'] : [])];
-        return [h('h3', {style: 'margin-top:20px;font-size:15px'}, g.title), h('p', {class: 'sub'}, g.lede + '（' + g.unit + '）'),
+        const head = ['名称', '状态', '年化', '夏普', '最大回撤', '最差自然年', '比对照每年多 [5%–95%]', '判定', ...(corr ? ['与价量模型相关'] : [])];
+        const live = g.rows.filter(r => !r.ref), cmp = live.filter(r => r.vs), clear = cmp.filter(r => /^明显/.test(r.vs.verdict));
+        let s = '';
+        if (live.length) {
+          const top = live.reduce((a, b) => (b.ann ?? -1e9) > (a.ann ?? -1e9) ? b : a);
+          if (cmp.length) s = cmp.length + ' 个有对照的里面，' + (clear.length ? clear.length + ' 个明显好于对照（差值的 5%–95% 区间整段在零以上）' : '没有一个明显好于对照（区间都跨零）') + '；';
+          s += '年化最高的是「' + top.name + '」' + a1(top.ann) + '，最大回撤 ' + a1(top.mdd) + '。';
+        }
+        g.rows.forEach(r => { if (r.desc && !/[上下]一行/.test(r.desc) && !GLOSS.has(r.name)) GLOSS.set(r.name, r.desc); });
+        ($(WHERE[g.title]) || $('m_g_model')).append(h('div', {class: 'card'}, h('h3', null, g.title), h('p', {class: 'gist'}, s),
           h('div', {class: 'scroll'}, h('table', {class: 'yt mt bst'},
-            h('thead', null, h('tr', null, ...head.map((x, i) => h('th', i === 1 || i === 6 ? {style: 'text-align:left'} : null, x)))),
+            h('thead', null, h('tr', null, ...head.map((x, i) => h('th', i === 1 || i === 7 ? {style: 'text-align:left'} : null, x)))),
             h('tbody', null, g.rows.map(r => h('tr', r.ref ? {style: 'color:var(--ink2)'} : null,
               h('td', null, r.ref ? r.name : h('b', null, r.name), h('span', null, r.desc)),
               h('td', {style: txt + ';color:var(--ink2)'}, r.role),
               h('td', {class: 'c'}, r.ref ? q1(r.ann) : h('b', null, q1(r.ann))), h('td', {class: 'c'}, f2(r.sharpe)),
               h('td', {class: 'c'}, q1(r.mdd)), h('td', {class: 'c ' + cls(r.worst)}, q1(r.worst)),
+              h('td', {class: 'c ' + (r.vs ? cls(r.vs.p50) : 'flat')}, r.vs ? pp(r.vs.p50) + ' [' + pp(r.vs.p05) + ', ' + pp(r.vs.p95) + ']' : '—'),
               h('td', {style: txt}, r.vs ? [h(/^明显/.test(r.vs.verdict) ? 'b' : 'span', /^无/.test(r.vs.verdict) ? {style: 'color:var(--ink3)'} : null, r.vs.verdict),
                 h('span', {style: 'color:var(--ink3)'}, ' · 对' + r.vs.bench)] : '—'),
-              h('td', {class: 'c ' + (r.vs ? cls(r.vs.p50) : 'flat')}, r.vs ? pp(r.vs.p50) + ' [' + pp(r.vs.p05) + ', ' + pp(r.vs.p95) + ']' : '—'),
-              corr ? h('td', {class: 'c'}, f2(r.corr_pv)) : null)))))];
-      }));
+              corr ? h('td', {class: 'c'}, f2(r.corr_pv)) : null))))),
+          how('口径与修订', g.lede, '口径：' + g.unit + '。' + cal)));
+      }
     }
+
+    // ---- 手工因子体检
     const FA = MM.factor_audit;
     if (FA) {
-      // 手工因子体检（私有研究导出的聚合统计；名称已换成白话，数字已是百分数）
       $('m_fac').hidden = false;
-      const c = FA.counts, sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(d);
-      $('m_fac_sub').textContent = '把手工构造的 ' + FA.total + ' 个因子放到同一把尺子上（' + FA.periods + ' 个周截面，更新于 ' + FA.updated + '）：能单独做多头的 '
-        + c['可做多头'] + ' 个，只适合用来排除股票的 ' + c['只适合排除'] + ' 个，信息弱的 ' + c['信息弱'] + ' 个，多数股票取零、五分位切不开的 ' + c['分组退化']
-        + ' 个。彼此高度相似的算一个，去重后剩 ' + FA.unique + ' 个。预测相关性高不等于做多能赚钱：不少因子的信息集中在该回避的那一端。';
+      const c = FA.counts;
+      say('m_fac_say', FA.total + ' 个手工因子里，能单独做多头的 ' + c['可做多头'] + ' 个，只适合用来排除股票的 ' + c['只适合排除'] + ' 个，信息弱的 ' + c['信息弱'] + ' 个，多数股票取零、切不开的 ' + c['分组退化'] + ' 个。');
+      $('m_fac_sub').textContent = '同一把尺子：' + FA.periods + ' 个周截面，更新于 ' + FA.updated + '。彼此高度相似的算一个，去重后剩 ' + FA.unique + ' 个。预测相关性高不等于做多能赚钱：不少因子的信息集中在该回避的那一端。';
+      POINTS.push(['因子', FA.total + ' 个手工因子里能单独做多头的只有 ' + c['可做多头'] + ' 个，' + c['只适合排除'] + ' 个只适合用来排除股票。', 'factor']);
       const head = ['因子', '类别', 'IC', 'IC t 值', '值大一端年化差', '值小一端年化差', '校正后 q', '判定'];
       const body = (rows) => [h('thead', null, h('tr', null, ...head.map((x, i) => h('th', i === 1 || i === 7 ? {style: 'text-align:left'} : null, x)))),
         h('tbody', null, rows.map(r => h('tr', r.unique ? null : {style: 'color:var(--ink3)'},
@@ -981,31 +1113,30 @@ function texts() {
           h('td', {class: 'c ' + cls(r.bottom)}, r.bottom == null ? '—' : sg(r.bottom) + '（' + sg(r.bottom_t) + '）'),
           h('td', {class: 'c'}, r.q == null ? '—' : r.q.toFixed(2)),
           h('td', {style: 'font-family:var(--cjk);text-align:left'}, r.verdict))))];
-      const lead = FA.rows.filter(r => r.verdict !== '信息弱' && r.verdict !== '分组退化');
-      $('m_fac_top').append(...body(lead));
-      $('m_fac_more').textContent = '全部 ' + FA.total + ' 个因子';
+      $('m_fac_top').append(...body(FA.rows.filter(r => r.verdict === '可做多头')));
+      $('m_fac_more').textContent = '全部 ' + FA.total + ' 个因子（含只适合排除的和信息弱的）';
       $('m_fac_all').append(...body(FA.rows));
     }
     const FM = MM.formula_recalc;
     if (FM && FA) {
       // 自动挖掘公式的复查（聚合统计；只有条数和白话类名，没有公式文本）
-      const c = FM.counts;
-      let s = '自动挖掘的价量公式另做了一次复查（更新于 ' + FM.updated + '）：按公式文本独立重算 ' + FM.total + ' 条，和挖掘时存下的取值对账，'
-        + FM.matched[1] + ' 组里 ' + FM.matched[0] + ' 组几乎完全一致。放到上面同一把尺子上，能单独做多头的 ' + c['可做多头'] + ' 条，只适合排除的 '
+      const c = FM.counts, R = FM.recheck;
+      $('m_fml_card').hidden = false;
+      say('m_fml_say', '自动挖掘的 ' + FM.total + ' 条价量公式里，能单独做多头的 ' + c['可做多头'] + ' 条'
+        + (FM.long_new ? '，其中 ' + FM.long_new + ' 条和手工因子不重复' : '')
+        + (R ? '；扣掉规模、成交额、波动之后 ' + R.of + ' 条里还剩 ' + R.kept + ' 条过线' + (R.candidates ? '，' + R.candidates + ' 条进了组合候选。' : '，目前没有采用。') : '。'));
+      let s = '按公式文本独立重算 ' + FM.total + ' 条（更新于 ' + FM.updated + '），和挖掘时存下的取值对账，'
+        + FM.matched[1] + ' 组里 ' + FM.matched[0] + ' 组几乎完全一致。放到手工因子同一把尺子上，能单独做多头的 ' + c['可做多头'] + ' 条，只适合排除的 '
         + c['只适合排除'] + ' 条，信息弱 ' + c['信息弱'] + ' 条，切不开 ' + c['分组退化'] + ' 条，样本外不满三年 ' + c['样本不足'] + ' 条。';
-      if (FM.long_new) s += '能做多头的里面有 ' + FM.long_new + ' 条和上表任何一个因子的相似度都不到 0.7，说的是：'
+      if (FM.long_new) s += '能做多头的里面有 ' + FM.long_new + ' 条和手工因子表里任何一个的相似度都不到 0.7，说的是：'
         + FM.themes.map(t => t.name + '（' + t.n + ' 条）').join('、') + '；较好一端每年比全体多 ' + FM.best[0].toFixed(1) + '–' + FM.best[1].toFixed(1)
         + ' 个点，没扣成本，而且都偏向成交少或波动小的股票。';
-      const R = FM.recheck;
-      if (FM.long_new && R) s += '扣掉规模、成交额、波动这一族之后，' + R.of + ' 条里还有 ' + R.kept + ' 条过线'
-        + (R.delta ? '；放进十只组合（扣成本）对同池随机十只每年多 ' + R.delta[0].toFixed(1) + '–' + R.delta[1].toFixed(1) + ' 个点，区间'
-          + (R.clear ? '有 ' + R.clear + ' 条整体在零以上' : '都跨零') + '，和价量模型的周收益相关 ' + R.pv_corr[0].toFixed(2) + '–' + R.pv_corr[1].toFixed(2) : '')
-        + (R.candidates ? '，其中 ' + R.candidates + ' 条进了组合候选。' : '，目前没有采用。');
-      else if (FM.long_new) s += '放进十只组合有没有用还没检验，目前没有采用。';
-      $('m_fml').textContent = s; $('m_fml').hidden = false;
+      if (FM.long_new && R?.delta) s += '放进十只组合（扣成本）对同池随机十只每年多 ' + R.delta[0].toFixed(1) + '–' + R.delta[1].toFixed(1) + ' 个点，区间'
+        + (R.clear ? '有 ' + R.clear + ' 条整体在零以上' : '都跨零') + '，和价量模型的周收益相关 ' + R.pv_corr[0].toFixed(2) + '–' + R.pv_corr[1].toFixed(2) + '。';
+      else if (FM.long_new && !R) s += '放进十只组合有没有用还没检验。';
+      $('m_fml').textContent = s;
       if (R?.rows?.length) {
         // 每条公式一行：白话类名，原始 IC 与扣掉规模、成交额、波动之后的 IC；不放公式文本
-        const sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(d);
         $('m_fml_tb').append(h('thead', null, h('tr', null, ...['公式类别', '原始 IC', 't 值', '扣风格后 IC', 't 值', '扣风格后判定', '十只组合对随机每年多'].map((x, i) => h('th', i === 0 || i === 5 ? {style: 'text-align:left'} : null, x)))),
           h('tbody', null, R.rows.map(r => h('tr', null, h('td', null, r.name), h('td', {class: 'c'}, sg(r.ic, 3)), h('td', {class: 'c'}, sg(r.ic_t)),
             h('td', {class: 'c'}, sg(r.ic_res, 3)), h('td', {class: 'c'}, sg(r.ic_res_t)), h('td', {style: 'font-family:var(--cjk);text-align:left'}, r.verdict),
@@ -1020,34 +1151,40 @@ function texts() {
           h('td', {class: 'c ' + cls(r.ex)}, r.ex == null ? '—' : p1(r.ex)), h('td', {class: 'c'}, r.ir == null ? '—' : r.ir.toFixed(2)), h('td', {class: 'c'}, r.sharpe == null ? '—' : r.sharpe.toFixed(2)),
           h('td', {class: 'c'}, r.ex_mdd == null ? '—' : p1(r.ex_mdd)), h('td', {class: 'c'}, r.win || '—'), h('td', {style: 'font-family:var(--cjk);color:var(--ink2)'}, r.status)))));
     }
+
+    // ---- 小资金十只，配上债券和 ETF
     const SM = MM.small;
     if (SM) {
-      $('m_small').hidden = false;
-      const f2 = (v) => v == null ? '—' : v.toFixed(2);
+      $('m_small').hidden = false; $('m_mix').hidden = false;
       const cols = ['年化', '夏普', '卡玛', '最大回撤', '最差自然年'];
       const cells = (r) => [h('td', {class: 'c'}, h('b', null, p1(r.ann))), h('td', {class: 'c'}, f2(r.sharpe)), h('td', {class: 'c'}, f2(r.calmar)), h('td', {class: 'c'}, p1(r.mdd)), h('td', {class: 'c ' + cls(r.worst)}, p1(r.worst))];
+      const T = SM.tiers, rng = (k) => { const v = T.map(r => Math.abs(r[k]) * 100); return Math.min(...v).toFixed(1) + '%–' + Math.max(...v).toFixed(1) + '%'; };
+      say('m_small_say', T.map(r => r.capital).join('、') + ' 这几档年化 ' + rng('ann') + '，最大回撤 ' + rng('mdd') + '；能买到 ' + T.map(r => r.n).join('、') + ' 只，佣金每年占资金 ' + T.map(r => (r.fee * 100).toFixed(1) + '%').join('、') + '。');
       $('m_small_sub').textContent = SM.spec;
       $('m_small_tiers').append(h('thead', null, h('tr', null, ...['资金', '持股只数', ...cols, '佣金占资金（年）'].map(x => h('th', null, x)))),
-        h('tbody', null, SM.tiers.map(r => h('tr', null, h('td', null, r.capital), h('td', {class: 'c'}, r.n), ...cells(r), h('td', {class: 'c'}, p1(r.fee))))));
+        h('tbody', null, T.map(r => h('tr', null, h('td', null, r.capital), h('td', {class: 'c'}, r.n), ...cells(r), h('td', {class: 'c'}, p1(r.fee))))));
+      const hl = SM.mix.find(r => r.hl), full = SM.mix.find(r => /满仓/.test(r.name));
+      const one = (r) => '年化 ' + a1(r.ann * 100) + '、最大回撤 ' + a1(r.mdd * 100) + '、夏普 ' + f2(r.sharpe);
+      say('m_mix_say', (hl ? '表里底色标出的「' + hl.name + '」' + one(hl) : '') + (hl && full ? '；' : '') + (full ? '「' + full.name + '」' + one(full) : '') + '。');
       $('m_small_mix_sub').textContent = SM.mix_note;
       $('m_small_mix').append(h('thead', null, h('tr', null, ...['方案', ...cols].map(x => h('th', null, x)))),
-        h('tbody', null, SM.mix.map(r => h('tr', r.hl ? {style: 'background:var(--panel2)'} : null, h('td', {style: 'font-family:var(--cjk)'}, r.name), ...cells(r)))));
+        h('tbody', null, SM.mix.map(r => h('tr', r.hl ? {style: 'background:var(--panel2)'} : null, h('td', {style: 'font-family:var(--cjk)'}, r.hl ? h('b', null, r.name) : r.name), ...cells(r)))));
       $('m_small_tried').append(h('thead', null, h('tr', null, ...['试了什么', '结果', '结论'].map(x => h('th', null, x)))),
         h('tbody', null, SM.tried.map(r => h('tr', null, h('td', null, r[0]), h('td', {style: 'color:var(--ink2)'}, r[1]), h('td', null, r[2])))));
       $('m_small_note').textContent = SM.note;
     }
+
+    // ---- 回撤预算、收益归因、前瞻记录（聚合数字，已是百分数）；回撤预算和前瞻记录的图在 drawInsight 里画
     const IN = MM.insight;
     if (IN) {
-      // 回撤预算、收益归因、前瞻记录（私有研究导出的聚合数字，已是百分数）；图在 drawInsight 里画
-      const sg = (v, d = 1) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(d), p1x = (v) => v == null ? '—' : v.toFixed(1) + '%';
       const BU = IN.budget;
       if (BU?.rows?.length) {
         const pick = BU.rows.find(r => r.share === BU.chosen), top = BU.rows[BU.rows.length - 1];
         $('m_budget').hidden = false;
-        $('m_budget_sub').textContent = BU.period[0] + '–' + BU.period[1] + ' 年长段回放、' + BU.paths + ' 条随机路径。假如最多能承受 ' + BU.limit + '% 的回撤，股票类最多放 '
-          + BU.chosen + '%：偏离 10 点就调回时，最坏那条路径回撤 ' + p1x(pick.mdd_worst) + '，中位 ' + p1x(pick.mdd) + '，长段年化 ' + p1x(pick.ann)
-          + '。同样的仓位只在年初调回，最坏会到 ' + p1x(pick.year_worst) + '，所以“偏离就调回”是这个上限成立的前提。放到 ' + top.share + '% 每年多 '
-          + (top.ann - pick.ann).toFixed(1) + ' 个点，最坏回撤深到 ' + p1x(top.mdd_worst) + '。';
+        say('m_budget_say', '假如最多能承受 ' + Math.abs(BU.limit) + '% 的回撤，股票类最多放 ' + BU.chosen + '%：最坏那条路径回撤 ' + p1x(pick.mdd_worst) + '，中位 ' + p1x(pick.mdd) + '，长段年化 ' + p1x(pick.ann) + '。');
+        $('m_budget_sub').textContent = BU.period[0] + '–' + BU.period[1] + ' 年长段回放、' + BU.paths + ' 条随机路径，任一部分偏离目标 10 个点就调回。同样的仓位只在年初调回，最坏会到 '
+          + p1x(pick.year_worst) + '，所以“偏离就调回”是这个上限成立的前提。放到 ' + top.share + '% 每年多 ' + (top.ann - pick.ann).toFixed(1) + ' 个点，最坏回撤深到 ' + p1x(top.mdd_worst) + '。';
+        POINTS.push(['仓位', '按最多承受 ' + Math.abs(BU.limit) + '% 的回撤倒推，股票类最多放 ' + BU.chosen + '%（最坏路径回撤 ' + p1x(pick.mdd_worst) + '）。', 'port']);
         const over = (v) => v < BU.limit ? h('b', null, p1x(v)) : p1x(v);
         const head = ['股票类', '长段年化', '2019 起年化', '夏普', '回撤中位', '最坏路径', '2015 股灾', '2018 年', '2022 年', '最差 12 个月', '只年初调回·最坏', '假想熊市'];
         $('m_budget_tb').append(h('thead', null, h('tr', null, ...head.map(x => h('th', null, x)))),
@@ -1060,44 +1197,77 @@ function texts() {
         $('m_budget_note').textContent = BU.note + '加粗的格子超过了 ' + BU.limit + '% 的上限。回测不是预期：这段历史里国债走了长牛，往后股债的搭配效果要打折。';
       }
       const AT = IN.attribution;
-      if (AT?.objects?.length) {
+      if (AT?.objects?.length) guard('收益归因', () => {
         $('m_attr').hidden = false;
-        const o = AT.objects[0], b = o.blocks, pool = AT.objects.find(x => x.name.startsWith('候选池'));
+        const O = AT.objects, o = O[0], b = o.blocks, pool = O.find(x => x.name.startsWith('候选池')), COL = ['var(--s2)', 'var(--s3)', 'var(--ink3)'];
+        const apart = (t) => t == null ? '' : Math.abs(t) >= 2 ? '和零分得开' : '和零分不开';
         const st = AT.styles.map((n, i) => [n, o.style[i]]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 3);
-        $('m_attr_sub').textContent = AT.period[0] + ' 至 ' + AT.period[1] + '，' + AT.weeks + ' 周。' + o.name + '年化 ' + p1x(o.total) + '，跟大盘走的 '
-          + b[0].toFixed(1) + ' 个点，风格 ' + b[2].toFixed(1) + ' 个点（' + st.map(([n, v]) => n + ' ' + sg(v)).join('、') + '），选股本身只有 '
-          + b[3].toFixed(1) + ' 个点，t 值 ' + o.specific_t.toFixed(2) + '，和零分不开。'
-          + (pool ? '作为对照，' + pool.name + '（不计成本）选股本身是 ' + pool.blocks[3].toFixed(1) + ' 个点，t 值 ' + pool.specific_t.toFixed(2) + '。' : '')
-          + '多数收益来自几项风格暴露，风格逆风的年份会一起往下拉。';
-        const rows = [...AT.blocks, '合计'];
-        $('m_attr_years').append(h('thead', null, h('tr', null, h('th', null, ''), ...AT.years.map(y => h('th', null, y)))),
-          h('tbody', null, rows.map((n, i) => h('tr', i === rows.length - 1 ? {style: 'border-top:1px solid var(--line2)'} : null,
+        say('m_attr_say', o.name + '年化 ' + p1x(o.total) + '：跟大盘走的 ' + b[0].toFixed(1) + ' 个点，风格 ' + b[2].toFixed(1) + ' 个点，选股本身只有 ' + b[3].toFixed(1) + ' 个点（t 值 ' + o.specific_t.toFixed(2) + '，' + apart(o.specific_t) + '）。');
+        $('m_attr_sub').textContent = AT.period[0] + ' 至 ' + AT.period[1] + '，' + AT.weeks + ' 周。风格里最大的三项是 ' + st.map(([n, v]) => n + ' ' + sg(v)).join('、') + '。'
+          + (pool ? '对照：' + pool.name + '（不计成本）选股本身 ' + pool.blocks[3].toFixed(1) + ' 个点，t 值 ' + pool.specific_t.toFixed(2) + '，' + apart(pool.specific_t) + '。' : '')
+          + '收益多数来自这几项风格暴露，风格逆风的年份会一起往下拉。';
+        POINTS.push(['归因', o.name + '年化 ' + p1x(o.total) + ' 里，市场 ' + b[0].toFixed(1) + '、风格 ' + b[2].toFixed(1) + '，选股本身 ' + b[3].toFixed(1) + ' 个点（t 值 ' + o.specific_t.toFixed(2) + '，' + apart(o.specific_t) + '）。', 'attr']);
+        // 条形表：一行一个项目，三个对象各一格；整张表共用一把尺子，零点对齐
+        const barTable = (id, cats, val, band, extra, d = 1) => {
+          const all = cats.flatMap((_, j) => O.flatMap((x, i) => [val(i, j), ...((band && band(i, j)) || [])])).filter(v => v != null);
+          const lo = Math.min(0, ...all), hi = Math.max(0, ...all), span = hi - lo || 1, X = (v) => (v - lo) / span * 100, z = X(0);
+          const cell = (i, j) => { const v = val(i, j), bd = band && band(i, j); if (v == null) return h('td', {class: 'bc'}, '—');
+            return h('td', {class: 'bc', style: '--c:' + COL[i % COL.length] + ';--z:' + z.toFixed(1) + '%'}, h('b', {class: cls(v)}, sg(v, d)),
+              h('i', null, h('u', {style: 'left:' + Math.min(z, X(v)).toFixed(1) + '%;width:' + Math.abs(X(v) - z).toFixed(1) + '%'}),
+                bd ? h('s', {style: 'left:' + X(bd[0]).toFixed(1) + '%;width:' + (X(bd[1]) - X(bd[0])).toFixed(1) + '%'}) : null),
+              bd ? h('small', null, sg(bd[0], d) + ' 至 ' + sg(bd[1], d)) : null); };
+          $(id).append(h('thead', null, h('tr', null, h('th', null, ''), ...O.map((x, i) => h('th', null, h('i', {class: 'k', style: 'background:' + COL[i % COL.length]}), x.name)))),
+            h('tbody', null, ...cats.map((n, j) => h('tr', null, h('td', null, n), ...O.map((_, i) => cell(i, j)))), ...(extra || [])));
+        };
+        barTable('c_attr_blocks', AT.blocks, (i, j) => O[i].blocks[j], (i, j) => O[i].bands?.[j], [
+          h('tr', {class: 'sum'}, h('td', null, '合计'), ...O.map(x => h('td', {class: 'bc'}, h('b', null, sg(x.total))))),
+          h('tr', {class: 'tv'}, h('td', null, '选股的 t 值'), ...O.map(x => h('td', null, x.specific_t == null ? '—' : [h('b', null, x.specific_t.toFixed(2)), ' ', apart(x.specific_t)])))]);
+        const order = AT.styles.map((_, k) => k).sort((x, y) => Math.abs(o.style[y]) - Math.abs(o.style[x]));
+        barTable('c_attr_styles', order.map(k => AT.styles[k]), (i, j) => O[i].style[order[j]], null, [
+          h('tr', {class: 'sum'}, h('td', null, '风格合计'), ...O.map(x => h('td', {class: 'bc'}, h('b', null, sg(x.blocks[2])))))]);
+        // 平均暴露：导出里有才显示（字段 objects[].exposure，和 styles 同序）
+        if (O.some(x => Array.isArray(x.exposure))) {
+          barTable('m_attr_expo', order.map(k => AT.styles[k]), (i, j) => O[i].exposure?.[order[j]] ?? null, null, null, 2);
+          $('m_attr_expo_wrap').hidden = false;
+        }
+        // 分年：默认是第一个对象；别的对象导出了 objects[].yearly 就多几个可切换的页签
+        const rows = [...AT.blocks, '合计'], heat = (v) => v == null ? '' : `background:color-mix(in srgb, var(--${v >= 0 ? 'up' : 'down'}) ${Math.round(Math.min(Math.abs(v) / 25, 1) * 34)}%, transparent)`;
+        const sets = O.map((x, i) => [x.name, i ? x.yearly : (x.yearly || AT.yearly)]).filter(([, y]) => Array.isArray(y));
+        const drawYears = (Y) => $('m_attr_years').replaceChildren(h('thead', null, h('tr', null, h('th', null, ''), ...AT.years.map(y => h('th', null, y + (y === AT.period[1].slice(0, 4) ? ' 至今' : ''))))),
+          h('tbody', null, rows.map((n, i) => h('tr', i === rows.length - 1 ? {class: 'sum'} : null,
             h('td', {style: 'font-family:var(--cjk)'}, i === rows.length - 1 ? h('b', null, n) : n),
-            ...AT.yearly[i].map(v => h('td', {class: 'c ' + cls(v)}, i === rows.length - 1 ? h('b', null, sg(v)) : sg(v)))))));
-        $('m_attr_note').textContent = AT.note + '2026 年只到 ' + AT.period[1].slice(5) + '，同样年化。';
-      }
+            ...Y[i].map(v => h('td', {class: 'c ' + cls(v), style: heat(v)}, i === rows.length - 1 ? h('b', null, sg(v)) : sg(v)))))));
+        $('m_attr_years_h').textContent = (sets.length > 1 ? '' : sets[0][0]) + '分年拆分（个百分点，底色越深数越大）';
+        if (sets.length > 1) { const pk = $('m_attr_pick'); pk.hidden = false;
+          pk.append(...sets.map(([n, Y], i) => { const bt = h('button', {type: 'button', class: i ? '' : 'on'}, n); bt.onclick = () => { [...pk.children].forEach(x => x.classList.toggle('on', x === bt)); drawYears(Y); }; return bt; })); }
+        drawYears(sets[0][1]);
+        $('m_attr_note').textContent = AT.note + AT.period[1].slice(0, 4) + ' 年只到 ' + AT.period[1].slice(5) + '，同样年化。';
+      });
       const FW = IN.forward;
       if (FW?.accounts?.length) {
         $('m_fwd').hidden = false;
         const A = FW.accounts, last = (a) => a.ex[a.ex.length - 1], win = A.filter(a => last(a) > 0).length;
         const starts = A.map(a => a.start).sort(), n = A.map(a => a.d.length - 1), end = A.map(a => a.d[a.d.length - 1]).sort().pop();
         $('m_fwd_sub').textContent = A.length + ' 个账户里 ' + win + ' 个跑赢各自的候选池。起始日 ' + starts[0] + ' 至 ' + starts[starts.length - 1] + '，截至 ' + end
-          + '，各走了 ' + Math.min(...n) + '–' + Math.max(...n) + ' 个交易日。';
+          + '，各走了 ' + Math.min(...n) + '–' + Math.max(...n) + ' 个交易日，还说明不了什么。';
+        POINTS.push(['前瞻', A.length + ' 个模拟账户里 ' + win + ' 个跑赢各自的候选池；记录只有 ' + Math.min(...n) + '–' + Math.max(...n) + ' 个交易日，还说明不了什么。', 'fwd']);
         $('m_fwd_tb').append(h('thead', null, h('tr', null, ...['账户', '起始日', '交易日', '账户累计', '候选池累计', '超额'].map(x => h('th', null, x)))),
           h('tbody', null, A.map(a => h('tr', null, h('td', null, a.name), h('td', {class: 'c'}, a.start), h('td', {class: 'c'}, a.d.length - 1),
             h('td', {class: 'c ' + cls(a.nav)}, pct(a.nav, 2)), h('td', {class: 'c ' + cls(a.pool)}, pct(a.pool, 2)), h('td', {class: 'c ' + cls(last(a))}, h('b', null, pct(last(a), 2)))))));
         $('m_fwd_note').textContent = FW.note;
       }
     }
+
+    // ---- 新因子与模型改进
     const AR = D.factor_research;
     if (AR?.overview) {
       $('agent_research').hidden = false;
       $('agent_research_sub').textContent = '研究更新 ' + AR.updated_at + ' · ' + AR.overview.period;
-      $('agent_research_verdict').textContent = AR.overview.decision;
+      $('agent_research_verdict').textContent = AR.overview.decision + '。';
       $('agent_research_conclusion').textContent = AR.overview.conclusion;
       $('research_protocol').textContent = AR.overview.note;
       const researchTable = (table, rows, delta=false) => {
-        const percent=v=>v==null?'—':(v*100).toFixed(2)+'%';
+        const percent=v=>v==null?'—':(v*100).toFixed(1)+'%';
         const columns=['方案','总年化收益','年化超额','最大回撤','信息比率',...(delta?['超额变化']:[]),'结论'];
         table.append(h('thead',null,h('tr',null,...columns.map(v=>h('th',null,v)))),
           h('tbody',null,rows.map(r=>h('tr',null,
@@ -1105,21 +1275,21 @@ function texts() {
             h('td',{class:'c '+cls(r.ex)},percent(r.ex)),
             h('td',{class:'c'},percent(r.mdd)),
             h('td',{class:'c'},r.ir==null?'—':r.ir.toFixed(2)),
-            ...(delta?[h('td',{class:'c'},r.delta==null?'—':(r.delta>=0?'+':'')+(r.delta*100).toFixed(2)+'个百分点')]:[]),
-            h('td',null,r.verdict)))));
+            ...(delta?[h('td',{class:'c'},r.delta==null?'—':(r.delta>=0?'+':'')+(r.delta*100).toFixed(1)+' 个点')]:[]),
+            h('td',{style:'font-family:var(--cjk)'},r.verdict)))));
       };
       researchTable($('research_comparison'),AR.overview.rows,true);
       const full=AR.batches.filter(b=>b.period.startsWith('2019'));
       if(full.length){
         const box=h('div',{style:'margin-top:14px'}), table=h('table',{class:'yt mt'});
-        box.append(h('h4',null,'同一全期的完整对照'),h('p',{class:'sub'},AR.overview.period+' · 置乱项用于检验，不是候选策略'));
+        box.append(h('h4',{class:'ch4'},'同一全期的完整对照'),h('p',{class:'sub'},AR.overview.period+' · 置乱项用于检验，不是候选策略'));
         const all=full.flatMap(b=>b.rows).filter((r,i,a)=>a.findIndex(v=>v.name===r.name)===i);
         researchTable(table,all);box.append(h('div',{class:'scroll'},table));$('agent_research_batches').append(box);
       }
       const recent=AR.batches.filter(b=>b.period.startsWith('2025'));
       if(recent.length){
         const box=h('div',{style:'margin-top:20px'}),table=h('table',{class:'yt mt'});
-        box.append(h('h4',null,'其他因子组合'),h('p',{class:'sub'},'2025-01-02 至 2026-11-06 · 与上表区间不同，请在本表内比较'));
+        box.append(h('h4',{class:'ch4'},'其他因子组合'),h('p',{class:'sub'},'2025-01-02 至 2026-11-06 · 与上表区间不同，请在本表内比较'));
         const rows=[{...recent[0].rows[0],name:'NN3（同期参考）'}];
         for(const b of recent){
           for(const r of b.rows.filter(r=>r.verdict!=='参考'))rows.push({...r,name:b.name+' · '+(r.name.includes('90%')?'混合组合':'因子单独')});
@@ -1136,7 +1306,10 @@ function texts() {
       sources.forEach((b,i)=>{if(i)links.append(' · ');links.append(h('a',{href:b.source_url,target:'_blank',rel:'noopener noreferrer'},b.name.split(' · ')[0]));});
       $('agent_research_batches').append(links);
       $('agent_research_limits').textContent=AR.limitations.join(' ');
+      POINTS.push(['新方案', AR.overview.decision + '。', 'factor']);
     }
+
+    // ---- 模型明细
     $('m_desc').append(h('thead', null, h('tr', null, ...['模型', '构造', '持仓', '主要风险'].map(x => h('th', null, x)))),
       h('tbody', null, MM.order.map(k => { const m = MM.meta[k]; return h('tr', null, h('td', null, m.name), h('td', null, m.idea), h('td', null, m.hold), h('td', null, m.risk)); })));
     const NM = Object.fromEntries(MM.order.map(k => [k, MM.meta[k].name.split(' ')[0]]));
@@ -1168,6 +1341,18 @@ function texts() {
     $('m_p14').append(...MM.p14.blocks.map(b => h('div', {class: 'hbar'}, h('span', null, b.block), h('div', {class: 'tr'}, h('i', {style: `width:${b.w / pmx * 100}%;background:var(--s2)`})),
       h('small', null, Math.round(b.w * 100) + '%'))));
     $('m_checks').append(ckHead(), h('tbody', null, MM.checks.map(ckRow)));
+
+    // ---- 结论页：另外几件事、名词表
+    guard('模型要点', () => {
+      const ORD = ['仓位', '归因', '模型', '因子', '新方案', '前瞻'], P = POINTS.slice().sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0]));
+      if (P.length) { $('m_points_card').hidden = false;
+        $('m_points').append(...P.map(([k, t, tab]) => h('div', null, h('dt', null, k), h('dd', null, t, ' ', h('a', {href: '#mt_' + tab}, '看明细')))));
+      }
+      MM.order.forEach(k => { const m = MM.meta[k], n = m.name.split(' ')[0]; if (![...GLOSS.keys()].some(x => x === m.name || x === n)) GLOSS.set(m.name, m.idea); });
+      if (GLOSS.size) { $('m_gloss_card').hidden = false;
+        $('m_gloss').append(...[...GLOSS].map(([n, d]) => h('div', null, h('dt', null, n), h('dd', null, d))));
+      }
+    });
   }
 
   // T5
@@ -1222,8 +1407,43 @@ function renderX() {
         h('td', {class: 'r num'}, ps(r.p20)),
         h('td', {class: 'r num ' + cls(r.ann), title: r.t == null ? '' : 't = ' + r.t.toFixed(1)},
           r.ann == null ? '—' : pct(r.ann), r.t != null && Math.abs(r.t) < 2 ? h('small', {class: 'weak'}, ' 不显著') : '')))));
-    if (F.since) $('pure_style_long_sub').textContent = '日因子收益累加（%），' + F.since + ' 起；2026-11 前用历史行情回算';
-    for (const id of ['pure_style_scroll', 'pure_style_coverage', 'pure_style_chart', 'pure_style_long']) if (id !== 'pure_style_long' || F.d_all) $(id).hidden = false;
+    for (const id of ['pure_style_scroll', 'pure_style_coverage', 'pure_style_chart']) $(id).hidden = false;
+    // 八格小图：每项风格一格，纵轴相同。线是墨色，身份靠格子的标题，不靠颜色
+    const box = $('c_pure_style'), tabs = $('ps_tabs'), W = 240, H = 100;
+    let reset = () => {};
+    const draw = (kind) => {
+      const d = kind === 'all' ? F.d_all : F.d, C = kind === 'all' ? F.curves_all : F.curves;
+      const all = F.rows.flatMap(r => C[r.key]).filter(v => v != null); if (!all.length) return;
+      const lo0 = Math.min(0, ...all), hi0 = Math.max(0, ...all), pad = (hi0 - lo0) * .07 || 1, lo = lo0 - pad, hi = hi0 + pad;
+      const step = [1, 2, 5, 10, 20, 50, 100].find(s => (hi0 - lo0) / s <= 4) || 200, ticks = [];
+      for (let v = Math.ceil(lo0 / step) * step; v <= hi0 + 1e-9; v += step) ticks.push(v);
+      const xi = (i) => d.length > 1 ? i / (d.length - 1) * W : W / 2, yv = (v) => H - (v - lo) / (hi - lo) * H;
+      const base = kind === 'all' ? '日因子收益累加（%），' + d[0] + ' 至 ' + d[d.length - 1] + '；2026-11 前用历史行情回算' : '日因子收益累加（%），' + d[0] + ' 至 ' + d[d.length - 1];
+      $('ps_sub').textContent = base;
+      const panels = F.rows.map(r => {
+        const s = C[r.key]; let path = '', pen = false, li = -1;
+        s.forEach((v, i) => { if (v == null) { pen = false; return; } path += (pen ? 'L' : 'M') + xi(i).toFixed(1) + ' ' + yv(v).toFixed(1); pen = true; li = i; });
+        const val = h('b', {class: 'num'}), view = h('div', {class: 'smv'});
+        view.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">'
+          + ticks.map(v => '<line class="' + (v === 0 ? 'z' : 'g') + '" x1="0" x2="' + W + '" y1="' + yv(v).toFixed(1) + '" y2="' + yv(v).toFixed(1) + '"/>').join('')
+          + '<path d="' + path + '"/><line class="x" y1="0" y2="' + H + '" x1="0" x2="0" visibility="hidden"/></svg>'
+          + ticks.filter(v => v !== 0).map(v => '<span class="yl" style="top:' + (yv(v) / H * 100).toFixed(1) + '%">' + (v > 0 ? '+' : '') + v + '%</span>').join('')
+          + (li >= 0 ? '<i class="dot" style="left:' + (xi(li) / W * 100).toFixed(2) + '%;top:' + (yv(s[li]) / H * 100).toFixed(2) + '%"></i>' : '');
+        const set = (i) => { const v = i == null ? (li >= 0 ? s[li] : null) : s[i]; val.textContent = v == null ? '—' : pct(v, 1); val.className = 'num ' + (v == null ? 'flat' : cls(v));
+          const x = view.querySelector('.x'); if (i == null) x.setAttribute('visibility', 'hidden'); else { x.setAttribute('visibility', 'visible'); x.setAttribute('x1', xi(i).toFixed(1)); x.setAttribute('x2', xi(i).toFixed(1)); } };
+        set(null);
+        return {el: h('div', {class: 'smp'}, h('div', {class: 'smh'}, h('span', null, r.name), val), view), set, view};
+      });
+      box.replaceChildren(...panels.map(p => p.el));
+      reset = () => { panels.forEach(p => p.set(null)); $('ps_sub').textContent = base; };
+      box.onpointermove = (ev) => { const p = panels.find(x => x.el.contains(ev.target)); if (!p) return reset();
+        const r = p.view.getBoundingClientRect(), i = clamp(Math.round((ev.clientX - r.left) / r.width * (d.length - 1)), 0, d.length - 1);
+        panels.forEach(x => x.set(i)); $('ps_sub').textContent = d[i] + ' 的累计收益（%）'; };
+      box.onpointerleave = box.onpointercancel = () => reset();
+    };
+    if (F.d_all) tabs.querySelector('[data-k="all"]').hidden = false; else tabs.hidden = true;
+    tabs.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; [...tabs.children].forEach(x => x.classList.toggle('on', x === b)); box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); draw(b.dataset.k); };
+    draw('ytd');
   });
   for (const [id, k] of [['v_play', 'play'], ['v_mood', 'mood'], ['v_limit', 'limit'], ['v_feel', 'feel'], ['v_style', 'style'], ['v_sector', 'sector'], ['v_money', 'money'], ['v_value', 'value'], ['v_say', 'say']]) if ($(id) && V[k]) $(id).textContent = V[k];
   guard('四问', () => { if (X.four) $('four').append(...X.four.map(r => h('a', {href: '#' + r.to, style: '--tone:var(--' + (r.tone === 'amber' ? 'amber' : r.tone) + ')'}, h('small', null, r.q), h('b', null, r.a), h('p', null, r.text)))); });
@@ -1535,6 +1755,10 @@ function compose(opt, full, id) {
   if (rebase) o.series = o.series.map(x => ({...x, data: rebased(x.data, start)}));
   return {o, opt, ax, n, def};
 }
+// 指针是不是真的动了：页面滚动时浏览器会补发一次坐标没变的移动事件，那种不算
+const PTR = {x: -1, y: -1, real: false, scrolled: 0};
+addEventListener('pointermove', (ev) => { PTR.real = ev.screenX !== PTR.x || ev.screenY !== PTR.y; PTR.x = ev.screenX; PTR.y = ev.screenY; }, {capture: true, passive: true});
+addEventListener('scroll', () => { PTR.scrolled = performance.now(); }, {passive: true});
 // 缩放与平移。s/e 是屏幕上的窗口，ts/te 是要去的窗口；每一帧按时间常数追上去，
 // 所以点区间、滚轮、松手后的滑行都是连续的，不是一格一格跳。
 function zoomer(c, el, id, cmp, full, ui) {
@@ -1563,15 +1787,21 @@ function zoomer(c, el, id, cmp, full, ui) {
   const jump = (a, b) => { [ts, te] = fit(a, b); s = ts; e = te; vel = 0; kick(); };
   const zoomAt = (x, z, t) => { const g = rect(), f = clamp((x - g.x) / g.width, 0, 1), sp = te - ts, a = ts + f * sp, nsp = clamp(sp / z, minSpan, n - 1); go(a - f * nsp, a - f * nsp + nsp, t); };
   const inside = (ev) => { const g = rect(), r = el.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; return x >= g.x && x <= g.x + g.width && y >= g.y && y <= g.y + g.height ? g : null; };
-  // 滚轮：普通滚轮留给页面；Ctrl + 滚轮或触控板双指开合按指针位置缩放，横向滚动平移。放大层里普通滚轮也缩放
+  // 滚轮：鼠标在图里动过之后，滚轮和触控板双指上下滑就按指针位置缩放；触控板双指开合、Ctrl + 滚轮随时可用；横向滑动平移。
+  // 页面滚动把图送到指针底下不算“动过”，所以顺着页面往下滚不会被图截住；已经是全部历史还往外滚，也交还给页面
+  let armed = false;
+  el.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'touch' || !PTR.real) return; armed = !!inside(ev) && performance.now() - PTR.scrolled > 320; }, on);
+  el.addEventListener('pointerleave', () => { armed = false; }, on);
+  addEventListener('scroll', () => { armed = false; }, {signal: ac.signal, passive: true});
   el.addEventListener('wheel', (ev) => {
     const zoomKey = ev.ctrlKey || ev.metaKey, horiz = !zoomKey && (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || ev.shiftKey);
-    if (!(full || zoomKey || horiz)) return;
+    if (!(full || zoomKey || horiz || armed)) return;
     const g = rect(), r = el.getBoundingClientRect(), u = ev.deltaMode === 1 ? 32 : 1;
     if (horiz) { if (te - ts >= n - 1) return; ev.preventDefault(); const dx = (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * u; go(ts + dx / g.width * (te - ts), te + dx / g.width * (te - ts), 60); return; }
-    ev.preventDefault();
     const dy = ev.deltaY * u, small = Math.abs(dy) < 40;
-    zoomAt(ev.clientX - r.left, Math.exp(-dy * (zoomKey ? (small ? .012 : .0024) : (small ? .006 : .0024))), 70);
+    if (!full && !zoomKey && dy > 0 && te - ts >= n - 1) return;
+    ev.preventDefault();
+    zoomAt(ev.clientX - r.left, Math.exp(-dy * (zoomKey ? (small ? .012 : .003) : (small ? .006 : .003))), 70);
   }, act);
   // 鼠标：在图里按住拖动平移，松手后带一点惯性；双击回到默认区间
   el.addEventListener('pointerdown', (ev) => {
@@ -1648,7 +1878,7 @@ function scaffold(el, id, cmp, full, host) {
   const bar = h('div', {class: 'ctools'}), btn = (t, fn) => { const b = h('button', {type: 'button'}, t); b.onclick = fn; return b; };
   let z = null, rng = null, rl = null; const presets = [], keys = [];
   if (ax) {
-    rng = h('span', {class: 'rng', title: COARSE ? '双指开合缩放；下面的细条可以拖' : '按住拖动平移 · Ctrl + 滚轮或触控板双指缩放 · 双击回到默认区间'});
+    rng = h('span', {class: 'rng', title: COARSE ? '双指开合缩放；下面的细条可以拖' : '滚轮或触控板双指缩放 · 按住拖动平移 · 双击回到默认区间'});
     bar.append(rng);
     for (const [t, k] of [['3月', 62], ['1年', 245], ['3年', 735], ['全部', 0]]) {
       if (k && n <= k) continue;
@@ -1723,27 +1953,6 @@ function drawCharts() {
   charts.splice(0).forEach(c => c.dispose());
   // 图表配色单独校验过（深浅两套都过色觉检查），不直接用界面强调色
   const up = css('--up'), down = css('--down'), amber = css('--s3'), cyan = css('--s2'), ink = css('--ink'), ink3 = css('--ink3'), s4 = css('--s4');
-  const F = X.style_returns;
-  if (F) {
-    const colors = [ink, ink3, s4, up, amber, cyan, down, ink];
-    mk('c_pure_style', {xAxis: {data: F.d}, grid: {top: 38},
-      legend: {type: 'scroll', top: 0, left: 0, right: 0, itemWidth: 14, itemHeight: 8,
-        textStyle: {color: css('--ink2'), fontSize: 12}, pageTextStyle: {color: css('--ink2')},
-        pageIconColor: css('--ink2'), pageIconInactiveColor: css('--line2')},
-      tooltip: {valueFormatter: v => pct(v)}, yAxis: {axisLabel: {formatter: '{value}%'}},
-      series: F.rows.map((r, i) => line(r.name, F.curves[r.key], colors[i], 1.6, {
-        showSymbol: F.d.length === 1, connectNulls: false,
-        lineStyle: {width: 1.6, color: colors[i], type: i === 1 || i === 7 ? 'dashed' : 'solid'}
-      }))});
-    if (F.d_all) mk('c_pure_style_long', {xAxis: {data: F.d_all}, grid: {top: 38},
-      legend: {type: 'scroll', top: 0, left: 0, right: 0, itemWidth: 14, itemHeight: 8,
-        textStyle: {color: css('--ink2'), fontSize: 12}, pageTextStyle: {color: css('--ink2')},
-        pageIconColor: css('--ink2'), pageIconInactiveColor: css('--line2')},
-      tooltip: {valueFormatter: v => pct(v)}, yAxis: {axisLabel: {formatter: '{value}%'}},
-      series: F.rows.map((r, i) => line(r.name, F.curves_all[r.key], colors[i], 1.4, {
-        showSymbol: false, lineStyle: {width: 1.4, color: colors[i], type: i === 1 || i === 7 ? 'dashed' : 'solid'}
-      }))});
-  }
   const S = D.sent_series, S1 = S;
   const Y1 = 245, Y2 = 490;
   mk('c_temp', {view: Y1, xAxis: {data: S.d}, yAxis: {min: 0, max: 100, scale: false},
@@ -1855,13 +2064,13 @@ function drawModels() {
   if (mKind === 'ex') ser[0].markLine = {silent: true, symbol: 'none', label: {show: false}, lineStyle: {color: css('--ink3'), type: 'dashed'}, data: [{yAxis: 1}]};
   else ser.push(line('股票池等权', C.ew, css('--ink2'), 1.2, {lineStyle: {width: 1.2, color: css('--ink2'), type: 'dashed'}}), line('中证1000', C.csi1000, css('--line2'), 1.2));
   const last = (n) => { const s = ser.find(x => x.name === n); return s ? s.data[s.data.length - 1] : null; };
-  mk('c_models', {xAxis: yearAxis(C.d), grid: {top: 34},
+  mk('c_models', {xAxis: yearAxis(C.d), grid: {top: 34, left: 52},
     legend: {top: 0, left: 0, itemWidth: 16, itemHeight: 3, icon: 'path://M0,0 L16,0 L16,3 L0,3 Z', textStyle: {color: css('--ink2'), fontSize: 12},
       formatter: (n) => { const v = last(n); return v == null ? n : n + '  ' + (mKind === 'ex' ? pct((v - 1) * 100, 0) : v.toFixed(2)); }},
     tooltip: {valueFormatter: (v) => v == null ? '—' : mKind === 'ex' ? pct((v - 1) * 100, 1) : v.toFixed(3)},
     yAxis: {axisLabel: {formatter: (v) => mKind === 'ex' ? pct((v - 1) * 100, 0) : v.toFixed(1)}}, series: ser});
 }
-// 回撤预算（仓位—回撤）、收益归因（横向分组柱 + P10–P90 横线）、前瞻记录（累计超额）
+// 回撤预算（仓位—回撤）、前瞻记录（累计超额）。收益归因是条形表，在正文那边直接写成表格
 function drawInsight() {
   const IN = D.model?.models?.insight; if (!IN) return;
   const ink = css('--ink'), ink2 = css('--ink2'), ink3 = css('--ink3'), ln = css('--line'), s2 = css('--s2'), s3 = css('--s3'), s4 = css('--s4'), up = css('--up');
@@ -1882,27 +2091,6 @@ function drawInsight() {
         line('只年初调回·最坏', R.map(r => r.year_worst), s3, 1.6, dot(1.6, s3, 'dashed')),
         line('假想熊市', R.map(r => r.shock), ink3, 1.4, dot(1.4, ink3, 'dotted', 5)),
       ]});
-  }
-  const AT = IN.attribution;
-  if (AT?.objects?.length) {
-    const O = AT.objects, col = [s2, s3, ink3], bw = 8, step = bw * 1.5;
-    const hbar = (cats, vals, bands, tipRow) => ({zoom: false, grid: {top: 30, left: 78, right: 22, bottom: 24},
-      legend: {...lg, icon: 'rect', itemWidth: 10, itemHeight: 10, data: O.map(o => o.name)},
-      xAxis: {type: 'value', boundaryGap: [0, 0], axisLine: {show: false}, axisLabel: {color: ink3, fontSize: 11}, splitLine: {lineStyle: {color: ln}}},
-      yAxis: {type: 'category', data: cats, inverse: true, scale: false, axisLine: {show: true, lineStyle: {color: ln}}, axisTick: {show: false}, axisLabel: {color: ink2, fontSize: 12}, splitLine: {show: false}},
-      tooltip: {axisPointer: {type: 'shadow'}, formatter: (ps) => { const j = ps[0].dataIndex; return cats[j] + O.map((o, i) => '<br>' + o.name + ' ' + tipRow(i, j)).join(''); }},
-      series: [...O.map((o, i) => ({type: 'bar', name: o.name, data: vals(i), barWidth: bw, barGap: '50%', itemStyle: {color: col[i], borderRadius: 2}})),
-        ...(bands ? O.map((o, i) => ({type: 'custom', name: o.name, silent: true, encode: {x: [0, 1], y: 2}, z: 5,
-          data: cats.map((_, j) => { const b = bands(i, j); return b ? [b[0], b[1], j] : [NaN, NaN, j]; }),
-          renderItem: (p, api) => { const lo = api.value(0), hi = api.value(1), j = api.value(2); if (Number.isNaN(lo)) return null;
-            const off = (i - (O.length - 1) / 2) * step, a = api.coord([lo, j]), b = api.coord([hi, j]), y = a[1] + off;
-            const st = {stroke: ink, lineWidth: 1};
-            return {type: 'group', children: [{type: 'line', shape: {x1: a[0], y1: y, x2: b[0], y2: y}, style: st},
-              {type: 'line', shape: {x1: a[0], y1: y - 3, x2: a[0], y2: y + 3}, style: st}, {type: 'line', shape: {x1: b[0], y1: y - 3, x2: b[0], y2: y + 3}, style: st}]}; }})) : [])]});
-    mk('c_attr_blocks', hbar(AT.blocks, (i) => O[i].blocks, (i, j) => O[i].bands[j],
-      (i, j) => { const b = O[i].bands[j]; return f1(O[i].blocks[j]) + (b ? '（P10–P90 ' + f1(b[0]) + ' 至 ' + f1(b[1]) + '）' : ''); }));
-    const order = AT.styles.map((n, k) => k).sort((x, y) => Math.abs(O[0].style[y]) - Math.abs(O[0].style[x]));
-    mk('c_attr_styles', hbar(order.map(k => AT.styles[k]), (i) => order.map(k => O[i].style[k]), null, (i, j) => f1(O[i].style[order[j]])));
   }
   const FW = IN.forward;
   if (FW?.accounts?.length) {
@@ -1977,14 +2165,38 @@ guard('横滑提示', () => {
   const ro = new ResizeObserver((es) => es.forEach(e => upd(e.target.classList.contains('scroll') ? e.target : e.target.parentNode)));
   document.querySelectorAll('.scroll').forEach(el => { el.addEventListener('scroll', () => upd(el), {passive: true}); ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild); });
 });
-// 模型版块左栏的本版目录：没有数据的块不列，滚到哪块亮哪块
-guard('本版目录', () => {
-  const nav = $('m_nav'); if (!nav) return;
-  const links = [...nav.querySelectorAll('a')], tg = (a) => $(a.getAttribute('href').slice(1));
-  links.forEach(a => { const t = tg(a); a.hidden = !t || t.hidden; });
-  if (!('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-25% 0px -65% 0px'});
-  links.forEach(a => { const t = tg(a); if (t && !t.hidden) io.observe(t); });
+// 模型版块的分页：左栏（手机上是吸顶的一行）点哪页显示哪页；没有内容的页不列。
+// 地址里带着某一块的 id（比如 #m_attr）进来，先切到它所在的那一页再滚过去
+guard('模型分页', () => {
+  const sec = $('model_sec'), nav = $('m_nav'); if (!sec || !nav || sec.hidden) return;
+  const tabs = [...sec.querySelectorAll(':scope > .mtab')], links = [...nav.querySelectorAll('a')];
+  const filled = (t) => [...t.querySelectorAll(':scope > .card, :scope > div > .card, :scope > p, :scope > .grid')].some(c => !c.hidden && c.textContent.trim());
+  links.forEach(a => { const t = tabs.find(x => x.dataset.tab === a.dataset.tab); a.hidden = !t || !filled(t); });
+  let cur = null;
+  const show = (k) => {
+    const t = tabs.find(x => x.dataset.tab === k) || tabs[0]; if (t === cur) return;
+    cur = t;
+    tabs.forEach(x => { x.hidden = x !== t; x.classList.toggle('swap', x === t); });
+    links.forEach(a => { const on = a.dataset.tab === t.dataset.tab; a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2, behavior: REDUCED ? 'auto' : 'smooth'}); } else a.removeAttribute('aria-current'); });
+    // 藏着的时候画布尺寸可能已经过期，露出来重新量一次
+    requestAnimationFrame(() => charts.forEach(c => { try { if (t.contains(c.getDom())) c.resize(); } catch (_) {} }));
+  };
+  const route = (hash, jump) => {
+    let id = ''; try { id = decodeURIComponent((hash || '').replace(/^#/, '')); } catch (_) {}
+    const el = id && $(id), t = el && sec.contains(el) && el.closest('.mtab'); if (!t) return false;
+    show(t.dataset.tab);
+    if (jump) requestAnimationFrame(() => (el === t ? sec : el).scrollIntoView({block: 'start'}));
+    else if (el !== t) el.scrollIntoView({block: 'start', behavior: REDUCED ? 'auto' : 'smooth'});
+    else if (sec.getBoundingClientRect().top < 0) sec.scrollIntoView({block: 'start'});
+    return true;
+  };
+  sec.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a[href^="#"]'); if (!a) return;
+    const hash = a.getAttribute('href'); if (!route(hash, false)) return;
+    ev.preventDefault(); history.replaceState(null, '', hash);
+  });
+  addEventListener('hashchange', () => route(location.hash, true));
+  if (!route(location.hash, true)) show('sum');
 });
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => c.resize()), 150); });
 </script>

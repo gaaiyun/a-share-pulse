@@ -356,7 +356,8 @@ def check_best(model, html, problems):
 INSIGHT_FIELDS = {
     '': {'updated', 'attribution', 'budget', 'forward'},
     'attribution': {'period', 'weeks', 'paths', 'objects', 'blocks', 'styles', 'years', 'yearly', 'note'},
-    'attribution.objects': {'name', 'total', 'blocks', 'bands', 'style', 'specific_t'},
+    # exposure：九项风格的平均暴露（和 styles 同序）；yearly：这个对象自己的分年拆分（和顶层 yearly 同形）。都是聚合数，可有可无
+    'attribution.objects': {'name', 'total', 'blocks', 'bands', 'style', 'specific_t', 'exposure', 'yearly'},
     'budget': {'period', 'paths', 'limit', 'chosen', 'rows', 'note'},
     'budget.rows': {'share', 'ann', 'ann_near', 'sharpe', 'mdd', 'mdd_worst', 'mdd_best', 'crash_2015', 'y2018',
                     'y2022', 'worst_12m', 'year_worst', 'shock'},

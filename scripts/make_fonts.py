@@ -16,8 +16,10 @@ FONTS = Path(r'G:\dev-cache\fonts')
 R = Path(__file__).resolve().parent.parent
 OUT = R / 'site' / 'assets'
 text = ''
-for f in ['scripts/template.html', 'scripts/vault.html', 'scripts/insights.py', 'scripts/market.py', 'data/industry_sw1.csv']:
+for f in ['scripts/template.html', 'scripts/lab.html', 'scripts/vault.html', 'scripts/insights.py', 'scripts/market.py', 'data/industry_sw1.csv']:
     text += (R / f).read_text(encoding='utf-8')
+# 模型版块里有几个小标题是数据带过来的，不在模板里，单独补上
+text += '组合策略选股模型单项策略因子与信号'
 cjk = set(re.findall(r'[\u3400-\u9fff\u3000-\u303f\uff00-\uffef“”‘’—…·]', text))
 print('字数', len(cjk))
 base = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz +-−%.,:/()~≥≤×÷↓↑'
