@@ -78,6 +78,7 @@ section>details.more{margin-top:40px}
 .pts dt{color:var(--ink3);font-size:12.5px}.pts dd{margin:0;max-width:50em}
 .pts a{margin-left:4px;color:var(--ink3);font-size:12.5px;white-space:nowrap;text-underline-offset:3px;text-decoration-thickness:1px}
 .pts a:hover{color:var(--ink)}
+#gloss .sub{margin:16px 0 6px;color:var(--ink3);font-size:12.5px}#gloss .pts dt{color:var(--ink);font-size:13px;white-space:nowrap}#gloss .pts div{grid-template-columns:5.6em minmax(0,1fr)}
 /* 表 */
 .scroll{overflow-x:auto}
 .scroll.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
@@ -170,6 +171,7 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
       <p class="verdict" id="sum-say"></p>
       <p class="lede">这一页是研究过程的全部记录，没做成的也在。数字都来自回测或开了没多久的模拟账户：回测区间被反复看过，留下来的做法偏乐观，往后要打折；模拟账户时间还短，说明不了什么。</p>
       <dl class="pts" id="sum-points"></dl>
+      <details class="more"><summary id="gloss-label">这一页反复出现的名字和词</summary><div id="gloss"></div></details>
     </section>
     <section id="strategies">
       <div class="sh"><span class="no">02</span><h2>策略</h2><p>同一段历史里几种配法的回测</p></div>
@@ -350,6 +352,15 @@ const P = (v, n = 1) => ({v: pct(v, n), c: 'c ' + cls(v)});
 const fill = (id, labels) => { const p = get(id); p.replaceChildren(...labels.map(x => h('option', {value: x}, x))); return p; };
 
 const POINTS = [];
+// 名字下面的那行说明：回测里的配法用策略表的“规则”，模拟账户用模型表里同名那一条的结构和输入。都来自同一份研究数据，页面不另写
+const RULE = new Map(), ACCT = new Map();
+const acctText = m => m.structure + '，输入：' + m.features + (m.target === '固定规则' ? '。按固定规则选股，不是训练出来的模型' : '');
+function describe(d) {
+  d.strategies.forEach(r => RULE.set(r.name, r.rule + (r.paths > 1 ? '（' + r.paths + (r.rule.includes('路径') ? ' 条路径）' : ' 条随机路径取中位数）') : '')));
+  d.models.filter(m => m.category === '模拟账户').forEach(m => ACCT.set(m.name, acctText(m)));
+}
+// 实验登记里的结果是研究日志的原话：pp 就是页面别处写的“个点”，NW t 就是“t 值”
+const plain = s => s == null ? s : String(s).replace(/(^|[^A-Za-z\s])\s*pp(?![A-Za-z])/g, '$1 个点').replace(/NW t/g, 't 值');
 
 function strategies(rows) {
   const ok = rows.filter(r => r.sharpe != null && r.drawdown_pct != null);
@@ -386,7 +397,7 @@ function annual(rows) {
   let g = null;
   for (const r of order.flatMap(x => rows.filter(y => y.group === x))) {
     if (r.group !== g) { g = r.group; out.push({grp: g}); }
-    out.push([r.name, ...r.values.map(v => v == null ? C('—') : {v: pct(v.return_pct), c: 'c ' + cls(v.return_pct), s: heat(v.return_pct, 40), k: v.band_pct ? v.band_pct.map(x => pct(x, 0)).join(' 至 ') : ''}), T(r.end)]);
+    out.push([{v: r.name, k: RULE.get(r.name) || '', c: 'nm'}, ...r.values.map(v => v == null ? C('—') : {v: pct(v.return_pct), c: 'c ' + cls(v.return_pct), s: heat(v.return_pct, 40), k: v.band_pct ? v.band_pct.map(x => pct(x, 0)).join(' 至 ') : ''}), T(r.end)]);
   }
   table('annual-table', ['策略 / 参照', ...YEARS, {v: '截至', c: 't'}], out, 'heat');
   // 小图：一格一个组合，柱是每年收益，短横线是沪深300
@@ -431,7 +442,7 @@ function accounts(rows) {
   } else say('account-readout', '已有模拟账户均从起始日开始记录净值。');
   table('account-table', ['账户', {v: '起始', c: 't'}, {v: '最新', c: 't'}, '交易日', '单位净值', '累计收益', '比中证1000', '沪深300', '中证1000', '中证2000'],
     rows.map(r => { const m = mid(r), ex = m == null ? null : r.return_pct - m;
-      return [h('b', null, r.name), T(r.start), T(r.end), C(days(r) || '—'), C(num(r.latest_nav, 4)), {v: h('b', null, pct(r.return_pct, 2)), c: 'c ' + cls(r.return_pct)},
+      return [{v: h('b', null, r.name), k: ACCT.get(r.name) || '', c: 'nm'}, T(r.start), T(r.end), C(days(r) || '—'), C(num(r.latest_nav, 4)), {v: h('b', null, pct(r.return_pct, 2)), c: 'c ' + cls(r.return_pct)},
         {v: ex == null ? '—' : sign(ex, 2) + ' 个点', c: 'c ' + cls(ex)}, ...r.benchmarks.map(b => P(b.return_pct, 2))]; }));
   const picker = fill('account-picker', rows.map(r => r.name));
   picker.value = rows.some(r => r.name === 'NN3') ? 'NN3' : rows[0].name;
@@ -487,7 +498,7 @@ function factors(data) {
   table('fm-table', ['模型', ...head], data.models.map(r => [r.name, ...cells(r)]));
   table('event-factor-table', ['信号', '覆盖率', '残差秩 IC', '比基线每年多', 't 值', '胜年', {v: '结论', c: 't'}],
     data.events.map(r => [{v: h('b', null, r.name), k: r.construction, c: 'nm'}, C(r.coverage_pct == null ? '—' : num(r.coverage_pct, 1) + '%'), C(num(r.residual_ic, 3)),
-      {v: r.delta_pp == null ? '—' : sign(r.delta_pp, 3) + ' 个点', c: 'c ' + cls(r.delta_pp)}, C(num(r.nw_t)), C(r.wins ?? '—'), W(r.conclusion)]));
+      {v: r.delta_pp == null ? '—' : sign(r.delta_pp, 3) + ' 个点', c: 'c ' + cls(r.delta_pp)}, C(num(r.nw_t)), C(r.wins ?? '—'), W(plain(r.conclusion))]));
 }
 
 function experiments(data) {
@@ -497,11 +508,11 @@ function experiments(data) {
   POINTS.push(['实验', count(data.total) + ' 条登记、' + S.length + ' 个方向，' + data.bans.length + ' 个方向列为禁区，' + data.gates.length + ' 个候选没开跑就在门检停下。', 'experiments']);
   table('species-table', ['研究方向', {v: '状态', c: 't'}, '登记数', {v: '代表实验', c: 't'}, {v: '结果', c: 't'}, {v: '结论', c: 't'}],
     S.slice().sort((a, b) => (a.status === '活跃' ? 0 : 1) - (b.status === '活跃' ? 0 : 1) || b.records.length - a.records.length)
-      .map(s => [h('b', null, s.name), T(s.status), C(s.records.length), T(s.representative.id), W(s.representative.metrics || '—'), T(s.representative.conclusion)]));
-  table('ban-table', ['禁区方向', {v: '代表实验', c: 't'}, {v: '结果', c: 't'}], data.bans.map(r => [h('b', null, r[0]), T(r[1]), W(r[2])]));
-  table('gate-table', ['实验', {v: '停在哪一关', c: 't'}, {v: '观察值', c: 't'}, {v: '结论', c: 't'}], data.gates.map(r => [h('b', null, r[0]), T(r[1]), W(r[2]), W(r[3])]));
+      .map(s => [h('b', null, s.name), T(s.status), C(s.records.length), T(s.representative.id), W(plain(s.representative.metrics) || '—'), T(s.representative.conclusion)]));
+  table('ban-table', ['禁区方向', {v: '代表实验', c: 't'}, {v: '结果', c: 't'}], data.bans.map(r => [h('b', null, r[0]), T(r[1]), W(plain(r[2]))]));
+  table('gate-table', ['实验', {v: '停在哪一关', c: 't'}, {v: '观察值', c: 't'}, {v: '结论', c: 't'}], data.gates.map(r => [h('b', null, r[0]), T(r[1]), W(plain(r[2])), W(plain(r[3]))]));
   get('ledger-label').textContent = '全部 ' + count(data.total) + ' 条登记';
-  table('ledger-table', ['实验', {v: '研究方向', c: 't'}, {v: '主要数字', c: 't'}, {v: '结论', c: 't'}], S.flatMap(s => s.records.map(r => [r.id, T(s.name), W(r.metrics || '—'), T(r.conclusion)])));
+  table('ledger-table', ['实验', {v: '研究方向', c: 't'}, {v: '主要数字', c: 't'}, {v: '结论', c: 't'}], S.flatMap(s => s.records.map(r => [r.id, T(s.name), W(plain(r.metrics) || '—'), T(r.conclusion)])));
 }
 
 function dataset(d) {
@@ -556,6 +567,30 @@ function charts() {
 }
 addEventListener('resize', () => live.forEach(c => c.resize()));
 
+// 名词表：名字那两组从数据里取（模型表、策略表），词那一组是固定的几句
+const TERMS = [
+  ['个点', '百分点。“比基线每年多 1 个点”是说年化收益高 1 个百分点。'],
+  ['基线', '所有模型和实验臂共同的比较对象。新做法只有比它好、而且好得不像运气，才算有用。'],
+  ['t 值', '差值除以它自己的抖动幅度，已经按前后相关做了修正。绝对值不到 2，一般认为和零分不开，也就是分不清是真有用还是运气。'],
+  ['胜年', '几年里有几年比基线好，写成 5/8 就是 8 年里赢了 5 年。'],
+  ['过线', '实验开跑前登记好的门槛全部通过。没过线的也留在这一页。'],
+  ['IC', '模型打的分和之后实际涨跌的相关系数。0 是完全没用，越高说明排序越准；单看这个数不够，还要看能不能变成组合收益。'],
+  ['中性收益', '把所在行业和市值大小带来的那部分涨跌扣掉之后剩下的收益，用来看选股本身。'],
+  ['夏普', '年化收益除以波动，每承担一份波动换来多少收益。'],
+  ['卡玛', '年化收益除以最大回撤，每承担一份回撤换来多少收益。'],
+  ['最大回撤', '从前面的最高点跌到之后最低点的幅度。'],
+  ['路径', '十只组合是从候选池里随机抽的，抽一次算一条路径；同一做法抽很多次，取中间那个数，免得挑到运气好的一次。'],
+];
+function gloss(d) {
+  const dl = rows => h('dl', {class: 'pts'}, rows.map(([k, t]) => h('div', null, h('dt', null, k), h('dd', null, t))));
+  const base = d.models.find(m => m.category === '基线');
+  const names = [...(base ? [[base.name, '基线。' + base.structure + '，输入：' + base.features + '，学的是「' + base.target.split(' / ')[0] + '」。' + (base.note ? base.note.replace(/。$/, '') + '。' : '')]] : []),
+    ...d.models.filter(m => m.category === '模拟账户').map(m => [m.name, acctText(m) + '。'])];
+  const mixes = d.strategies.map(r => [r.name, RULE.get(r.name) + '。']);
+  get('gloss-label').textContent = '这一页反复出现的名字和词（' + (names.length + mixes.length + TERMS.length) + ' 个）';
+  get('gloss').append(h('p', {class: 'sub'}, '模型和模拟账户'), dl(names), h('p', {class: 'sub'}, '回测里的几种配法'), dl(mixes), h('p', {class: 'sub'}, '词'), dl(TERMS));
+}
+
 function summary(d) {
   const P = POINTS, m = P.find(x => x[0] === '模型'), s = P.find(x => x[0] === '策略');
   say('sum-say', (m ? m[1] : '') + (s ? ' ' + s[1] : ''));
@@ -575,6 +610,7 @@ async function showLab() {
   const d = await response.json();
   if (d.schema !== 2) throw new Error('研究数据版本不匹配');
   DATA = d;
+  describe(d);
   strategies(d.strategies);
   annual(d.annual);
   accounts(d.accounts);
@@ -582,6 +618,7 @@ async function showLab() {
   factors(d.factors);
   experiments(d.experiments);
   dataset(d.dataset);
+  gloss(d);
   summary(d);
   get('content').hidden = false;
   get('status').hidden = true;
