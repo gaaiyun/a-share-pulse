@@ -40,6 +40,16 @@ def pct_of(s, v):
     return rd(((a < v).sum() + 0.5 * (a == v).sum()) / len(a) * 100, 0)
 
 
+def fwd_stats(fwd, mask, idx):
+    """落在 mask 里、之后又有结果的样本：个数、中位数、为正的比例。
+    不用 DataFrame.stack()：pandas 3 起它不再丢掉空值，分母会把 mask 以外的格子也算进去。"""
+    x = fwd.where(mask).loc[idx].to_numpy(dtype=float).ravel()
+    x = x[~np.isnan(x)]
+    if not len(x):
+        return {'n': 0, 'med': None, 'win': None}
+    return {'n': int(len(x)), 'med': rd(np.median(x)), 'win': rd((x > 0).mean() * 100, 0)}
+
+
 def thin(n, tail=750, step=5):
     """较早的日子每 5 天取一个，最近 tail 天全取，图可以缩放到全历史，文件又不太大。"""
     head = list(range(0, max(n - tail, 0), step))
@@ -237,18 +247,15 @@ def sectors(sd, md):
     quad = {}
     for lab, cheap, strong in (('便宜且走强', True, True), ('便宜但走弱', True, False), ('贵且走强', False, True), ('贵且走弱', False, False)):
         m = (known_pb < 50 if cheap else known_pb >= 50) & (rs > 0 if strong else rs <= 0)
-        x = f20.where(m).loc[idx].stack()
-        quad[lab] = {'n': int(len(x)), 'med': rd(x.median()), 'win': rd((x > 0).mean() * 100, 0)}
+        quad[lab] = fwd_stats(f20, m, idx)
     # 成交拥挤：成交占比处在自己近三年前 10% 之后，20 日相对收益如何
     known_amt = amt.rolling(750, min_periods=250).rank(pct=True) * 100
-    x_hot = f20.where(known_amt >= 90).loc[idx].stack()
-    x_rest = f20.where(known_amt < 90).loc[idx].stack()
+    hot, rest = fwd_stats(f20, known_amt >= 90, idx), fwd_stats(f20, known_amt < 90, idx)
     # 轮动速度：本周行业排名和上周的相关，越低轮动越快
     r5s = r5.iloc[-260:]
     speed = [r5s.iloc[k].rank().corr(r5s.iloc[k - 5].rank()) for k in range(5, len(r5s))]  # 秩相关，不依赖 scipy
     return {'date': d, 'rrg': rrg(ret, mkt), 'rows': rows, 'days': list(recent.index), 'heat': {n: lst(recent[n], 1) for n in order}, 'quad': quad,
-            'hot': {'n': int(len(x_hot)), 'med': rd(x_hot.median()), 'win': rd((x_hot > 0).mean() * 100, 0),
-                    'rest_med': rd(x_rest.median()), 'rest_win': rd((x_rest > 0).mean() * 100, 0)},
+            'hot': {**hot, 'rest_med': rest['med'], 'rest_win': rest['win']},
             'speed': {'now': rd(speed[-1]), 'p': pct_of(speed, speed[-1])}}
 
 
@@ -274,8 +281,7 @@ def rrg(ret, mkt, weeks=34, tail=6):
     samp = idx[::5]
     stats = {}
     for k, m in (('lead', (x >= 0) & (y >= 0)), ('weak', (x >= 0) & (y < 0)), ('lag', (x < 0) & (y < 0)), ('impr', (x < 0) & (y >= 0))):
-        v = f20.where(m).loc[samp].stack()
-        stats[k] = {'n': int(len(v)), 'med': rd(v.median()), 'win': rd((v > 0).mean() * 100, 0)}
+        stats[k] = fwd_stats(f20, m, samp)
     out['stats'] = stats
     # 顺时针比例：相邻两周在圆上的转向
     th = np.arctan2(y.loc[samp], x.loc[samp])
@@ -416,7 +422,7 @@ def earnings(sec_rows):
     p = DATA / 'earnings_sector.csv'
     if not p.exists():
         return None
-    e = pd.read_csv(p, dtype={'period': str})
+    e = pd.read_csv(p, dtype={'period': str}).drop_duplicates(['period', 'sw1'], keep='last')
     per = e['period'].max()
     x = e[e['period'] == per]
     al = x[x['sw1'] == '全部A股'].iloc[0]
@@ -432,7 +438,7 @@ def earnings(sec_rows):
            'rows': rows, 'hist': hist, 'last_ann': str(al['last_ann'])}
     hp = DATA / 'holders_sector.csv'
     if hp.exists():
-        h = pd.read_csv(hp, dtype={'period': str})
+        h = pd.read_csv(hp, dtype={'period': str}).drop_duplicates(['period', 'sw1'], keep='last')
         h = h[h['period'] == h['period'].max()]
         a = h[h['sw1'] == '全部A股']
         y = h[h['sw1'] != '全部A股'].sort_values('med_chg')
@@ -592,7 +598,79 @@ def verdicts(D, X):
         if now:
             s += ' 今天触发：' + '、'.join(now) + '。'
         v['say'] = s
+    # 情绪、涨停、资金、估值四块各一句：先说现在在哪，再给同口径的历史对照。一块缺数据只少那一句
+    for key, fn in (('mood', verdict_mood), ('limit', verdict_limit), ('money', verdict_money), ('value', verdict_value)):
+        try:
+            text = fn(D, X)
+        except (KeyError, TypeError, IndexError, ValueError):
+            text = None
+        if text:
+            v[key] = text
     return v
+
+
+def verdict_mood(D, X):
+    t, R = D['today'], D['rates']
+    if t.get('temp') is None:
+        return None
+    s = f"情绪温度 {t['temp']:.0f}，处在「{t['stage']}」"
+    if t.get('dtemp5') is not None:
+        s += f"，5 个交易日前是 {t['temp'] - t['dtemp5']:.0f}"
+    s += '。'
+    a5, b5, a20, b20 = R['by_temp'].get('k5'), R['all'].get('k5'), R['by_temp'].get('k20'), R['all'].get('k20')
+    if a5 and b5 and a20 and b20:
+        gap = a5['med'] - b5['med']
+        lean = '和平时差不多' if abs(gap) < 0.3 else ('比平时好一点' if gap > 0 else '比平时差一点')
+        s += (f"{D['history_start'][:4]} 年以来温度落在 {R['bucket']} 的 {a5['n']} 个交易日，之后 5 日中证1000 中位 {a5['med']:+.2f}%、上涨概率 {a5['win']:.0f}%，"
+              f"{lean}（全部交易日 {b5['med']:+.2f}% / {b5['win']:.0f}%）；之后 20 日是 {a20['med']:+.2f}% / {a20['win']:.0f}%，全部交易日 {b20['med']:+.2f}% / {b20['win']:.0f}%。")
+    return s
+
+
+def verdict_limit(D, X):
+    L, t = D.get('limit'), D['today']
+    if not L:
+        return None
+    s = f"涨停 {L['zt']} 家、跌停 {L['dt']} 家，摸过涨停没封住的 {L['zb']} 家，封板率 {L['seal_rate']:.0f}%。"
+    first = next((r for r in X.get('funnel') or [] if r.get('today') is not None and r.get('y1') is not None), None)
+    if t.get('zt_prem') is not None:
+        s += f"昨天涨停的股票今天平均 {t['zt_prem']:+.2f}%"
+        if first:
+            s += f"；首板晋级二板 {first['today']:.0f}%，近一年平均 {first['y1']:.1f}%"
+        s += '。'
+    return s
+
+
+def verdict_money(D, X):
+    parts = []
+    lv = D.get('leverage')
+    if lv and lv.get('chg20') is not None:
+        parts.append(f"融资余额 {lv['balance'] / 1e4:.2f} 万亿（{lv['date'][5:]}），20 日{'增加' if lv['chg20'] >= 0 else '减少'} {abs(lv['chg20']):.0f} 亿")
+    et = D.get('etf')
+    if et and et.get('d5_total') is not None:
+        word = '净申购' if et['d5_total'] >= 0 else '净赎回'
+        parts.append(f"上交所宽基 ETF 5 日{word}约 {abs(et['d5_total']):.0f} 亿元、20 日累计 {et['d20_total']:+.0f} 亿元")
+    U = X.get('unlock')
+    if U and U.get('next30') is not None and U.get('avg30'):
+        parts.append(f"未来 30 天解禁 {U['next30']:.0f} 亿，是近三年任意 30 天中位数（{U['avg30']:.0f} 亿）的 {U['next30'] / U['avg30']:.1f} 倍")
+    return '；'.join(parts) + '。' if parts else None
+
+
+def verdict_value(D, X):
+    V = D['valuation']
+    e = V.get('ebs')
+    if not e or e.get('p_all') is None:
+        return None
+    p = e['p_all']
+    word = '股票相对债券便宜' if p >= 80 else '股票相对债券偏便宜' if p >= 60 else '股票和债券谁也不占便宜' if p > 40 else '股票相对债券偏贵' if p > 20 else '股票相对债券贵'
+    when = '' if e['date'] == D['asof'] else f"（{e['date'][5:]} 的数）"
+    s = f"股债利差 {e['value']:.2f}%{when}，在 2005 年以来 {p:.0f}% 分位，{word}。"
+    f, a = e.get('fwd1y'), e.get('fwd1y_all')
+    if f and a:
+        s += f"利差处在 {e['band']} 分位这一档时，沪深300 之后一年上涨概率 {f['win']:.0f}%、中位 {f['med']:+.1f}%；全部交易日是 {a['win']:.0f}% / {a['med']:+.1f}%。"
+    pe, bn = V.get('pe'), V.get('below_net')
+    if pe and bn:
+        s += f"全 A 市盈率中位数 {pe['median']:.1f}（近十年 {pe['p10']:.0f}% 分位），破净股占 {bn['ratio']:.1f}%。"
+    return s
 
 
 # ================================================================ 组装
@@ -600,7 +678,7 @@ def safe(name, fn, errs):
     try:
         return fn()
     except Exception as e:  # noqa: BLE001  一块出错不影响其他块
-        errs.append({'block': name, 'err': f'{type(e).__name__}: {e}'[:200]})
+        errs.append({'block': name})
         print(f'[FAIL] 判断块 {name}: {e}\n{traceback.format_exc()[-600:]}', flush=True)
         return None
 

@@ -88,9 +88,13 @@ def retry(fn, n=3, wait=5):
 
 
 def append_rows(path, df, key):
-    """按 key 去重后追加；同 key 以新数据为准。"""
+    """按 key 去重后追加；同 key 以新数据为准。
+    主键一律按文字比较：报告期这种全是数字的列，读回来会变成整数，和新数据的文字对不上，去重就失效了。"""
+    df = df.copy()
+    for k in key:
+        df[k] = df[k].where(df[k].isna(), df[k].astype(str))
     if path.exists():
-        old = pd.read_csv(path, dtype={'code': str})
+        old = pd.read_csv(path, dtype={'code': str, **{k: str for k in key}})
         df = pd.concat([old, df], ignore_index=True)
     df = df.drop_duplicates(subset=key, keep='last').sort_values(key)
     df.to_csv(path, index=False, encoding='utf-8')
@@ -259,10 +263,37 @@ def indices(d):
     pd.concat(frames).to_csv(RAW / 'index_daily.csv', index=False, encoding='utf-8')
 
 
+EBS_COLS = ['日期', '沪深300指数', '股债利差', '股债利差均线']
+
+
+def ebs_frame(rows):
+    """乐咕股债利差的原始记录整理成表。上游 2026-12-02 起不再返回均线那一列，缺的列留空（页面只用利差和指数两列）。"""
+    t = pd.DataFrame(rows).rename(columns={'date': '日期', 'close': '沪深300指数', 'peSpread': '股债利差', 'peSpreadAverage': '股债利差均线'})
+    t = t.reindex(columns=EBS_COLS)
+    t['日期'] = pd.to_datetime(t['日期'], errors='coerce').dt.date
+    for c in EBS_COLS[1:]:
+        t[c] = pd.to_numeric(t[c], errors='coerce')
+    return t
+
+
+def ebs_lg():
+    """先用 akshare；它因为缺列报错时自己取一遍，用同一个地址和同一套令牌。"""
+    try:
+        return ak.stock_ebs_lg()
+    except KeyError:
+        from akshare.stock.valuation.stock_a_indicator import get_cookie_csrf, get_token_lg
+        r = http.get('https://legulegu.com/api/stockdata/equity-bond-spread', params={'token': get_token_lg(), 'code': '000300.SH'},
+                     **get_cookie_csrf(url='https://legulegu.com/stockdata/equity-bond-spread'))
+        t = ebs_frame(r.json()['data'])
+        if t['股债利差'].notna().sum() < 250:   # 返回的东西不像完整历史，就不要覆盖已有文件
+            raise RuntimeError('股债利差返回的记录太少')
+        return t
+
+
 @step('乐咕估值与宽度')
 def legu():
     srcs = {
-        'pe_median': ak.stock_a_ttm_lyr, 'pb_median': ak.stock_a_all_pb, 'ebs': ak.stock_ebs_lg,
+        'pe_median': ak.stock_a_ttm_lyr, 'pb_median': ak.stock_a_all_pb, 'ebs': ebs_lg,
         'buffett': ak.stock_buffett_index_lg, 'congestion': ak.stock_a_congestion_lg,
         'highlow': lambda: ak.stock_a_high_low_statistics(symbol='all'),
         'below_net': lambda: ak.stock_a_below_net_asset_statistics(symbol='全部A股'),
