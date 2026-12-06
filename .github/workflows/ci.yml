@@ -1,0 +1,73 @@
+name: ci
+# 改了脚本、模板、测试或依赖并推到 main：跑全部测试，用仓库里现有的数据重新构建并自检，通过后直接部署。
+# 以前改完模板要手动触发 pages 才上线，而且 pages 部署的是提交进仓库的 site/，忘了重新构建就会发旧页面。
+# 机器人的数据提交用的是 GITHUB_TOKEN，不会触发这里；每日采集仍由 daily 负责。
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'tests/**', 'requirements.txt', '.github/workflows/ci.yml']
+  pull_request:
+    paths: ['scripts/**', 'tests/**', 'requirements.txt', '.github/workflows/ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 推送触发时取 main 的最新提交：排队期间 daily 可能刚提交了新数据，用旧提交构建会把页面退回去
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: test
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: build
+        run: python scripts/build.py
+      - name: check
+        run: python scripts/check_site.py
+      - name: report
+        continue-on-error: true
+        run: python scripts/report.py
+      # 实操页密文和盘中快照不在 main 里，部署前从各自的分支取（和 daily、pages 同一段）
+      - name: vault
+        if: github.event_name != 'pull_request' && vars.PAGES_ON == '1'
+        run: |
+          if git fetch -q --depth 1 origin vault; then
+            git show FETCH_HEAD:vault.json > site/vault.json
+            if git cat-file -e FETCH_HEAD:desk.json 2>/dev/null; then git show FETCH_HEAD:desk.json > site/desk.json; else echo "vault 分支还没有研究台账"; fi
+          else echo "还没有 vault 分支"; fi
+          if git fetch -q --depth 1 origin live; then git show FETCH_HEAD:live.json > site/live.json; else echo "还没有 live 分支"; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && vars.PAGES_ON == '1'
+        with:
+          path: site
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && vars.PAGES_ON == '1'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # Pages 部署偶尔超时：失败就再来一次，第二次还不行才算失败
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4

@@ -41,9 +41,13 @@ jobs:
       - name: check
         if: steps.collect.outputs.skipped != 'true'
         run: |
-          python tests/test_market.py
-          python tests/test_style.py
+          python -m unittest discover -s tests -p "test_*.py"
           python scripts/check_site.py
+      # 哪一步没取到、哪些数据落后：写到这次运行的摘要页，并打成告警；不影响后面的提交和部署
+      - name: report
+        if: always() && steps.collect.outputs.skipped != 'true'
+        continue-on-error: true
+        run: python scripts/report.py
       - name: commit data
         if: steps.collect.outputs.skipped != 'true'
         run: |
@@ -81,7 +85,12 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # Pages 部署偶尔超时：失败就再来一次，第二次还不行才算失败
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
