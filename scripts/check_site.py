@@ -483,6 +483,12 @@ def main():
     if X.get('errors'):
         # 单块出错只影响那一块，页面还能用：提示但不拦截
         print('[WARN] 判断块出错：', X['errors'])
+    # 报错原文只留在采集日志里，公开页只说哪一步没取到
+    if any(set(s) - {'step', 'ok'} for s in (D.get('collect') or {}).get('steps') or []) or any(set(e) - {'block'} for e in X.get('errors') or []):
+        problems.append('公开页的数据健康里带了报错原文')
+    for r in D.get('freshness') or []:
+        if (r.get('lag') or 0) >= 2:
+            print(f"[WARN] {r['name']} 停在 {r['date']}，比行情日晚 {r['lag']} 个交易日")
     html = (SITE / 'index.html').read_text(encoding='utf-8')
     if '/*__DATA__*/null' in html:
         problems.append('数据没有嵌进页面')

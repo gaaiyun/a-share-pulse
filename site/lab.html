@@ -5,24 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>研究看板 · A股盘后</title>
 <meta name="description" content="策略回测、模拟净值、模型与因子、实验和公告数据集。">
+<script>(function(){var r=document.documentElement,t=null;try{t=localStorage.getItem('asp-theme')}catch(e){}var q=new URLSearchParams(location.search).get('theme');if(q==='dark'||q==='light')t=q;if(t)r.dataset.theme=t})()</script>
 <style>
 @font-face{font-family:Plex;src:url(assets/plexmono-400.woff2) format('woff2');font-display:swap}
 @font-face{font-family:NSC;src:url(assets/serif-sc.woff2) format('woff2');font-weight:600;font-display:swap}
-:root{--paper:#f7f5ef;--ink:#222b28;--muted:#525b54;--line:#d1d1c6;--accent:#28594f;
-  --sans:"PingFang SC","Microsoft YaHei",sans-serif;--serif:NSC,"Songti SC","Noto Serif CJK SC",serif;
-  --mono:Plex,Consolas,var(--sans)}
+/* 和首页同一套：冷调中性底、墨黑字，跟随首页的明暗设置 */
+:root{--paper:#F4F6F9;--panel2:#E9EDF3;--ink:#10151C;--muted:#444D5B;--ink3:#76808F;--line:#DCE1E9;--line2:#B3BBC8;--accent:#10151C;
+  --up:#B3301E;--down:#0F8058;--s2:#1F6AA5;--s3:#A8700F;--s4:#5B4BB8;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--serif:NSC,"Source Han Serif SC","Noto Serif CJK SC","Songti SC",serif;
+  --mono:Plex,"SFMono-Regular",Consolas,var(--sans)}
+:root[data-theme="dark"]{--paper:#0F1318;--panel2:#191E26;--ink:#E8EBF0;--muted:#AEB5C0;--ink3:#78808D;--line:#272C35;--line2:#444B57;--accent:#E8EBF0;
+  --up:#E0503F;--down:#2BA582;--s2:#3F96C4;--s3:#C4861A;--s4:#8A78F0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0F1318;--panel2:#191E26;--ink:#E8EBF0;--muted:#AEB5C0;--ink3:#78808D;--line:#272C35;--line2:#444B57;--accent:#E8EBF0;
+  --up:#E0503F;--down:#2BA582;--s2:#3F96C4;--s3:#C4861A;--s4:#8A78F0}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 var(--sans)}
-.wrap{max-width:1120px;margin:auto;padding:0 clamp(16px,4.5vw,55px) 56px}
-.mast{padding:16px 0;border-bottom:1px solid var(--ink);font:600 1.05rem var(--serif)}
-a{color:var(--accent);text-underline-offset:.28em}
-nav{display:flex;flex-wrap:wrap;gap:7px 22px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.wrap{max-width:1360px;margin:auto;padding:0 clamp(16px,3.2vw,44px) 56px}
+main{max-width:1120px}
+.mast{padding:14px 0 9px;border-bottom:1px solid var(--ink);font:700 23px/1.2 var(--sans);letter-spacing:-.01em}
+.mast a{text-decoration:none}
+a{color:var(--accent);text-underline-offset:.28em;text-decoration-thickness:1px}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+nav a{color:var(--ink3);text-decoration:none;transition:color .15s}nav a:hover{color:var(--ink)}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:var(--serif);font-weight:600}
 h1{margin:24px 0 14px;font-size:clamp(2.25rem,6vw,4.25rem);letter-spacing:.02em;line-height:1.25}
 h2{font-size:clamp(1.5rem,4vw,2rem)}
 h3{font-size:1.15rem;margin-top:22px}
-section{padding-top:26px;margin-top:32px;border-top:1px solid var(--ink);scroll-margin-top:12px}
+section{padding-top:22px;margin-top:40px;border-top:2px solid var(--ink);scroll-margin-top:12px}
 section:first-child{margin-top:20px}
 .lede{max-width:72ch;margin:5px 0 15px}
 .note{margin:7px 0;color:var(--muted);font-size:.88rem}
@@ -30,7 +40,8 @@ section:first-child{margin-top:20px}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:.89rem;font-variant-numeric:tabular-nums}
 caption{padding-bottom:8px;text-align:left;color:var(--muted);font-size:.88rem}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
-thead th{font-weight:600;color:var(--muted);border-bottom-color:var(--ink)}
+thead th{font-weight:400;color:var(--ink3);border-bottom-color:var(--ink)}
+tbody tr:hover>*{background:var(--panel2)}
 tbody th{font-weight:600}
 .num{text-align:right;font-family:var(--mono)}
 .prose{white-space:normal;min-width:12em}
@@ -41,10 +52,11 @@ tbody th{font-weight:600}
 #annual-chart{height:360px}
 .year-band{display:block;color:var(--muted);font-size:.8em}
 details{margin:16px 0 0}
-summary{cursor:pointer;color:var(--accent)}
+summary{cursor:pointer;color:var(--muted)}summary:hover{color:var(--ink)}
 label{display:inline-flex;align-items:center;gap:8px;margin-top:8px}
 select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);padding:4px 8px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+::selection{background:var(--ink);color:var(--paper)}
 @media(max-width:560px){nav{column-gap:15px}section{margin-top:25px}th,td{padding:7px 8px}.chart{height:280px}}
 </style>
 </head>
@@ -259,11 +271,11 @@ function annualChart(rows, palette, axisLine) {
     const selected = rows.filter(r => r.group === picker.value || r.group === '指数参照');
     chart.setOption({
       animation: false, color: palette,
-      legend: {type: 'scroll', bottom: 0},
+      legend: {type: 'scroll', bottom: 0, textStyle: legendText, pageTextStyle: legendText, pageIconColor: tone('--muted'), pageIconInactiveColor: tone('--line2')},
       grid: {left: 54, right: 14, top: 22, bottom: 70},
-      tooltip: {trigger: 'axis', valueFormatter: value => percent(value)},
-      xAxis: {type: 'category', data: annualYears, axisLabel: {rotate: 25}, axisLine},
-      yAxis: {type: 'value', axisLabel: {formatter: '{value}%'}, axisLine},
+      tooltip: {trigger: 'axis', confine: true, valueFormatter: value => percent(value), ...tipStyle, axisPointer: {type: 'shadow'}},
+      xAxis: {type: 'category', data: annualYears, axisLabel: {rotate: 25, ...axisText}, axisLine},
+      yAxis: {type: 'value', axisLabel: {formatter: '{value}%', ...axisText}, axisLine, splitLine},
       series: selected.map(r => ({
         name: r.name, type: 'bar', barMaxWidth: 22, data: r.values.map(value => value?.return_pct ?? null),
       })),
@@ -314,10 +326,15 @@ function datasetTables(d) {
       percent(r.hit_pct) + '（' + number(r.hit_delta_pp) + ' pp）']));
 }
 
-const colors = ['#28594f', '#87544a', '#576b76'];
-const axisLine = {lineStyle: {color: '#92988d'}};
-const splitLine = {lineStyle: {color: '#dedfd6'}};
-const topLegend = {top: 0, textStyle: {color: '#525b54'}};
+// 图表颜色取页面的样式变量，和首页一套，明暗两种底色都能读
+const tone = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const colors = [tone('--s2'), tone('--s3'), tone('--s4')];
+const axisText = {color: tone('--ink3'), fontSize: 11};
+const axisLine = {lineStyle: {color: tone('--line2')}};
+const splitLine = {lineStyle: {color: tone('--line')}};
+const legendText = {color: tone('--muted'), fontSize: 12};
+const topLegend = {top: 0, textStyle: legendText};
+const tipStyle = {backgroundColor: tone('--ink'), borderWidth: 0, textStyle: {color: tone('--paper'), fontSize: 12}, extraCssText: 'border-radius:0;box-shadow:none'};
 
 function makeChart(id) {
   const el = get(id);
@@ -327,8 +344,7 @@ function makeChart(id) {
 }
 
 function renderCharts(data) {
-  annualChart(data.annual, [...colors, '#916e26', 'rgb(105,85,130)', 'rgb(53,116,135)',
-    'rgb(116,115,70)', '#9c5c76'], axisLine);
+  annualChart(data.annual, [...colors, tone('--up'), tone('--down'), tone('--ink'), tone('--line2'), tone('--ink3')], axisLine);
   if (!window.echarts) {
     for (const el of document.querySelectorAll('.chart')) el.hidden = true;
     get('status').textContent = '图表资源不可用，可继续查看下方表格。';
@@ -343,9 +359,10 @@ function renderCharts(data) {
     const days = [...new Set(lines.flatMap(s => s.series.map(point => point[0])))].sort();
     nav.setOption({
       animation: false, color: colors, legend: topLegend, grid: {left: 56, right: 22, top: 47, bottom: 42},
-      tooltip: {trigger: 'axis', renderMode: 'richText', confine: true, valueFormatter: v => number(v, 4)},
-      xAxis: {type: 'category', data: days, axisLine, axisLabel: {formatter: day => day.slice(5)}},
-      yAxis: {type: 'value', scale: true, splitLine, axisLabel: {formatter: v => number(v, 3)}},
+      tooltip: {trigger: 'axis', confine: true, valueFormatter: v => number(v, 4), ...tipStyle,
+        axisPointer: {type: 'cross', lineStyle: {color: tone('--ink3')}, crossStyle: {color: tone('--ink3')}, label: {backgroundColor: tone('--ink'), color: tone('--paper'), borderRadius: 0, shadowBlur: 0}}},
+      xAxis: {type: 'category', data: days, axisLine, axisLabel: {formatter: day => day.slice(5), ...axisText}},
+      yAxis: {type: 'value', scale: true, splitLine, axisLabel: {formatter: v => number(v, 3), ...axisText}},
       series: lines.map((line, i) => {
         const values = new Map(line.series);
         return {type: 'line', name: line.name, showSymbol: line.series.length === 1, symbolSize: 7,
@@ -360,10 +377,10 @@ function renderCharts(data) {
   const groups = [...new Set(data.strategies.map(row => row.group))];
   risk.setOption({
     animation: false, color: colors, legend: topLegend, grid: {left: 55, right: 24, top: 54, bottom: 63},
-    tooltip: {trigger: 'item', renderMode: 'richText', confine: true, formatter: item => item.name
+    tooltip: {trigger: 'item', renderMode: 'richText', confine: true, ...tipStyle, formatter: item => item.name
       + '\n最大回撤幅度 ' + percent(item.value[0]) + '\n年化 ' + percent(item.value[1])},
-    xAxis: {type: 'value', min: 0, axisLine, splitLine, name: '最大回撤幅度（%）', nameLocation: 'middle', nameGap: 34},
-    yAxis: {type: 'value', axisLine, splitLine, name: '年化（%）'},
+    xAxis: {type: 'value', min: 0, axisLine, splitLine, axisLabel: axisText, name: '最大回撤幅度（%）', nameLocation: 'middle', nameGap: 34, nameTextStyle: axisText},
+    yAxis: {type: 'value', axisLine, splitLine, axisLabel: axisText, name: '年化（%）', nameTextStyle: axisText},
     series: groups.map(group => ({
       name: group, type: 'scatter', symbolSize: 11, data: data.strategies
         .filter(r => r.group === group && r.drawdown_pct != null && r.annual_pct != null)
@@ -375,11 +392,11 @@ function renderCharts(data) {
   const models = data.factors.models.filter(model => model.name !== '未记模型');
   fm.setOption({
     animation: false, color: [colors[0]], grid: {left: 69, right: 25, top: 12, bottom: 42},
-    tooltip: {trigger: 'item', renderMode: 'richText', confine: true,
+    tooltip: {trigger: 'item', renderMode: 'richText', confine: true, ...tipStyle,
       formatter: item => item.name + '\n入库率 ' + percent(item.value) + '（'
         + item.data.admitted + '/' + item.data.evaluated + '）'},
-    xAxis: {type: 'value', axisLine, splitLine, axisLabel: {formatter: '{value}%'}},
-    yAxis: {type: 'category', inverse: true, data: models.map(r => r.name), axisLine},
+    xAxis: {type: 'value', axisLine, splitLine, axisLabel: {formatter: '{value}%', ...axisText}},
+    yAxis: {type: 'category', inverse: true, data: models.map(r => r.name), axisLine, axisLabel: {color: tone('--muted'), fontSize: 12}},
     series: [{type: 'bar', barMaxWidth: 15, data: models.map(r => ({
       value: 100 * r.admitted / r.evaluated, admitted: r.admitted, evaluated: r.evaluated
     }))}]

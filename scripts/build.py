@@ -40,6 +40,35 @@ def read(name, **kw):
     return pd.read_csv(p, **kw) if p.exists() else None
 
 
+def collect_public(log):
+    """采集日志给公开页用的版本：只留每一步成没成，报错原文不上页面（原文在 data/last_collect.json 和 Actions 日志里）。"""
+    out = {k: log.get(k) for k in ('date', 'at', 'wave', 'next', 'ok', 'total')}
+    out['steps'] = [{'step': s.get('step'), 'ok': bool(s.get('ok'))} for s in log.get('steps') or []]
+    return out
+
+
+def freshness(D):
+    """每项数据最新到哪一天、比行情日晚几个交易日。
+    采集某一步没取到时页面沿用旧文件，不看日期发现不了（股债利差、拥挤度都这样停过），所以单独列出来。"""
+    days, asof = D['sent_series']['d'], D['asof']
+    V, X = D.get('valuation') or {}, D.get('x') or {}
+
+    def of(o):
+        return (o or {}).get('date')
+
+    def last(o, *path):
+        for k in path:
+            o = (o or {}).get(k)
+        return o[-1] if o else None
+
+    items = [('股债利差', of(V.get('ebs'))), ('全 A 市盈率', of(V.get('pe'))), ('全 A 市净率', of(V.get('pb'))), ('破净股', of(V.get('below_net'))),
+             ('总市值 / GDP', of(V.get('buffett'))), ('成交拥挤度', of(V.get('congestion'))), ('融资余额', of(D.get('leverage'))),
+             ('国债收益率', of(D.get('bond'))), ('涨停池', of(D.get('limit'))), ('龙虎榜', of(D.get('lhb'))),
+             ('宽基 ETF 份额', last(D.get('etf'), 'dates')), ('新高新低', last(D.get('breadth'), 'series', 'd')),
+             ('行业', of(X.get('sectors'))), ('股息率', of(X.get('dividend')))]
+    return [{'name': n, 'date': d, 'lag': sum(1 for x in days if d < x <= asof)} for n, d in items if d]
+
+
 def lhb_rankings(rows):
     fields = ['name', 'pct', 'net_yi', 'reason', 'note']
     ranked = rows[fields].replace([np.inf, -np.inf], np.nan).dropna(subset=['net_yi'])
@@ -571,7 +600,7 @@ def main():
         'valuation': val, 'breadth': breadth, 'leverage': lev, 'bond': rates_bond, 'limit': limit,
         'industries': industries, 'movers': movers, 'concepts': concepts, 'ths': ths, 'etf': etf, 'lhb': lhb,
         'sent_series': sent_series, 'history_start': m['date'].iloc[0],
-        'collect': json.loads((DATA / 'last_collect.json').read_text(encoding='utf-8')) if (DATA / 'last_collect.json').exists() else None,
+        'collect': collect_public(json.loads((DATA / 'last_collect.json').read_text(encoding='utf-8'))) if (DATA / 'last_collect.json').exists() else None,
         # 选股模型的回测与留出期检验（研究在私有仓库做，这里只放统计和曲线）
         'model': json.loads((DATA / 'model_backtest.json').read_text(encoding='utf-8')) if (DATA / 'model_backtest.json').exists() else None,
         'factor_research': json.loads((DATA / 'factor_research.json').read_text(encoding='utf-8')) if (DATA / 'factor_research.json').exists() else None,
@@ -582,6 +611,7 @@ def main():
         D['x']['style_returns'] = insights.style_returns(pd.read_csv(style_path), mm.index, asof)
     D['takeaways'] = takeaways(D)
     D['headline'] = headline(D)
+    D['freshness'] = freshness(D)
     SITE.mkdir(exist_ok=True)
     payload = json.dumps(D, ensure_ascii=False, separators=(',', ':'), allow_nan=False, default=lambda o: None)
     (SITE / 'data.json').write_text(payload, encoding='utf-8')
@@ -621,11 +651,6 @@ def headline(D):
     flow = (et or {}).get('d5_total') or 0
     if et and abs(flow) >= 20:
         money.append(f"上交所宽基 ETF 5 日{'净申购' if flow > 0 else '净赎回'}约 {abs(flow):.0f} 亿元")
-    tail = '。'
-    if lv and lv['chg20_pct'] is not None and lv['chg20_pct'] <= -3 and flow >= 20:
-        tail = '——托底的钱在进，杠杆的钱在走。'
-    elif lv and lv['chg20_pct'] is not None and lv['chg20_pct'] >= 3 and flow <= -20:
-        tail = '——杠杆在加，长线资金在借机减仓。'
     e = D['valuation'].get('ebs')
     val = ''
     if e and e['p_all'] is not None:
@@ -634,7 +659,7 @@ def headline(D):
         elif e['p_all'] <= 20:
             val = f"股债利差只在历史 {e['p_all']:.0f}% 分位，股票相对债券偏贵。"
     s = '，'.join(parts)
-    s += ('；' + '，'.join(money) + tail) if money else '。'
+    s += ('；' + '，'.join(money) + '。') if money else '。'
     return s + val
 
 

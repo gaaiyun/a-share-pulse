@@ -6,6 +6,7 @@
 <title>A股盘后</title>
 <meta name="description" content="每个交易日收盘后自动更新：情绪周期、涨停生态、风格、估值、杠杆与相似交易日。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230e1013'/><path d='M5 22 L12 14 L17 18 L27 7' stroke='%23f0433a' stroke-width='3' fill='none'/></svg>">
+<script>(function(){var r=document.documentElement;if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;r.classList.add("mo");setTimeout(function(){if(!window.__mo)r.classList.remove("mo")},3000)})()</script>
 <style>
 @font-face{font-family:Plex;src:url(assets/plexmono-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Plex;src:url(assets/plexmono-600.woff2) format('woff2');font-weight:600;font-display:swap}
@@ -117,12 +118,16 @@ details.more>summary:hover{color:var(--ink)}
 .takes li i{font-style:normal;color:var(--ink3);font-size:12.5px}
 
 /* 版块：标题在左边栏，内容在右 */
-section{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:clamp(20px,3vw,44px);padding:22px 0 54px;border-top:2px solid var(--ink);scroll-margin-top:40px}
+section{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:clamp(20px,3vw,44px);padding:24px 0 54px;scroll-margin-top:40px}
+section::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--ink);transform-origin:0 50%}
 section>*{grid-column:2;min-width:0}
 .sh{grid-column:1;grid-row:1/span 60;position:sticky;top:54px;align-self:start;margin:0}
 .sh .no{display:block;font:500 42px/1 var(--disp);color:var(--ink3)}
 .sh h2{margin:8px 0 0;font:600 23px/1.34 var(--serif)}
 .sh p{margin:8px 0 0;color:var(--ink3);font-size:12.5px;line-height:1.55}
+.shnav{display:flex;flex-direction:column;margin-top:16px;border-top:1px solid var(--line)}
+.shnav a{padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--ink3);text-decoration:none;transition:color .15s}
+.shnav a:hover,.shnav a.on{color:var(--ink)}
 .lede{color:var(--ink2);max-width:52em;margin:0 0 20px;font-size:14px;line-height:1.75}
 .verdict{margin:0 0 26px;font-size:17px;line-height:1.72;max-width:50em;text-wrap:pretty}
 .verdict:empty{display:none}
@@ -135,15 +140,45 @@ section>[style*="margin-top:18px"]{margin-top:36px!important}
 .card h3{margin:0 0 2px;font:600 16px/1.45 var(--serif)}
 .card .sub{margin:0 0 10px;color:var(--ink3);font-size:12.5px;line-height:1.55}
 .card .sub:empty{display:none}
-.chart{width:100%;height:280px;touch-action:pan-y}.chart.tall{height:340px}.chart.short{height:196px}
+.chart{width:100%;height:280px;touch-action:pan-y;user-select:none;-webkit-user-select:none}.chart.tall{height:340px}.chart.short{height:196px}
+.chart.zm>div{cursor:crosshair!important}.chart.zm.drag>div{cursor:grabbing!important}
 .cw{min-width:0}
-.ctools{display:flex;justify-content:flex-end;gap:12px;min-height:20px;margin:-2px 0 0}
-.ctools button{background:none;border:0;color:var(--ink3);font:12px/20px var(--cjk);padding:0;cursor:pointer}
-.ctools button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ctools{display:flex;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;gap:0 12px;min-height:20px;margin:-2px 0 0}
+.ctools button{background:none;border:0;color:var(--ink3);font:12px/20px var(--cjk);padding:0;cursor:pointer;transition:color .15s}
+.ctools button:hover{color:var(--ink)}
+.ctools button.on{color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.rng{margin-right:auto;font:11.5px/20px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3);white-space:nowrap}
+/* 图例放在画布外面：跟着版面换行，点一下开关这条线 */
+.lg{display:flex;flex-wrap:wrap;gap:0 14px;margin:3px 0 1px}
+.lg button{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--ink2);font:12px/21px var(--cjk);cursor:pointer;transition:opacity .15s}
+.lg button b{font:500 11.5px/21px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3)}
+.lg button.off{opacity:.36}
+.lg i,.tip-g i{flex:none;display:block;width:14px;height:0;border-top:2px solid currentColor}
+.lg i.d,.tip-g i.d{border-top-style:dashed}
+.lg i.b,.tip-g i.b{width:8px;height:8px;border:0;background:currentColor}
+/* 位置条：细线是全部历史，粗的一段是现在看的区间；拖中间平移，拖两头改长短 */
+.rail{position:relative;height:16px;cursor:pointer;touch-action:none}
+.rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line2)}
+.rail i{position:absolute;top:50%;height:3px;margin-top:-1px;min-width:8px;background:var(--ink);cursor:grab}
+.rail i::before,.rail i::after{content:"";position:absolute;top:-4px;width:1px;height:11px;background:inherit}
+.rail i::before{left:0}.rail i::after{right:0}
+.rail.all i{background:var(--line2)}
+.rail:active i{cursor:grabbing}
+@media (pointer:coarse){.rail{height:28px}}
+/* 悬停提示：日期一行，下面每条线一行，数值在前、名称在后 */
+.tip{padding:8px 11px 9px;font:12px/1.5 var(--cjk);min-width:112px}
+.tip-t{font:11.5px/1.4 var(--mono);opacity:.7;padding-bottom:5px;margin-bottom:5px;border-bottom:1px solid color-mix(in srgb,currentColor 24%,transparent)}
+.tip-g{display:grid;grid-template-columns:auto auto 1fr;gap:1px 8px;align-items:center}
+.tip-g b{font:500 12.5px/1.55 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.tip-g span{opacity:.76;white-space:nowrap}
 .fsv{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column}
-.fsv header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--gut);border-bottom:1px solid var(--line);font:600 16px var(--serif)}
-.fsv header small{display:block;font:400 12px var(--cjk);color:var(--ink3)}
-.fsv .fsc{flex:1;min-height:0;touch-action:none}
+.fsv header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:12px var(--gut) 10px;border-bottom:1px solid var(--ink);font:600 17px/1.4 var(--serif)}
+.fsv header small{display:block;font:400 12px/1.6 var(--cjk);color:var(--ink3)}
+.fst{display:flex;align-items:baseline;gap:18px;margin-left:auto}
+.fst .ctools{margin:0;gap:0 14px}.fst .rng{margin-right:4px}
+.fsl{padding:8px var(--gut) 0}.fsl:empty{display:none}
+.fsv .fsc{flex:1;min-height:0;touch-action:none;margin:6px calc(var(--gut) - 10px) 0}
+.fsr{padding:0 calc(var(--gut) - 10px) 14px}
 
 /* 数字行 */
 .stat,.kcards{display:grid;border-top:1px solid var(--line2);border-bottom:1px solid var(--line)}
@@ -154,16 +189,19 @@ section>[style*="margin-top:18px"]{margin-top:36px!important}
 .stat span,.kcards span{display:block;font-size:12.5px;color:var(--ink3);line-height:1.45;min-height:1.45em}
 .stat b,.kcards b{display:block;font:500 34px/1.2 var(--disp);margin-top:3px}
 .stat em,.kcards em{font:12.5px var(--cjk);font-style:normal;color:var(--ink3)}
+#ipo_stat b{font-size:26px;line-height:1.4;white-space:nowrap}
 
 /* 表 */
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th{font-weight:400;color:var(--ink3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--ink);font-size:12.5px;white-space:nowrap}
-td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;transition:background-color .12s}
 td:first-child,th:first-child{padding-left:0}
 td:first-child{white-space:nowrap}
 td.r,th.r{text-align:right}
 tbody tr:hover td{background:var(--panel2)}
 .scroll{overflow-x:auto}
+/* 右边还有内容没露出来时，右缘淡出作提示；滑到头就收起 */
+.scroll.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 #pure_style_table{min-width:540px;white-space:nowrap}
 #pure_style_table tbody th{color:var(--ink);font-size:13.5px;border-bottom:1px solid var(--line)}
 #pure_style_table .weak{color:var(--ink3);font-size:11px}
@@ -231,13 +269,20 @@ tbody tr:hover td{background:var(--panel2)}
 .checks li i{font:13px/23px var(--mono);font-style:normal;color:var(--ink3)!important}
 .subhead{margin:40px 0 10px;padding-top:12px;border-top:1px solid var(--ink)}
 .subhead h3{margin:0;font:600 19px/1.4 var(--serif)}.subhead p{display:none}
+.subhead+.card{border-top:0;padding-top:0}
+#model_sec .card,#model_sec .subhead,#m_lab{scroll-margin-top:52px}
+/* 模型版块的说明是正文，不是图注：字号和颜色按正文给 */
+#model_sec .card .sub{font-size:13.5px;line-height:1.78;color:var(--ink2);max-width:50em}
+#m_lead_wrap{margin:-8px 0 0}#m_lead_tb td:first-child{min-width:0;color:var(--ink3);font-family:var(--cjk)}
+#m_lead_note{margin:14px 0 0}
 .vault-link{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:34px 0 8px;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);text-decoration:none}
 .vault-link:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .vault-link b{font:600 17px var(--serif)}.vault-link span{display:none}
 .vault-link em{font-size:13px;font-style:normal;color:var(--ink3);white-space:nowrap}
 #m_lab .card + .card{margin-top:36px}
 #m_lab table small{display:block;color:var(--ink3);font:12px/1.5 var(--cjk)}
-#m_lab .yt tbody th{color:var(--ink);font:inherit}
+#m_lab .yt tbody th{color:var(--ink);font:inherit;border-bottom:1px solid var(--line)}
+#m_lab>.vault-link{margin-top:0;border-top:1px solid var(--line)}
 #m_lab .m-lab-models{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0 0 10px;font-size:13.5px}
 #m_lab .m-lab-models dd{margin:0;color:var(--ink2)}
 #m_lab ul{margin:4px 0 12px;padding-inline-start:1.3em;color:var(--ink2)}
@@ -276,23 +321,40 @@ section > .plate{margin-top:28px}
 @keyframes pl{50%{opacity:.25}}
 
 /* 页脚 */
-.foot{padding:26px 0 70px;border-top:2px solid var(--ink);color:var(--ink3);font-size:13px;line-height:1.85;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,60px)}
-.foot h3{color:var(--ink);font:600 15px var(--serif);margin:14px 0 2px}
-.foot code{font-family:var(--mono);font-size:12px;color:var(--ink2)}
-.health{font:12px/1.8 var(--cjk);overflow-wrap:anywhere}
-.health .ok{color:var(--ink3)}.health .bad{color:var(--up)}
-.reveal{}
+.foot{padding:26px 0 70px;border-top:2px solid var(--ink);color:var(--ink3);font-size:13px;line-height:1.85;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 clamp(24px,4vw,60px)}
+.foot h3{color:var(--ink);font:600 15px/1.5 var(--serif);margin:0 0 4px}
+.foot p{margin:0 0 8px;max-width:46em}
+.foot p+h3,.foot div+h3{margin-top:20px}
+.health{font:12.5px/1.8 var(--cjk);overflow-wrap:anywhere;max-width:46em}
+.health .bad{color:var(--up)}
+
+/* 动效：只有三处。版块顶线从左画到右、内容上浮一次；折叠区展开；切换页签。系统设了“减少动效”时 .mo 不会加上 */
+.mo section:not(.seen)::before{transform:scaleX(0)}
+.mo section.seen::before{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.mo section:not(.seen)>*,.mo .hero:not(.seen)>*{opacity:0;transform:translateY(10px)}
+.mo section.seen>*,.mo .hero.seen>*{transition:opacity .55s ease-out,transform .6s cubic-bezier(.2,.7,.2,1)}
+.mo .hero.seen>.takes{transition-delay:.07s}
+.mo details.more[open]>:not(summary){animation:rise .34s cubic-bezier(.2,.7,.2,1)}
+.mo .swap{animation:swap .24s ease-out}
+.mo .fsv{animation:swap .16s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes swap{from{opacity:.2}}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+::selection{background:var(--ink);color:var(--bg)}
+button,summary,a{-webkit-tap-highlight-color:transparent}
+.toc a,.tabs button,details.more>summary,.tbtn{transition:color .15s}
 
 @media (max-width:1180px){.kcards{grid-template-columns:repeat(3,minmax(0,1fr))}.kcards div:nth-child(4){padding-left:0;border-left:0}.kcards div:nth-child(n+4){border-top:1px solid var(--line)}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g32,.g23{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){
-  section{display:block;padding:16px 0 40px}
+  section{display:block;padding:18px 0 40px}
   .sh{position:static;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   .sh .no{font-size:24px}.sh h2{margin:0;font-size:21px}.sh p{margin:0;width:100%}
   .hero{display:flex;flex-direction:column;padding:20px 0 26px}.takes{order:1}.gauge{order:2;margin-top:18px;padding-top:12px;border-top:1px solid var(--ink)}
   .temp{display:flex;align-items:flex-end;gap:14px}.temp .big{font-size:96px}.temp .side{margin:0 0 8px}
   .kv{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}.kv div{display:block}.kv b{display:block}
   .plate-in{grid-template-columns:minmax(0,1fr)}.ring{order:-1;margin:0}.plate .when{font-size:32px}
-  .foot{grid-template-columns:minmax(0,1fr)}
+  .foot{grid-template-columns:minmax(0,1fr)}.foot>div+div{margin-top:20px}
+  .shnav{flex-direction:row;flex-wrap:wrap;gap:0 16px;width:100%;margin-top:4px;border-top:0}.shnav a{border-bottom:0;padding:2px 0}
 }
 @media (max-width:720px){
   body{font-size:14.5px}
@@ -303,6 +365,8 @@ section > .plate{margin-top:28px}
   .stat{grid-template-columns:repeat(2,minmax(0,1fr))}.stat div:nth-child(3){padding-left:0;border-left:0}.stat div:nth-child(n+3){border-top:1px solid var(--line)}
   .kcards{grid-template-columns:repeat(2,minmax(0,1fr))}.kcards div{padding-left:0;border-left:0;border-top:1px solid var(--line)}.kcards div:nth-child(even){padding-left:14px;border-left:1px solid var(--line)}.kcards div:nth-child(-n+2){border-top:0}.kcards b{font-size:28px}.stat b{font-size:28px}
   .verdict{font-size:15.5px}
+  .tape{overflow:visible}.tape-in{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 0;font-size:12.5px;line-height:1.4}.tape span{padding-right:6px}.tape b{font-size:11.5px}
+  .fst{width:100%;justify-content:space-between}
   .ctools{gap:14px}.ctools button{font-size:12.5px;line-height:26px}
   .tabs{gap:16px}
   .toc{gap:16px}.toc a{line-height:42px}
@@ -349,7 +413,7 @@ section > .plate{margin-top:28px}
   </section>
 
   <div class="hero">
-    <div class="gauge reveal">
+    <div class="gauge">
       <div class="kicker">情绪温度</div>
       <div class="temp"><div class="big num" id="tempv"></div><div class="side"><span class="stage" id="stage"></span><span class="delta" id="tdelta"></span></div></div>
       <div class="bar"><i id="tmark"></i></div>
@@ -357,7 +421,7 @@ section > .plate{margin-top:28px}
       <p class="note" id="snote"></p>
       <div class="kv" id="herokv"></div>
     </div>
-    <div class="takes reveal" style="animation-delay:.12s">
+    <div class="takes">
       <p class="headline" id="headline"></p>
       <div class="four" id="four"></div>
       <details class="more"><summary>分项明细</summary><ol id="takes"></ol></details>
@@ -372,6 +436,7 @@ section > .plate{margin-top:28px}
   </section>
   <section id="s1">
     <div class="sh"><span class="no">02</span><h2>情绪周期</h2></div>
+    <p class="verdict" id="v_mood"></p>
     <div class="grid g32">
       <div class="card"><h3>情绪温度与涨跌停家数</h3><p class="sub">细线为日值，粗线为 5 日均；虚线为 20 和 80</p><div class="grid g2" style="gap:8px"><div class="chart" id="c_temp"></div><div class="chart" id="c_limit"></div></div><p class="legend-note" id="limit_cap"></p></div>
       <div class="card"><h3>六项构成（今日分位）</h3><p class="sub">过去一年分位，炸板率已反向</p><div id="comps"></div>
@@ -380,6 +445,7 @@ section > .plate{margin-top:28px}
   </section>
   <section id="s2">
     <div class="sh"><span class="no">03</span><h2>涨停生态</h2><p id="limit_date"></p></div>
+    <p class="verdict" id="v_limit"></p>
     <div class="stat num" id="limit_stat"></div>
     <div class="grid g23" style="margin-top:18px">
       <div class="card"><h3>连板梯队</h3><p class="sub">小字为行业、首次封板时间、开板次数</p><div class="ladder" id="ladder"></div></div>
@@ -474,6 +540,7 @@ section > .plate{margin-top:28px}
   </section>
   <section id="s5">
     <div class="sh"><span class="no">07</span><h2>资金与风险</h2></div>
+    <p class="verdict" id="v_money"></p>
     <div class="grid g3">
       <div class="card"><h3>融资余额</h3><p class="sub">亿元</p><div class="chart" id="c_mbal"></div></div>
       <div class="card"><h3>融资买入占成交额</h3><p class="sub">%</p><div class="chart" id="c_mratio"></div></div>
@@ -493,6 +560,7 @@ section > .plate{margin-top:28px}
   </section>
   <section id="s4">
     <div class="sh"><span class="no">08</span><h2>估值与利率</h2></div>
+    <p class="verdict" id="v_value"></p>
     <div class="grid g32">
       <div class="card"><h3>股债利差</h3><p class="sub" id="ebs_sub"></p><div class="chart tall" id="c_ebs"></div></div>
       <div class="card"><h3>估值快照</h3><div class="scroll"><table id="valtab"></table></div><p class="legend-note" id="ebs_rate"></p></div>
@@ -517,21 +585,14 @@ section > .plate{margin-top:28px}
   </section>
 
   <section id="model_sec" hidden>
-    <div class="sh"><span class="no">10</span><h2>选股模型</h2></div>
-    <dl class="spec" id="m_spec"></dl>
-    <div class="card" style="margin-top:18px"><h3>模型一览</h3><p class="sub" id="m_tb_sub"></p><div class="scroll"><table class="yt mt" id="m_table"></table></div></div>
+    <div class="sh"><span class="no">10</span><h2>选股模型</h2>
+      <nav class="shnav" id="m_nav" aria-label="本版目录"><a href="#m_best">组合与模型</a><a href="#m_small">小资金十只</a><a href="#m_budget">股票放多少</a><a href="#m_attr">收益从哪来</a><a href="#m_fwd">前瞻记录</a><a href="#m_fac">因子体检</a><a href="#agent_research">新因子与改进</a><a href="#m_detail">模型明细</a><a href="#m_lab">研究页摘要</a></nav></div>
+    <p class="verdict" id="m_lead"></p>
+    <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
+    <p class="lede" id="m_lead_note" hidden></p>
     <div class="card" style="margin-top:18px" id="m_best" hidden>
       <h3>当前最好的组合、模型与因子</h3><p class="sub" id="m_best_sub"></p>
       <div id="m_best_groups"></div>
-      <p class="sub" id="m_best_note" style="margin:10px 0 0"></p>
-    </div>
-    <div class="card" style="margin-top:18px" id="m_fac" hidden>
-      <h3>手工因子体检</h3><p class="sub" id="m_fac_sub"></p>
-      <div class="scroll"><table class="yt mt bst" id="m_fac_top"></table></div>
-      <details class="more"><summary id="m_fac_more"></summary><div class="scroll"><table class="yt mt bst" id="m_fac_all"></table></div></details>
-      <p class="sub" id="m_fml" style="margin:10px 0 0" hidden></p>
-      <div class="scroll" id="m_fml_wrap" hidden><table class="yt mt bst" id="m_fml_tb"></table></div>
-      <p class="sub" style="margin:10px 0 0">口径：每周一个截面，非 ST、非停牌、上市满 120 日；周五收盘出信号，下一交易日进场，持有 5 日。“值大一端”“值小一端”是因子值最大、最小的五分之一相对全体股票的年化差，没扣交易成本。显著性用重叠样本修正后的 t 值，并对全部因子一起做多重检验校正。因子按原始方向报告，不按结果翻转。这是样本内的描述，回测期被反复看过，往后要打折。</p>
     </div>
     <div class="card" style="margin-top:18px" id="m_small" hidden>
       <h3>小资金十只组合</h3><p class="sub" id="m_small_sub"></p>
@@ -563,6 +624,14 @@ section > .plate{margin-top:28px}
       <div class="scroll"><table class="yt mt" id="m_fwd_tb"></table></div>
       <p class="sub" id="m_fwd_note" style="margin-bottom:0"></p>
     </div>
+    <div class="card" style="margin-top:18px" id="m_fac" hidden>
+      <h3>手工因子体检</h3><p class="sub" id="m_fac_sub"></p>
+      <div class="scroll"><table class="yt mt bst" id="m_fac_top"></table></div>
+      <details class="more"><summary id="m_fac_more"></summary><div class="scroll"><table class="yt mt bst" id="m_fac_all"></table></div></details>
+      <p class="sub" id="m_fml" style="margin:10px 0 0" hidden></p>
+      <div class="scroll" id="m_fml_wrap" hidden><table class="yt mt bst" id="m_fml_tb"></table></div>
+      <p class="sub" style="margin:10px 0 0">口径：每周一个截面，非 ST、非停牌、上市满 120 日；周五收盘出信号，下一交易日进场，持有 5 日。“值大一端”“值小一端”是因子值最大、最小的五分之一相对全体股票的年化差，没扣交易成本。显著性用重叠样本修正后的 t 值，并对全部因子一起做多重检验校正。因子按原始方向报告，不按结果翻转。这是样本内的描述，回测期被反复看过，往后要打折。</p>
+    </div>
     <div class="card" style="margin-top:18px" id="agent_research" hidden>
       <h3>新因子与模型改进</h3><p class="sub" id="agent_research_sub"></p>
       <p class="verdict" id="agent_research_verdict" style="margin-bottom:12px"></p>
@@ -572,13 +641,15 @@ section > .plate{margin-top:28px}
       <details class="more"><summary>完整对照与其他研究路线</summary><div id="agent_research_batches"></div></details>
       <p class="sub" id="agent_research_limits" style="margin-bottom:0"></p>
     </div>
-    <details class="more" style="margin-top:18px"><summary>历史模型与未采用方案</summary><p class="sub" id="m_board_sub"></p><div class="scroll"><table class="yt mt" id="m_board"></table></div></details>
-    <div class="card" style="margin-top:18px"><h3>构造与主要风险</h3><div class="scroll"><table class="tx" id="m_desc"></table></div></div>
+    <div class="subhead" id="m_detail"><h3>模型明细</h3></div>
+    <div class="card"><h3>模型一览</h3><p class="sub" id="m_tb_sub"></p><div class="scroll"><table class="yt mt" id="m_table"></table></div>
+      <dl class="spec" id="m_spec" style="margin-top:14px"></dl></div>
     <div class="grid g32" style="margin-top:18px">
       <div class="card"><div class="tabs" id="m_tabs"><button class="on" data-k="ex">累计超额</button><button data-k="nav">净值</button></div>
         <p class="sub" id="m_curve_sub"></p><div class="chart" id="c_models" style="height:340px"></div></div>
       <div class="card"><h3>分年超额（相对股票池等权，费后）</h3><p class="sub">2019 年起每一年都是样本外</p><div class="scroll"><table class="yt" id="m_years"></table></div></div>
     </div>
+    <div class="card" style="margin-top:18px"><h3>构造与主要风险</h3><div class="scroll"><table class="tx" id="m_desc"></table></div></div>
     <div class="card" style="margin-top:18px" id="nn3_card" hidden><h3>NN3 主要看什么</h3><p class="sub" id="m_nn3_sub"></p><div class="keys" id="m_nn3_keys"></div><div id="m_nn3"></div></div>
     <div class="grid g2" style="margin-top:18px">
       <div class="card"><h3>LGB 主要看什么</h3><p class="sub" id="m_lgb_sub"></p><div class="keys" id="m_lgb_keys"></div><div id="m_lgb"></div></div>
@@ -586,14 +657,12 @@ section > .plate{margin-top:28px}
 </div>
     </div>
     <div class="card" style="margin-top:18px"><h3>稳健性检验</h3><p class="sub">P14 与 LGB，独立复算与逐行审查</p><div class="scroll"><table class="tx ck" id="m_checks"></table></div></div>
-    <a class="vault-link" href="vault.html"><div><b>实操页</b><span>按上面的模型每天收盘后自动生成。内容在浏览器里用密码解密，不公开</span></div><em>需要密码</em></a>
-
+    <details class="more" style="margin-top:18px"><summary>历史模型与未采用方案</summary><p class="sub" id="m_board_sub"></p><div class="scroll"><table class="yt mt" id="m_board"></table></div></details>
     <div class="subhead" id="t5_head" hidden><h3>T5 稳进</h3></div>
     <div class="grid g2" id="t5_card" hidden>
       <div class="card"><h3>各区间表现</h3><div class="scroll"><table class="yt" id="t5_perf"></table></div></div>
       <div class="card"><h3>稳健性检验</h3><div class="scroll"><table class="tx ck" id="t5_checks"></table></div></div>
     </div>
-
     <details class="more" style="margin-top:22px"><summary>v1 开发期与留出期</summary>
       <p class="lede" id="model_lede" style="margin-top:6px"></p>
       <div class="scroll"><table id="model_years"></table></div>
@@ -602,8 +671,10 @@ section > .plate{margin-top:28px}
       <p class="sub" style="margin-top:6px">行业中性化后的 RankIC（与未来 10 个交易日收益的秩相关，每 10 日一个截面）；绝对值不低于 0.03 且逐年同号视为稳定</p>
       <div class="scroll"><table id="model_factors"></table></div>
     </details>
+    <a class="vault-link" href="vault.html"><div><b>实操页</b><span>按上面的模型每天收盘后自动生成。内容在浏览器里用密码解密，不公开</span></div><em>需要密码</em></a>
     <div id="m_lab" style="margin-top:18px">
-      <div class="card" id="m_lab_strategies">
+      <details class="more"><summary>研究页摘要：策略汇总、逐年收益、模拟账户、因子与实验</summary>
+      <div class="card" id="m_lab_strategies" style="margin-top:12px">
         <h3>策略汇总</h3>
         <div class="scroll" tabindex="0"><table class="yt mt"><!--__LAB_STRATEGIES__--></table></div>
       </div>
@@ -628,21 +699,25 @@ section > .plate{margin-top:28px}
         <strong>因子</strong><ul><!--__LAB_FACTORS__--></ul>
         <strong>实验</strong><ul><!--__LAB_EXPERIMENTS__--></ul>
       </div>
+      </details>
       <a class="vault-link" href="lab.html"><b>完整研究看板 →</b></a>
     </div>
   </section>
 
   <footer class="foot">
-    <h3>方法与口径</h3>
-    <div>情绪六项：上涨家数占比、涨停减跌停、炸板率（反向）、昨日涨停股今日平均涨幅、最高连板、首板晋级二板比例；各自取过去 250 个交易日的分位后平均。涨跌停按收盘价是否等于按昨收和板块涨跌幅限制算出的价格判断，不含北交所和当日无成交的股票。2016-01 至 2026-10-21 的情绪序列由历史日线回填（剔除上市不满 60 天的新股），之后每天增量采集。</div>
-    <div>基准率：只统计已知分档之后的真实走势，样本按日重叠，独立样本数远小于表中 N；它描述过去，不保证未来。微盘 400 在个别缺截面的交易日用中证1000 当日涨跌代替，见数据健康。</div>
-    <h3>数据来源</h3>
-    <div>新浪财经（全市场截面、指数、板块）、东方财富（涨停/炸板/跌停池、龙虎榜、两融）、乐咕乐股（估值分位、股债利差、新高新低、破净）、上交所（ETF 份额）、同花顺（行业资金）。通过开源库 AKShare 获取，每个交易日北京时间 18:20 由 GitHub Actions 自动运行。</div>
-    <h3>更新节奏</h3>
-    <div>交易日 09:40–15:05 每 10 分钟一份盘中快照；15:40 收盘数据（行情、涨停、打法、行业、风格）；18:40 补齐龙虎榜、估值、利率；次日 08:40 补两融和 ETF 份额（这两项第二天早上才发布）。名单、持仓在实操页，15:50 左右更新。</div>
-    <h3>数据健康</h3><div class="health" id="health"></div>
-    <h3>声明</h3>
-    <div>页面内容由程序按固定规则生成，用于复盘和学习，不构成投资建议。</div>
+    <div>
+      <h3>方法与口径</h3>
+      <p>情绪六项：上涨家数占比、涨停减跌停、炸板率（反向）、昨日涨停股今日平均涨幅、最高连板、首板晋级二板比例；各自取过去 250 个交易日的分位后平均。涨跌停按收盘价是否等于按昨收和板块涨跌幅限制算出的价格判断，不含北交所和当日无成交的股票。2016-01 至 2026-10-21 的情绪序列由历史日线回填（剔除上市不满 60 天的新股），之后每天增量采集。</p>
+      <p>基准率：只统计已知分档之后的真实走势，样本按日重叠，独立样本数远小于表中 N；它描述过去，不保证未来。微盘 400 在个别缺截面的交易日用中证1000 当日涨跌代替，见数据健康。</p>
+      <h3>关于这个页面</h3>
+      <p>页面由程序按固定规则生成，用来复盘和学习。选股模型一栏全是回测：区间被反复看过，留下来的模型和参数偏乐观，往后要打折。这些数字说明过去发生过什么，不能当成买卖依据。</p>
+    </div>
+    <div>
+      <h3>数据来源与更新</h3>
+      <p>行情和板块来自新浪财经，涨停池、龙虎榜、两融来自东方财富，估值分位、股债利差、新高新低、破净来自乐咕乐股，ETF 份额来自上交所，行业资金来自同花顺，都通过开源库 AKShare 取。</p>
+      <p>每个交易日更新三轮：15:40 收盘数据（行情、涨停、打法、行业、风格）；18:40 补龙虎榜、估值、利率；次日 08:40 补两融和 ETF 份额，这两项第二天早上才发布。18:20 和 21:40 各有一次补跑，防止前面哪一轮没跑成。交易时段 09:40–15:05 每 10 分钟一份盘中快照。名单、持仓在实操页，15:50 左右更新。</p>
+      <h3>数据健康</h3><div class="health" id="health"></div>
+    </div>
   </footer>
 </div>
 <script src="assets/echarts.min.js"></script>
@@ -680,15 +755,14 @@ $('theme').onclick = () => {
   const cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   root.dataset.theme = cur === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('asp-theme', root.dataset.theme); } catch (e) {}
-  drawCharts();
+  redraw();
 };
-matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => drawCharts());
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => redraw());
 
 // ---------------- 文本区
 function texts() {
   const T = D.today;
-  const d = new Date(D.asof + 'T00:00:00+08:00');
-  $('asof').textContent = D.asof + ' 周' + WD[d.getDay()];
+  $('asof').textContent = D.asof + ' 周' + WD[new Date(D.asof + 'T12:00:00Z').getUTCDay()];
   $('built').textContent = '生成于 ' + D.built + ' 北京时间';
   // 下一个交易日 16:30 以后还没有新数据，就明确提示，不让旧数据冒充今天
   const bj = new Date(Date.now() + 8 * 36e5).toISOString(), nx = D.collect?.next;
@@ -793,7 +867,8 @@ function texts() {
 
   // 题材与个股
   $('ind_date').textContent = D.asof + ' · 申万一级为 2026-10 的成分映射，新股归入“未归类”不参与';
-  const tabs = (id, fn) => { $(id).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.k); }; fn($(id).querySelector('.on').dataset.k); };
+  const tabs = (id, fn) => { $(id).onclick = (e) => { const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.k);
+    const t = $(id).closest('.card')?.querySelector('table'); if (t) { t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap'); } }; fn($(id).querySelector('.on').dataset.k); };
   window.tabs = tabs;
   const cpt = (k) => { const C = D.concepts; if (!C) return; $('cpt').replaceChildren(h('thead', null, h('tr', null, h('th', null, '题材'), ...C.days.map(d => h('th', null, d.slice(5))), h('th', null, '5日累计'), h('th', null, '上榜天数'), h('th', null, '今日领涨'))),
     h('tbody', null, (C[k] || []).map(r => h('tr', null, h('td', null, r.name), ...r.daily.map(v => h('td', {class: 'c', style: heatBg(v, 6)}, v == null ? '·' : v.toFixed(1))), h('td', {class: 'c ' + cls(r.cum)}, pct(r.cum, 1)), h('td', {class: 'c'}, r.days), h('td', {style: 'white-space:nowrap;text-align:left'}, r.leader + ' ', span(r.leader_pct)))))); };
@@ -849,9 +924,27 @@ function texts() {
       // 当前最好的组合、模型与因子（私有研究导出的聚合统计；数字已是百分数）
       $('m_best').hidden = false;
       $('m_best_sub').textContent = BE.sub + '回测期 ' + BE.period[0] + ' 至 ' + BE.period[1] + '，更新于 ' + BE.updated + '。';
-      $('m_best_note').textContent = BE.note;
       const f2 = (v) => v == null ? '—' : v.toFixed(2), q1 = (v) => v == null ? '—' : pct(v, 1), pp = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
       const txt = 'font-family:var(--cjk);text-align:left';
+      guard('模型结论', () => {
+        // 参照、现行、候选三行取自“组合策略”那一组；哪一行认不出来就不写这句，不猜
+        const G = BE.groups[0].rows, ref = G.find(r => r.ref), cur = G.find(r => /基准/.test(r.role)), cand = G.find(r => r.role === '候选');
+        if (!ref || !cur) return;
+        const a1 = (v) => Math.abs(v).toFixed(1) + '%', BU = MM.insight?.budget;
+        let t = '回测里（' + BE.period[0].slice(0, 7) + ' 至 ' + BE.period[1].slice(0, 7) + '），现行组合「' + cur.name + '」年化 ' + a1(cur.ann) + '、最大回撤 ' + a1(cur.mdd)
+          + '；同期' + ref.name + ' 是 ' + a1(ref.ann) + ' / ' + a1(ref.mdd)
+          + (cur.vs ? '，现行组合每年多 ' + cur.vs.p50.toFixed(1) + ' 个点（5%–95% 区间 ' + pp(cur.vs.p05) + ' 至 ' + pp(cur.vs.p95) + '）' : '') + '。';
+        if (cand) t += '候选「' + cand.name + '」年化 ' + a1(cand.ann) + '，比现行' + (cand.ann >= cur.ann ? '高 ' : '低 ') + Math.abs(cand.ann - cur.ann).toFixed(1) + ' 个点，还没有替换。';
+        if (BU?.chosen != null) t += '按最多承受 ' + Math.abs(BU.limit) + '% 的回撤倒推，股票类最多放 ' + BU.chosen + '%。';
+        $('m_lead').textContent = t;
+        const rows = [['参照', ref], ['现行', cur], ...(cand ? [['候选', cand]] : [])];
+        $('m_lead_tb').append(h('thead', null, h('tr', null, ...['', '组合', '年化', '夏普', '最大回撤', '最差自然年', '比参照每年多（5%–95%）'].map((x, i) => h('th', i === 1 ? {style: 'text-align:left'} : null, x)))),
+          h('tbody', null, rows.map(([k, r]) => h('tr', null, h('td', null, k), h('td', {style: txt}, r.ref ? r.name : h('b', null, r.name)),
+            h('td', {class: 'c'}, r.ref ? q1(r.ann) : h('b', null, q1(r.ann))), h('td', {class: 'c'}, f2(r.sharpe)), h('td', {class: 'c'}, q1(r.mdd)), h('td', {class: 'c ' + cls(r.worst)}, q1(r.worst)),
+            h('td', {class: 'c ' + (r.vs ? cls(r.vs.p50) : 'flat')}, r.vs && r.vs.bench === ref.name ? pp(r.vs.p50) + ' [' + pp(r.vs.p05) + ', ' + pp(r.vs.p95) + ']' : '—')))));
+        $('m_lead_wrap').hidden = false;
+        if (BE.note) { $('m_lead_note').textContent = '为什么要打折：' + BE.note; $('m_lead_note').hidden = false; }
+      });
       $('m_best_groups').append(...BE.groups.flatMap(g => {
         const corr = g.rows.some(r => r.corr_pv != null);
         const head = ['名称', '状态', '年化', '夏普', '最大回撤', '最差自然年', '对照', '每年差几个点（5%–95%）', ...(corr ? ['与价量模型相关'] : [])];
@@ -1088,8 +1181,14 @@ function texts() {
 
   // 数据健康
   const C = D.collect;
-  if (C && C.steps) $('health').append(h('div', null, '最近一次采集 ' + (C.at || C.date) + '：' + C.ok + '/' + C.total + ' 个来源成功'),
-    ...C.steps.map(s => h('div', null, h('span', {class: s.ok ? 'ok' : 'bad'}, s.ok ? '● ' : '✕ '), s.step, s.ok ? '' : ' — ' + String(s.err).slice(0, 90))));
+  if (C && C.steps) {
+    const bad = C.steps.filter(s => !s.ok), fine = C.steps.filter(s => s.ok);
+    $('health').append(h('div', null, '最近一次采集 ' + (C.at || C.date) + '（北京时间）：' + C.total + ' 步里 ' + C.ok + ' 步取到了数据。'),
+      ...bad.map(s => h('div', {class: 'bad'}, s.step + '：这一轮没取到，页面上对应的数字沿用上一次的。')),
+      fine.length ? h('div', null, '正常的：' + fine.map(s => s.step).join('、') + '。') : null);
+  }
+  const late = (D.freshness || []).filter(r => r.lag >= 2);
+  if (late.length) $('health').append(h('div', {class: 'bad'}, '没跟上的数据（页面上是旧值）：' + late.map(r => r.name + ' 停在 ' + (r.date.slice(0, 4) === D.asof.slice(0, 4) ? r.date.slice(5) : r.date) + '，晚 ' + r.lag + ' 个交易日').join('；') + '。'));
   if (D.style.filled_days?.length) $('health').append(h('div', null, '微盘 400 用中证1000 代替的日期：' + D.style.filled_days.join('、')));
 }
 
@@ -1125,7 +1224,7 @@ function renderX() {
     if (F.since) $('pure_style_long_sub').textContent = '日因子收益累加（%），' + F.since + ' 起；2026-11 前用历史行情回算';
     for (const id of ['pure_style_scroll', 'pure_style_coverage', 'pure_style_chart', 'pure_style_long']) if (id !== 'pure_style_long' || F.d_all) $(id).hidden = false;
   });
-  for (const [id, k] of [['v_play', 'play'], ['v_feel', 'feel'], ['v_style', 'style'], ['v_sector', 'sector'], ['v_say', 'say']]) if ($(id) && V[k]) $(id).textContent = V[k];
+  for (const [id, k] of [['v_play', 'play'], ['v_mood', 'mood'], ['v_limit', 'limit'], ['v_feel', 'feel'], ['v_style', 'style'], ['v_sector', 'sector'], ['v_money', 'money'], ['v_value', 'value'], ['v_say', 'say']]) if ($(id) && V[k]) $(id).textContent = V[k];
   guard('四问', () => { if (X.four) $('four').append(...X.four.map(r => h('a', {href: '#' + r.to, style: '--tone:var(--' + (r.tone === 'amber' ? 'amber' : r.tone) + ')'}, h('small', null, r.q), h('b', null, r.a), h('p', null, r.text)))); });
   guard('打法', () => {
     const P = X.plays; if (!P) return;
@@ -1236,7 +1335,7 @@ function renderX() {
       h('tbody', null, T.rows.map(r => h('tr', r.score === T.now ? {style: 'background:var(--amberbg)'} : null, h('td', null, r.label + (r.score === T.now ? ' ◀ 现在' : '')), h('td', null, cell(r.k5)), h('td', null, cell(r.k20))))),
       h('tfoot', null, h('tr', null, h('td', null, '全部交易日'), h('td', null, cell(T.all.k5)), h('td', null, cell(T.all.k20)))));
   });
-  if (X.errors?.length) $('health').append(...X.errors.map(e => h('div', null, h('span', {class: 'bad'}, '✕ '), '判断块 ' + e.block + ' — ' + e.err)));
+  if (X.errors?.length) $('health').append(...X.errors.map(e => h('div', {class: 'bad'}, '「' + e.block + '」这一块这一轮没算出来，对应的结论和表暂时空着。')));
 }
 
 // ---------------- 行业轮动圈：横轴相对强度，纵轴相对动量，尾迹是最近几周走过的路
@@ -1364,18 +1463,29 @@ function drawLive() {
 
 // ---------------- 图表
 const charts = [];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const OPTS = {}, VIEW = {}, ZOOM = {};
+let QUIET = false;   // 换主题重画时不重播入场动画
+const redraw = () => { QUIET = true; try { drawCharts(); } finally { QUIET = false; } };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const tickNum = (v) => { const a = Math.abs(v); return a >= 1000 ? fx(v, 0) : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(2); };
+const plain = (v) => fx(v, Math.min(3, (String(v).split('.')[1] || '').length));
 function base() {
-  const ink2 = css('--ink2'), line = css('--line'), ink3 = css('--ink3');
+  const ink = css('--ink'), ink2 = css('--ink2'), line = css('--line'), ink3 = css('--ink3'), bg = css('--bg');
+  // 十字准线落在坐标轴上的小标签：墨底、等宽数字
+  const chip = {show: true, backgroundColor: ink, color: bg, fontFamily: 'Plex, Consolas, monospace', fontSize: 11, padding: [3, 5], borderRadius: 0, shadowBlur: 0,
+    formatter: (p) => typeof p.value === 'number' ? tickNum(p.value) : String(p.value)};
   return {
-    animationDuration: 500, textStyle: {fontFamily: css('--cjk'), color: ink2},
+    animation: !REDUCED && !QUIET, animationDuration: 800, animationEasing: 'cubicOut', animationDurationUpdate: 0,
+    textStyle: {fontFamily: css('--cjk'), color: ink2},
     grid: {left: 44, right: 14, top: 18, bottom: 26, containLabel: false},
-    tooltip: {trigger: 'axis', confine: true, backgroundColor: css('--ink'), borderWidth: 0, extraCssText: 'border-radius:0;box-shadow:none', textStyle: {color: css('--bg'), fontSize: 12}, axisPointer: {type: 'line', lineStyle: {color: ink3}}},
+    tooltip: {trigger: 'axis', confine: true, padding: [7, 10], backgroundColor: ink, borderWidth: 0, transitionDuration: REDUCED ? 0 : .1, extraCssText: 'border-radius:0;box-shadow:none', textStyle: {color: bg, fontSize: 12},
+      axisPointer: {type: 'cross', lineStyle: {color: ink3, width: 1}, crossStyle: {color: ink3, width: 1, type: 'dashed'}, label: chip}},
     xAxis: {type: 'category', boundaryGap: false, axisLine: {lineStyle: {color: line}}, axisTick: {show: false}, axisLabel: {color: ink3, fontSize: 11, hideOverlap: true}},
     yAxis: {type: 'value', scale: true, splitLine: {lineStyle: {color: line, width: 1}}, axisLine: {show: false}, axisLabel: {color: ink3, fontSize: 11}},
   };
 }
-const COARSE = matchMedia('(pointer: coarse)').matches;
-const OPTS = {};
 const dd = (x) => Date.parse(x);
 // 日期轴：看全历史标年、看一两年标月、看几个月标日
 function dateAxis(d, narrow) {
@@ -1388,67 +1498,217 @@ function dateAxis(d, narrow) {
       if (m === 'M') return p.slice(0, 7) !== v.slice(0, 7);
       return (i - st.i0) % Math.max(1, Math.ceil((st.i1 - st.i0) / (narrow ? 4 : 6))) === 0; }}};
 }
-function compose(opt, full) {
+const rebased = (data, i0) => data.map(v => v == null || data[i0] == null ? null : +(v - data[i0]).toFixed(2));
+// 提示框钉在图的上沿，左右跟着指针走、到边就翻到另一侧：不挡正在看的那一段，也不上下跳
+function tipPos(pt, ps, dom, rect, size) { const w = size.contentSize[0], vw = size.viewSize[0]; let x = pt[0] + 16; if (x + w > vw - 2) x = pt[0] - 16 - w; return [Math.max(2, x), 4]; }
+// 一个提示框列出这一天所有的线：短线标颜色，数值在前，名称在后
+function axisTip(vf, unit, series) {
+  const ink = css('--ink'), bg = css('--bg'), meta = Object.fromEntries(series.map(x => [x.name, x]));
+  return (ps) => {
+    ps = [].concat(ps).filter(p => p.seriesType !== 'custom'); if (!ps.length) return '';
+    const t = String(ps[0].axisValueLabel ?? ps[0].name);
+    const title = /^\d{4}-\d\d-\d\d$/.test(t) ? t + ' 周' + WD[new Date(t + 'T12:00:00Z').getUTCDay()] : t;
+    return h('div', {class: 'tip'}, h('div', {class: 'tip-t'}, title), h('div', {class: 'tip-g'}, ps.flatMap(p => {
+      const v = Array.isArray(p.value) ? p.value[p.value.length - 1] : p.value, lt = meta[p.seriesName]?.lineStyle?.type, col = p.color === ink ? bg : p.color;
+      return [h('i', {class: p.seriesType === 'bar' ? 'b' : lt && lt !== 'solid' ? 'd' : '', style: 'color:' + col}),
+        h('b', null, v == null || Number.isNaN(v) ? '—' : vf ? String(vf(v)) : plain(v) + unit),
+        h('span', null, /^series\u0000/.test(p.seriesName || '') ? '' : p.seriesName || '')]; })));
+  };
+}
+function compose(opt, full, id) {
   const b = base(), {view, zoom, rebase, ...rest} = opt;
   const o = {...b, ...rest, grid: {...b.grid, ...(rest.grid || {})}, xAxis: {...b.xAxis, ...(rest.xAxis || {})}, yAxis: Array.isArray(rest.yAxis) ? rest.yAxis : {...b.yAxis, ...(rest.yAxis || {})}, tooltip: {...b.tooltip, ...(rest.tooltip || {})}};
-  const d = rest.xAxis?.data, isT = Array.isArray(d) && d.length >= 40 && zoom !== false && /^\d{4}-/.test(String(d[0]));
-  if (!isT) return {o};
-  const n = d.length, start = Math.max(0, n - (view || n)), ax = dateAxis(d, !full && innerWidth < 720);
-  ax.st.i0 = start;
-  o.xAxis = {...o.xAxis, axisLabel: {...o.xAxis.axisLabel, ...ax.label}};
-  o.grid = {...o.grid, bottom: (o.grid.bottom ?? 26) + 22};
-  o.dataZoom = [{type: 'slider', xAxisIndex: 0, startValue: start, endValue: n - 1, height: 10, bottom: 4, showDetail: false, brushSelect: false, showDataShadow: false, borderColor: 'transparent', backgroundColor: css('--panel2'), fillerColor: css('--line2'), moveHandleSize: 0, handleIcon: 'path://M-1,-10 L1,-10 L1,10 L-1,10 Z', handleSize: '160%', handleStyle: {color: css('--ink'), borderColor: css('--ink')}}];
-  if (full || !COARSE) o.dataZoom.push({type: 'inside', xAxisIndex: 0, startValue: start, endValue: n - 1, zoomOnMouseWheel: full ? true : 'ctrl', moveOnMouseWheel: false, moveOnMouseMove: true, preventDefaultMouseMove: !!full});
-  if (rebase) o.series = o.series.map(x => ({...x, data: x.data.map(v => v == null || x.data[start] == null ? null : +(v - x.data[start]).toFixed(2))}));
-  return {o, ax};
-}
-function bindAxis(c, ax, opt) {
-  if (!ax) return;
-  c.on('datazoom', () => { const z = c.getOption().dataZoom?.[0]; if (!z) return; const before = ax.mode(); ax.st.i0 = z.startValue; ax.st.i1 = z.endValue;
-    const up = {};
-    if (ax.mode() !== before || ax.mode() === 'D') up.xAxis = {axisLabel: ax.label};
-    if (opt?.rebase) up.series = opt.series.map(x => ({data: x.data.map(v => v == null || x.data[z.startValue] == null ? null : +(v - x.data[z.startValue]).toFixed(2))}));
-    if (Object.keys(up).length) c.setOption(up); });
-}
-function tools(id, c, opt) {
-  const el = $(id);
-  let wrap = el.parentNode;
-  if (!wrap.classList.contains('cw')) { const w = h('div', {class: 'cw'}); wrap.insertBefore(w, el); w.append(el); wrap = w; }
-  wrap.querySelector('.ctools')?.remove();
-  const bar = h('div', {class: 'ctools'}), d = opt.xAxis?.data;
-  const btn = (t, fn) => { const b = h('button', {type: 'button'}, t); b.onclick = fn; return b; };
-  if (Array.isArray(d) && d.length >= 40 && opt.zoom !== false && /^\d{4}-/.test(String(d[0]))) {
-    for (const [t, n] of [['3月', 62], ['1年', 245], ['3年', 735], ['全部', 0]]) {
-      if (n && d.length <= n) continue;
-      bar.append(btn(t, () => c.dispatchAction({type: 'dataZoom', startValue: n ? d.length - n : 0, endValue: d.length - 1})));
-    }
+  if (o.tooltip.trigger === 'axis' && !o.tooltip.formatter && !Array.isArray(o.yAxis)) {
+    const yf = o.yAxis.axisLabel?.formatter, unit = typeof yf === 'string' && yf.endsWith('%') ? '%' : '';
+    o.tooltip = {...o.tooltip, padding: 0, position: tipPos, formatter: axisTip(o.tooltip.valueFormatter, unit, o.series || [])};
+    if ((o.yAxis.type || 'value') === 'value') o.yAxis = {...o.yAxis, axisPointer: {label: {formatter: (p) => typeof yf === 'function' ? String(yf(p.value)) : tickNum(p.value) + unit}}};
   }
-  bar.append(btn('放大', () => openFull(id)));
-  wrap.prepend(bar);
+  const d = rest.xAxis?.data, isT = Array.isArray(d) && d.length >= 40 && zoom !== false && /^\d{4}-/.test(String(d[0]));
+  if (!isT) return {o, opt};
+  const n = d.length, def = Math.max(0, n - (view || n)), keep = id && VIEW[id] && VIEW[id][1] <= n - 1 ? VIEW[id] : null;
+  const start = keep ? keep[0] : def, end = keep ? keep[1] : n - 1, ax = dateAxis(d, !full && innerWidth < 720);
+  ax.st.i0 = start; ax.st.i1 = end;
+  o.xAxis = {...o.xAxis, axisLabel: {...o.xAxis.axisLabel, ...ax.label}};
+  // 这个 dataZoom 只负责“现在看哪一段”，自带的滚轮和拖动都关掉，手势由下面的 zoomer 接管
+  o.dataZoom = [{type: 'inside', xAxisIndex: 0, startValue: start, endValue: end, disabled: true}];
+  if (rebase) o.series = o.series.map(x => ({...x, data: rebased(x.data, start)}));
+  return {o, opt, ax, n, def};
+}
+// 缩放与平移。s/e 是屏幕上的窗口，ts/te 是要去的窗口；每一帧按时间常数追上去，
+// 所以点区间、滚轮、松手后的滑行都是连续的，不是一格一格跳。
+function zoomer(c, el, id, cmp, full, ui) {
+  const {ax, n, def, opt} = cmp, minSpan = Math.min(n - 1, 12), ac = new AbortController(), on = {signal: ac.signal}, act = {signal: ac.signal, passive: false};
+  let s = ax.st.i0, e = ax.st.i1, ts = s, te = e, ps = s, pe = e, vel = 0, tau = 90, raf = 0, last = 0;
+  const rect = () => { try { return c.getModel().getComponent('grid').coordinateSystem.getRect(); } catch (_) { return {x: 44, y: 0, width: Math.max(1, el.clientWidth - 58), height: el.clientHeight}; } };
+  const fit = (a, b) => { const sp = clamp(b - a, minSpan, n - 1); a = clamp(a, 0, n - 1 - sp); return [a, a + sp]; };
+  function paint() {
+    const a = Math.round(s), b = Math.round(e); if (a === ps && b === pe) return;
+    const before = ax.mode(); ps = ax.st.i0 = a; pe = ax.st.i1 = b;
+    const up = {dataZoom: [{startValue: a, endValue: b}]};
+    if (ax.mode() !== before || ax.mode() === 'D') up.xAxis = {axisLabel: ax.label};
+    if (opt.rebase) up.series = opt.series.map(x => ({data: rebased(x.data, a)}));
+    c.setOption(up); if (id) VIEW[id] = [a, b]; ui(a, b);
+  }
+  function frame(t) {
+    const dt = clamp(t - last, 1, 48); last = t;
+    if (vel) { [ts, te] = fit(ts + vel * dt, te + vel * dt); s = ts; e = te; vel *= Math.exp(-dt / 260); if (Math.abs(vel) < (e - s) / 25000 || s <= 0 || e >= n - 1) vel = 0; }
+    else { const k = 1 - Math.exp(-dt / tau); s += (ts - s) * k; e += (te - e) * k; if (Math.abs(ts - s) < .35 && Math.abs(te - e) < .35) { s = ts; e = te; } }
+    paint();
+    raf = vel || s !== ts || e !== te ? requestAnimationFrame(frame) : 0;
+  }
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // go：缓动过去（区间按钮、滚轮）；jump：手指或鼠标直接拖着走，一比一跟手
+  const go = (a, b, t) => { [ts, te] = fit(a, b); vel = 0; if (REDUCED || t === 0 || document.hidden) { cancelAnimationFrame(raf); raf = 0; s = ts; e = te; paint(); return; } tau = t || 90; kick(); };
+  const jump = (a, b) => { [ts, te] = fit(a, b); s = ts; e = te; vel = 0; kick(); };
+  const zoomAt = (x, z, t) => { const g = rect(), f = clamp((x - g.x) / g.width, 0, 1), sp = te - ts, a = ts + f * sp, nsp = clamp(sp / z, minSpan, n - 1); go(a - f * nsp, a - f * nsp + nsp, t); };
+  const inside = (ev) => { const g = rect(), r = el.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; return x >= g.x && x <= g.x + g.width && y >= g.y && y <= g.y + g.height ? g : null; };
+  // 滚轮：普通滚轮留给页面；Ctrl + 滚轮或触控板双指开合按指针位置缩放，横向滚动平移。放大层里普通滚轮也缩放
+  el.addEventListener('wheel', (ev) => {
+    const zoomKey = ev.ctrlKey || ev.metaKey, horiz = !zoomKey && (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || ev.shiftKey);
+    if (!(full || zoomKey || horiz)) return;
+    const g = rect(), r = el.getBoundingClientRect(), u = ev.deltaMode === 1 ? 32 : 1;
+    if (horiz) { if (te - ts >= n - 1) return; ev.preventDefault(); const dx = (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) * u; go(ts + dx / g.width * (te - ts), te + dx / g.width * (te - ts), 60); return; }
+    ev.preventDefault();
+    const dy = ev.deltaY * u, small = Math.abs(dy) < 40;
+    zoomAt(ev.clientX - r.left, Math.exp(-dy * (zoomKey ? (small ? .012 : .0024) : (small ? .006 : .0024))), 70);
+  }, act);
+  // 鼠标：在图里按住拖动平移，松手后带一点惯性；双击回到默认区间
+  el.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'touch' || ev.button !== 0) return;
+    const g = inside(ev); if (!g) return;
+    const d = {x: ev.clientX, s: ts, e: te, w: g.width, moved: false, v: 0, t: ev.timeStamp, lx: ev.clientX};
+    const move = (m) => {
+      const dx = m.clientX - d.x; if (!d.moved && Math.abs(dx) < 4) return;
+      if (!d.moved) { d.moved = true; el.classList.add('drag'); }
+      const sp = d.e - d.s; jump(d.s - dx / d.w * sp, d.e - dx / d.w * sp);
+      const dt = m.timeStamp - d.t; if (dt > 0) { d.v = d.v * .6 - (m.clientX - d.lx) / d.w * sp / dt * .4; d.t = m.timeStamp; d.lx = m.clientX; }
+    };
+    const up = (u) => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); el.classList.remove('drag');
+      if (d.moved && !REDUCED && u.timeStamp - d.t < 90 && Math.abs(d.v) > .15 * (d.e - d.s) / d.w) { vel = d.v; kick(); } };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }, on);
+  el.addEventListener('dblclick', (ev) => { if (inside(ev)) go(def, n - 1, 130); }, on);
+  // 触屏：双指开合缩放，开合的同时可以带着图走；放大层里单指左右拖动（页面里单指留给读数和上下滚动）
+  let pinch = null, one = null;
+  const tx = (t, r) => t.clientX - r.left, gap = (T) => Math.max(24, Math.hypot(T[0].clientX - T[1].clientX, T[0].clientY - T[1].clientY));
+  el.addEventListener('touchstart', (ev) => {
+    const r = el.getBoundingClientRect(), T = ev.touches; vel = 0;
+    if (T.length === 2) { ev.preventDefault(); one = null; pinch = {d: gap(T), c: (tx(T[0], r) + tx(T[1], r)) / 2, s: ts, e: te}; }
+    else if (T.length === 1 && full) one = {x: T[0].clientX, s: ts, e: te, v: 0, t: ev.timeStamp, lx: T[0].clientX};
+  }, act);
+  el.addEventListener('touchmove', (ev) => {
+    const r = el.getBoundingClientRect(), T = ev.touches, g = rect();
+    if (pinch && T.length === 2) { ev.preventDefault();
+      const sp0 = pinch.e - pinch.s, f0 = clamp((pinch.c - g.x) / g.width, 0, 1), a = pinch.s + f0 * sp0, nsp = clamp(sp0 * pinch.d / gap(T), minSpan, n - 1);
+      const f1 = clamp(((tx(T[0], r) + tx(T[1], r)) / 2 - g.x) / g.width, 0, 1); jump(a - f1 * nsp, a - f1 * nsp + nsp);
+    } else if (one && T.length === 1) { ev.preventDefault();
+      const dx = T[0].clientX - one.x, sp = one.e - one.s; jump(one.s - dx / g.width * sp, one.e - dx / g.width * sp);
+      const dt = ev.timeStamp - one.t; if (dt > 0) { one.v = one.v * .6 - (T[0].clientX - one.lx) / g.width * sp / dt * .4; one.t = ev.timeStamp; one.lx = T[0].clientX; one.w = g.width; }
+    }
+  }, act);
+  const tend = (ev) => { const T = ev.touches;
+    if (T.length < 2) pinch = null;
+    if (!T.length && one) { if (!REDUCED && one.w && ev.timeStamp - one.t < 90 && Math.abs(one.v) > .15 * (one.e - one.s) / one.w) { vel = one.v; kick(); } one = null; }
+    else if (T.length === 1 && full) one = {x: T[0].clientX, s: ts, e: te, v: 0, t: ev.timeStamp, lx: T[0].clientX}; };
+  el.addEventListener('touchend', tend, on); el.addEventListener('touchcancel', tend, on);
+  return {go, jump, minSpan, pan: (f) => go(ts + (te - ts) * f, te + (te - ts) * f, 90), zoom: (z) => { const g = rect(); zoomAt(g.x + g.width / 2, z, 110); },
+    reset: () => go(def, n - 1, 130), off: () => { ac.abort(); cancelAnimationFrame(raf); raf = 0; }};
+}
+// 位置条：细线是全部历史，粗的一段是现在看的区间
+function railBar(n, zf) {
+  const thumb = h('i'), el = h('div', {class: 'rail', role: 'slider', tabindex: '0', 'aria-label': '时间范围：方向键平移，加减号缩放，Home 回到默认', 'aria-valuemin': '0', 'aria-valuemax': String(n - 1)}, thumb);
+  let a = 0, b = n - 1;
+  const set = (s, e) => { a = s; b = e; thumb.style.left = s / (n - 1) * 100 + '%'; thumb.style.width = (e - s) / (n - 1) * 100 + '%'; el.classList.toggle('all', s <= 0 && e >= n - 1); el.setAttribute('aria-valuenow', String(e)); };
+  el.addEventListener('pointerdown', (ev) => {
+    const z = zf(); if (!z || ev.button > 0) return; ev.preventDefault();
+    const r = el.getBoundingClientRect(), per = (n - 1) / r.width, x = (ev.clientX - r.left) * per, edge = (COARSE ? 14 : 8) * per, sp = b - a;
+    let mode = x < a - edge || x > b + edge ? 'jump' : sp > edge * 4 && x - a < edge ? 'l' : sp > edge * 4 && b - x < edge ? 'r' : 'pan', a0 = a, b0 = b;
+    if (mode === 'jump') { a0 = clamp(x - sp / 2, 0, n - 1 - sp); b0 = a0 + sp; z.go(a0, b0, 110); mode = 'pan'; }
+    try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+    const move = (m) => { const di = (m.clientX - ev.clientX) * per;
+      if (mode === 'pan') z.jump(a0 + di, b0 + di); else if (mode === 'l') z.jump(clamp(a0 + di, 0, b0 - z.minSpan), b0); else z.jump(a0, clamp(b0 + di, a0 + z.minSpan, n - 1)); };
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  el.addEventListener('keydown', (ev) => { const z = zf(), k = ev.key; if (!z) return;
+    if (k === 'ArrowLeft') z.pan(-.2); else if (k === 'ArrowRight') z.pan(.2); else if (k === '+' || k === '=') z.zoom(1.4); else if (k === '-') z.zoom(1 / 1.4); else if (k === 'Home') z.reset(); else return;
+    ev.preventDefault(); });
+  return {el, set};
+}
+const rngText = (d, a, b) => { const x = d[a], y = d[b], long = (dd(y) - dd(x)) / 864e5 > 400, f = (v) => long ? v.slice(0, 7).replace('-', '.') : v.slice(2).replace(/-/g, '.'); return f(x) + ' – ' + f(y); };
+// 图周围的零件：当前区间、区间按钮、图例、位置条。先把零件摆好（不引起版面跳动），图本身滚到附近再画
+function scaffold(el, id, cmp, full, host) {
+  const {o, ax, n} = cmp, d = ax && o.xAxis.data;
+  let wrap = el.parentNode;
+  if (!full) {
+    if (!wrap.classList.contains('cw')) { const w = h('div', {class: 'cw'}); wrap.insertBefore(w, el); w.append(el); wrap = w; }
+    wrap.querySelectorAll(':scope > .ctools, :scope > .lg, :scope > .rail').forEach(x => x.remove());
+  }
+  const bar = h('div', {class: 'ctools'}), btn = (t, fn) => { const b = h('button', {type: 'button'}, t); b.onclick = fn; return b; };
+  let z = null, rng = null, rl = null; const presets = [], keys = [];
+  if (ax) {
+    rng = h('span', {class: 'rng', title: COARSE ? '双指开合缩放；下面的细条可以拖' : '按住拖动平移 · Ctrl + 滚轮或触控板双指缩放 · 双击回到默认区间'});
+    bar.append(rng);
+    for (const [t, k] of [['3月', 62], ['1年', 245], ['3年', 735], ['全部', 0]]) {
+      if (k && n <= k) continue;
+      const b = btn(t, () => z && z.go(k ? n - k : 0, n - 1, 130)); presets.push([b, k ? n - k : 0]); bar.append(b);
+    }
+    rl = railBar(n, () => z); rl.el.style.marginLeft = (o.grid.left ?? 44) + 'px'; rl.el.style.marginRight = (o.grid.right ?? 14) + 'px';
+  }
+  if (!full) bar.append(btn('放大', () => openFull(id)));
+  let lg = null;
+  if (o.legend && o.legend.show !== false) {
+    const fmt = o.legend.formatter, names = o.legend.data || [...new Set((o.series || []).filter(x => x.name && x.type !== 'custom').map(x => x.name))];
+    lg = h('div', {class: 'lg'}, names.map((nm, i) => { const x = o.series.find(v => v.name === nm) || {}, lt = x.lineStyle?.type;
+      const t = String(typeof fmt === 'function' ? fmt(nm) : nm).split(/\s{2,}/);
+      const b = h('button', {type: 'button', 'aria-pressed': 'true', title: '点一下隐藏或显示这条线'},
+        h('i', {class: x.type === 'bar' ? 'b' : lt && lt !== 'solid' ? 'd' : '', style: 'color:' + (x.lineStyle?.color || x.itemStyle?.color || (o.color || [])[i] || css('--ink3'))}), t[0], t[1] ? h('b', null, t[1]) : null);
+      keys.push([b, nm]); return b; }));
+    o.legend = {show: false, data: names};
+    o.grid = {...o.grid, top: Math.min(o.grid.top ?? 18, 16)};
+  }
+  if (full) { host.tools.append(bar); if (lg) host.legend.append(lg); if (rl) host.rail.append(rl.el); }
+  else { wrap.insertBefore(bar, el); if (lg) wrap.insertBefore(lg, el); if (rl) el.after(rl.el); }
+  const ui = (a, b) => { rng.textContent = rngText(d, a, b); presets.forEach(([bt, s0]) => bt.classList.toggle('on', a === s0 && b === n - 1)); rl.set(a, b); };
+  if (ax) ui(ax.st.i0, ax.st.i1);
+  return {z: () => z, bind(c) {
+    if (ax) { z = zoomer(c, el, id, cmp, full, ui); el.classList.add('zm'); if (!full) ZOOM[id] = z; }
+    keys.forEach(([b, nm]) => { b.onclick = () => { const off = b.classList.toggle('off'); b.setAttribute('aria-pressed', String(!off)); c.dispatchAction({type: 'legendToggleSelect', name: nm}); }; });
+  }};
+}
+// 滚到附近才画：四十多张图不在打开页面时一次画完。折叠区、隐藏块里的图等露出来再画，尺寸才对
+const PEND = new Map();
+const lazyIO = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach(en => { if (!en.isIntersecting) return; const f = PEND.get(en.target); PEND.delete(en.target); lazyIO.unobserve(en.target); if (f) f(); }), {rootMargin: '260px 0px'}) : null;
+function later(el, fn) {
+  const run = () => { try { fn(); } catch (e) { console.error('[chart]', el.id, e); } };
+  if (!lazyIO) return run();
+  PEND.set(el, run); lazyIO.unobserve(el); lazyIO.observe(el);
 }
 function openFull(id) {
+  const opt = OPTS[id]; if (!opt) return;
   const title = $(id).closest('.card')?.querySelector('h3')?.textContent || '';
-  const body = h('div', {class: 'fsc'}), close = h('button', {class: 'tbtn', type: 'button'}, '关闭');
-  const ov = h('div', {class: 'fsv'}, h('header', null, h('div', null, title, h('small', null, COARSE ? '双指缩放，单指左右拖动；横屏看更清楚' : '滚轮缩放，按住拖动')), close), body);
+  const body = h('div', {class: 'fsc'}), close = h('button', {class: 'tbtn', type: 'button'}, '关闭'), side = h('div', {class: 'fst'}), lgRow = h('div', {class: 'fsl'}), railRow = h('div', {class: 'fsr'});
+  const ov = h('div', {class: 'fsv', role: 'dialog', 'aria-modal': 'true', 'aria-label': title},
+    h('header', null, h('div', null, title, h('small', null, COARSE ? '双指开合缩放，单指左右拖动；横屏看更清楚' : '滚轮缩放 · 按住拖动 · 双击回到默认区间')), side), lgRow, body, railRow);
   document.body.append(ov);
-  const y = scrollY; document.documentElement.style.overflow = 'hidden';
-  const c = echarts.init(body, null, {renderer: 'canvas'}), {o, ax} = compose(OPTS[id], true);
-  c.setOption(o); bindAxis(c, ax, OPTS[id]);
+  const y = scrollY; root.style.overflow = 'hidden';
+  const cmp = compose(opt, true, id), ui = scaffold(body, id, cmp, true, {tools: side, legend: lgRow, rail: railRow});
+  side.append(close);
+  const c = echarts.init(body, null, {renderer: 'canvas'}); c.setOption(cmp.o); ui.bind(c);
   const rs = () => c.resize(); addEventListener('resize', rs);
-  const shut = () => { removeEventListener('resize', rs); removeEventListener('keydown', esc); c.dispose(); ov.remove(); document.documentElement.style.overflow = ''; scrollTo(0, y); };
+  const shut = () => { removeEventListener('resize', rs); removeEventListener('keydown', esc); ui.z()?.off(); c.dispose(); ov.remove(); root.style.overflow = ''; scrollTo(0, y);
+    const v = VIEW[id]; if (v && ZOOM[id]) ZOOM[id].go(v[0], v[1], 0); };   // 放大层里看到哪一段，回到页面还是哪一段
   const esc = (e) => { if (e.key === 'Escape') shut(); };
-  close.onclick = shut; addEventListener('keydown', esc);
+  close.onclick = shut; addEventListener('keydown', esc); close.focus();
 }
 function mk(id, opt) {
   const el = $(id); if (!el) return;
   try {
     OPTS[id] = opt;
-    let c = echarts.getInstanceByDom(el); if (c) c.dispose();
-    c = echarts.init(el, null, {renderer: 'canvas'});
-    const {o, ax} = compose(opt, false);
-    c.setOption(o); bindAxis(c, ax, opt);
-    charts.push(c);
-    tools(id, c, opt);
+    ZOOM[id]?.off(); delete ZOOM[id];
+    echarts.getInstanceByDom(el)?.dispose(); el.classList.remove('zm');
+    const cmp = compose(opt, false, id), ui = scaffold(el, id, cmp, false);
+    later(el, () => { const c = echarts.init(el, null, {renderer: 'canvas'}); c.setOption(cmp.o); charts.push(c); ui.bind(c); });
   } catch (e) { console.error('[chart]', id, e); }
 }
 const line = (name, data, color, w = 2, extra = {}) => ({type: 'line', name, data, showSymbol: false, smooth: false, lineStyle: {width: w, color}, itemStyle: {color}, connectNulls: true, ...extra});
@@ -1485,14 +1745,14 @@ function drawCharts() {
   }
   const S = D.sent_series, S1 = S;
   const Y1 = 245, Y2 = 490;
-  mk('c_temp', {view: Y2, xAxis: {data: S.d}, yAxis: {min: 0, max: 100, scale: false},
+  mk('c_temp', {view: Y1, xAxis: {data: S.d}, yAxis: {min: 0, max: 100, scale: false},
     series: [line('当日', S.temp, css('--line2'), 1),
       {type: 'line', name: '5日均', data: ma(S.temp, 5), showSymbol: false, lineStyle: {width: 2, color: ink}, itemStyle: {color: ink}, connectNulls: true,
        markLine: {silent: true, symbol: 'none', lineStyle: {color: ink3, type: 'dashed'}, label: {show: false}, data: [{yAxis: 20}, {yAxis: 80}]}}]});
   const cap = (() => { const v = [...S.zt.slice(-Y2), ...S.dt.slice(-Y2)].filter(x => x != null).sort((a, b) => a - b); return Math.ceil(v[Math.floor(v.length * .98)] * 1.3 / 50) * 50; })();
   const over = S.dt.map((v, i) => [S.d[i], v]).slice(-Y2).filter(([, v]) => v > cap);
   $('limit_cap').textContent = over.length ? '右图纵轴截在 ' + cap + ' 家；超出的日子：' + over.map(([d, v]) => d + ' 跌停 ' + v + ' 家').join('、') : '';
-  mk('c_limit', {view: Y2, yAxis: {max: cap, min: 0, scale: false}, xAxis: {data: S.d}, legend: {top: 0, right: 0, itemWidth: 14, itemHeight: 3, textStyle: {color: ink3, fontSize: 11}, icon: 'path://M0,0 L16,0 L16,3 L0,3 Z'}, grid: {top: 26},
+  mk('c_limit', {view: Y1, yAxis: {max: cap, min: 0, scale: false}, xAxis: {data: S.d}, legend: {top: 0, right: 0, itemWidth: 14, itemHeight: 3, textStyle: {color: ink3, fontSize: 11}, icon: 'path://M0,0 L16,0 L16,3 L0,3 Z'}, grid: {top: 26},
     series: [line('涨停', S.zt, up, 1.2), line('跌停', S.dt, down, 1.2)]});
   mk('c_prem', {view: Y1, xAxis: {data: S1.d}, series: [{type: 'bar', name: '溢价', data: S1.prem.map(v => ({value: v, itemStyle: {color: v >= 0 ? up : down}})), barWidth: '70%'}],
     yAxis: {axisLabel: {formatter: '{value}%'}}});
@@ -1549,7 +1809,7 @@ function drawCharts() {
         series: [line('20日线', A.ma20, ink3, 1), line('60日线', A.ma60, amber, 2), line('年线', A.ma250, cyan, 1.8)]});
       mk('c_open', {view: 245, xAxis: {data: A.d}, yAxis: {min: 0, max: 100, scale: false}, series: [line('当日', A.open_win, ink3, 1), line('10日均', ma(A.open_win, 10), amber, 2)]});
       mk('c_fade', {view: 245, xAxis: {data: A.d}, yAxis: {axisLabel: {formatter: '{value}%'}}, series: [line('当日', A.fade, ink3, 1), line('10日均', ma(A.fade, 10), cyan, 2)]});
-      const E = F.extra || {}, cat = (L, cnt, color, unit) => ({zoom: false, grid: {left: 34, bottom: 44}, xAxis: {type: 'category', boundaryGap: true, data: L, axisLabel: {interval: 0, rotate: 40, fontSize: 10, color: ink3}}, yAxis: {splitNumber: 3},
+      const E = F.extra || {}, cat = (L, cnt, color, unit) => ({zoom: false, grid: {left: 46, bottom: 46}, xAxis: {type: 'category', boundaryGap: true, data: L, axisLabel: {interval: 0, rotate: 40, fontSize: 10, color: ink3}}, yAxis: {splitNumber: 3},
         tooltip: {axisPointer: {type: 'shadow'}, valueFormatter: (v) => v + ' 只'}, series: [{type: 'bar', data: cnt.map((v, i) => ({value: v, itemStyle: {color: color(i)}})), barWidth: '72%', itemStyle: {borderRadius: [2, 2, 0, 0]}}]});
       if (E.ytd) mk('c_ytd', cat(E.ytd.labels, E.ytd.counts, (i) => i < 4 ? down : up));
       if (E.dd) mk('c_dd', cat(E.dd.labels, E.dd.counts, () => down));
@@ -1661,6 +1921,7 @@ function drawModelLab() {
   const el = $('m_lab_chart'), picker = $('m_lab_groups');
   if (!window.echarts || !$('m_lab_annual_table') || $('model_sec').hidden) return;
   $('m_lab_chart_filter').hidden = el.hidden = false;
+  const draw = () => {
   const chart = echarts.getInstanceByDom(el) || echarts.init(el, null, {renderer: 'canvas'});
   if (!charts.includes(chart)) charts.push(chart);
   const rows = [...$('m_lab_annual_table').tBodies[0].rows];
@@ -1682,7 +1943,9 @@ function drawModelLab() {
     })),
   }, false);
   chart.setOption(o, {notMerge: true});
-  picker.onchange = drawModelLab;
+  };
+  picker.onchange = () => { if (echarts.getInstanceByDom(el)) draw(); };
+  later(el, draw);
 }
 
 // 目录：滚到哪个版块就高亮哪个
@@ -1699,6 +1962,29 @@ renderX();
 guard('图表', drawCharts);
 guard('轮动圈', rotation);
 loadLive();
+// 版块第一次进入视野：顶线画出来、内容上浮一次（.mo 在 head 里按“是否减少动效”决定加不加）
+guard('入场', () => {
+  window.__mo = true;
+  if (!root.classList.contains('mo')) return;
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'});
+  document.querySelectorAll('section, .hero').forEach(e => io.observe(e));
+});
+// 表格比容器宽时右缘淡出，提示可以横滑
+guard('横滑提示', () => {
+  if (!('ResizeObserver' in window)) return;
+  const upd = (el) => el.classList.toggle('more-r', el.scrollWidth - el.clientWidth - el.scrollLeft > 6);
+  const ro = new ResizeObserver((es) => es.forEach(e => upd(e.target.classList.contains('scroll') ? e.target : e.target.parentNode)));
+  document.querySelectorAll('.scroll').forEach(el => { el.addEventListener('scroll', () => upd(el), {passive: true}); ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild); });
+});
+// 模型版块左栏的本版目录：没有数据的块不列，滚到哪块亮哪块
+guard('本版目录', () => {
+  const nav = $('m_nav'); if (!nav) return;
+  const links = [...nav.querySelectorAll('a')], tg = (a) => $(a.getAttribute('href').slice(1));
+  links.forEach(a => { const t = tg(a); a.hidden = !t || t.hidden; });
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin: '-25% 0px -65% 0px'});
+  links.forEach(a => { const t = tg(a); if (t && !t.hidden) io.observe(t); });
+});
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => charts.forEach(c => c.resize()), 150); });
 </script>
 </body>

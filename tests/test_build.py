@@ -35,5 +35,27 @@ class KnownExtremeTest(unittest.TestCase):
         self.assertEqual(out['win'], 56.0)
 
 
+class PublicHealthTest(unittest.TestCase):
+    def test_collect_log_keeps_status_and_drops_error_text(self):
+        log = {'date': '2026-12-04', 'at': '2026-12-05 05:42', 'wave': 'close', 'next': '2026-12-07', 'ok': 1, 'total': 2,
+               'steps': [{'step': '指数日线', 'ok': True, 'sec': 3.1}, {'step': '乐咕估值与宽度', 'ok': False, 'err': "KeyError: 'peSpreadAverage'"}]}
+        out = build.collect_public(log)
+        self.assertEqual(out['steps'], [{'step': '指数日线', 'ok': True}, {'step': '乐咕估值与宽度', 'ok': False}])
+        self.assertEqual((out['ok'], out['total'], out['at']), (1, 2, '2026-12-05 05:42'))
+        self.assertNotIn('peSpreadAverage', str(out))
+
+    def test_freshness_counts_trading_days_behind(self):
+        D = {'asof': '2026-12-04', 'sent_series': {'d': ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04']},
+             'valuation': {'ebs': {'date': '2026-12-01'}, 'pe': {'date': '2026-12-04'}, 'congestion': None},
+             'leverage': {'date': '2026-12-03'}, 'bond': None, 'limit': {'date': '2026-12-04'}, 'etf': {'dates': ['2026-12-03', '2026-12-04']}}
+        rows = {r['name']: r for r in build.freshness(D)}
+        self.assertEqual(rows['股债利差']['lag'], 3)
+        self.assertEqual(rows['融资余额']['lag'], 1)
+        self.assertEqual(rows['涨停池']['lag'], 0)
+        self.assertEqual(rows['宽基 ETF 份额']['date'], '2026-12-04')
+        self.assertNotIn('成交拥挤度', rows)          # 没取到日期的不列
+        self.assertNotIn('国债收益率', rows)
+
+
 if __name__ == '__main__':
     unittest.main()
