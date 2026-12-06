@@ -57,15 +57,18 @@
 | `scripts/intraday.py` | 盘中快照 |
 | `scripts/market.py`、`style.py`、`insights.py` | 指标、风格和各版块的判断文字 |
 | `scripts/build.py` | 把 `data/` 算成 `site/data.json` 并渲染 `site/index.html`（模板是 `scripts/template.html`） |
+| `scripts/report.py` | 每轮采集后的运行摘要：哪一步没取到、哪些数据落后，写到 Actions 运行页并打成告警 |
 | `scripts/check_site.py` | 部署前自检：数据能解析、关键版块在、页面脚本语法正确、没有证券代码和本机信息；研究导出的各块按字段白名单核对。不通过就不提交不部署，线上继续显示上一版 |
-| `docs/img/` | README 配图 |
+| `docs/` | `HANDOFF.md` 交接说明、盘点清单、README 配图（`img/`） |
 | `data/` | 逐日累积的原始数据与研究导出的 JSON |
 | `site/` | 生成的静态页面，由 GitHub Pages 发布 |
-| `tests/` | 指标与风格计算的单元测试 |
+| `tests/` | 指标、风格、各版块判断、采集合并和运行摘要的单元测试 |
 
 ## 自动更新
 
-GitHub Actions 在每个交易日北京时间 18:20 和 21:40 各跑一轮：采集、构建、自检、提交、发布。盘中快照和实操页密文更新走单独的流程。非交易日采集脚本直接退出。
+每个交易日更新三轮（北京时间）：15:40 收盘数据，18:40 补龙虎榜、估值和利率，次日 08:40 补两融和 ETF 份额；18:20 和 21:40 各有一次补跑。每轮都是采集、测试、构建、自检、提交、发布，自检不过就不发布。盘中快照和实操页密文更新走单独的流程。非交易日采集脚本直接退出。
+
+改了脚本、模板或测试并推到 main，`ci.yml` 会跑测试、用仓库里现有的数据重新构建、自检，通过后直接发布，不用再手动触发。
 
 ## 本地运行
 
@@ -74,7 +77,7 @@ pip install -r requirements.txt
 python scripts/collect.py            # 采当天；--date 20261030 可补某一天
 python scripts/build.py
 python scripts/check_site.py
-python -m pytest tests
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
 部分国内数据接口在海外或代理环境下不稳定，本地采集失败时以 Actions 里的结果为准。
