@@ -301,6 +301,27 @@ def sector_index(codes):
     return np.array([d.get(str(c), -1) for c in codes]), names
 
 
+def top_share(amount, top=0.05, least=20):
+    """成交拥挤度：成交额最高的 5% 股票占全市场成交额的比例。停牌和缺失的不算进股票数。"""
+    a = np.asarray(amount, dtype=float)
+    a = np.sort(a[np.isfinite(a) & (a > 0)])[::-1]
+    if len(a) < least:
+        return None
+    return float(a[:int(len(a) * top)].sum() / a.sum())
+
+
+def congestion_own(df):
+    """按快照逐日算拥挤度，并进 data/congestion_own.csv。
+    乐咕的拥挤度 2026-09-18 起只给日期不给数，构建时用这张表把空的日子补上（见 build.congestion_fill）。"""
+    p = DATA / 'congestion_own.csv'
+    new = pd.DataFrame([{'date': str(d), 'share': top_share(g['amount'])} for d, g in df.groupby('date')]).dropna()
+    new['share'] = new['share'].round(4)
+    old = pd.read_csv(p, dtype={'date': str}) if p.exists() else new.iloc[:0]
+    out = pd.concat([old, new], ignore_index=True).drop_duplicates('date', keep='last').sort_values('date')
+    out.to_csv(p, index=False, encoding='utf-8')
+    return out
+
+
 def read_spot(n=WINDOW):
     files = sorted(SPOT.glob('*.csv.gz'))[-n:]
     frames = []
@@ -323,6 +344,7 @@ def update():
     if df is None or df['date'].nunique() < 30:
         print('快照不足，跳过')
         return 0
+    congestion_own(df)
     daily_p, sec_p = DATA / 'market_daily.csv', DATA / 'sector_daily.csv'
     old = pd.read_csv(daily_p) if daily_p.exists() else pd.DataFrame(columns=['date'])
     olds = pd.read_csv(sec_p) if sec_p.exists() else pd.DataFrame(columns=['date', 'sw1'])

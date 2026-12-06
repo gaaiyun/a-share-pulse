@@ -57,5 +57,32 @@ class PublicHealthTest(unittest.TestCase):
         self.assertNotIn('国债收益率', rows)
 
 
+class CongestionFillTest(unittest.TestCase):
+    def frames(self, n=80, blank=3):
+        days = [d.strftime('%Y-%m-%d') for d in pd.bdate_range('2026-06-01', periods=n)]
+        own = pd.DataFrame({'date': days, 'share': [0.40 + 0.001 * (i % 7) for i in range(n)]})
+        up = pd.DataFrame({'date': days, 'close': 3000.0, 'congestion': own['share'] + 0.008})
+        up.loc[up.index[-blank:] if blank else [], ['close', 'congestion']] = float('nan')
+        return up, own, days
+
+    def test_blank_upstream_days_are_filled_with_aligned_own_value(self):
+        up, own, days = self.frames()
+        out = build.congestion_fill(up, own)
+        self.assertEqual(out['date'].iloc[-1], days[-1])
+        self.assertAlmostEqual(out['congestion'].iloc[-1], own['share'].iloc[-1] + 0.008, places=4)
+        self.assertEqual(list(out['own'].iloc[-4:]), [False, True, True, True])
+
+    def test_upstream_value_wins_when_present(self):
+        up, own, _ = self.frames(blank=0)
+        out = build.congestion_fill(up, own)
+        self.assertFalse(out['own'].any())
+        self.assertAlmostEqual(out['congestion'].iloc[-1], up['congestion'].iloc[-1])
+
+    def test_no_fill_without_enough_overlap(self):
+        up, own, days = self.frames(n=30)
+        self.assertEqual(build.congestion_fill(up, own)['date'].iloc[-1], days[-4])   # 重叠期太短，对不齐口径，就停在上游最后一天
+        self.assertEqual(build.congestion_fill(up, None)['date'].iloc[-1], days[-4])
+
+
 if __name__ == '__main__':
     unittest.main()

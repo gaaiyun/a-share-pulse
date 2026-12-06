@@ -109,6 +109,20 @@ def test_size_grid():
     assert abs(r['f_size'] - 10) < 1e-3, r['f_size']
 
 
+def test_top_share_is_top_five_percent_of_turnover():
+    amt = [100.0] * 2 + [1.0] * 38            # 40 只，前 5% 是 2 只
+    assert abs(market.top_share(amt) - 200 / 238) < 1e-9
+    # 停牌（成交 0）和缺失的不算进股票数
+    assert abs(market.top_share(amt + [0.0, float('nan')] * 10) - 200 / 238) < 1e-9
+    assert market.top_share([5.0] * 10) is None  # 股票太少不算
+
+
+def load_tests(loader, tests, pattern):
+    """这个文件里的测试是普通函数，包一层让 unittest discover 也能跑到。"""
+    import unittest
+    return unittest.TestSuite(unittest.FunctionTestCase(fn) for k, fn in sorted(globals().items()) if k.startswith('test_') and callable(fn))
+
+
 if __name__ == '__main__':
     fails = 0
     for k, fn in list(globals().items()):

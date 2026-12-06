@@ -69,6 +69,26 @@ def freshness(D):
     return [{'name': n, 'date': d, 'lag': sum(1 for x in days if d < x <= asof)} for n, d in items if d]
 
 
+def congestion_fill(up, own, least=60, span=250):
+    """上游拥挤度没给数的日子，用自己按全市场截面算的值补上。
+    两边选股范围略有出入（自算的低不到 1 个点），按最近一段重叠期的差值中位数对齐，历史分位才可比；
+    重叠不够 least 天就不补。返回 date / congestion / own（这一天是不是自算的）。"""
+    t = up[['date', 'congestion']].copy()
+    t['date'] = t['date'].astype(str)
+    if own is not None and len(own):
+        t = t.merge(own.assign(date=own['date'].astype(str))[['date', 'share']], on='date', how='outer').sort_values('date')
+    else:
+        t['share'] = np.nan
+    t['own'] = False
+    both = t.dropna(subset=['congestion', 'share']).tail(span)
+    if len(both) >= least:
+        gap = (both['congestion'] - both['share']).median()
+        fill = t['congestion'].isna() & t['share'].notna()
+        t.loc[fill, 'congestion'] = (t.loc[fill, 'share'] + gap).round(4)
+        t.loc[fill, 'own'] = True
+    return t.dropna(subset=['congestion'])[['date', 'congestion', 'own']].reset_index(drop=True)
+
+
 def lhb_rankings(rows):
     fields = ['name', 'pct', 'net_yi', 'reason', 'note']
     ranked = rows[fields].replace([np.inf, -np.inf], np.nan).dropna(subset=['net_yi'])
@@ -396,9 +416,11 @@ def main():
                           'p_all': hist_pct(b, b.iloc[-1])}
     cg = read('congestion.csv')
     if cg is not None:
-        c2 = cg.dropna(subset=['congestion'])
+        c2 = congestion_fill(cg, read('congestion_own.csv'))
         val['congestion'] = {'date': str(c2['date'].iloc[-1]), 'value': rd(c2['congestion'].iloc[-1] * 100, 1),
                              'p_all': hist_pct(c2['congestion'], c2['congestion'].iloc[-1])}
+        if c2['own'].iloc[-1]:      # 最新值是自算的：告诉页面从哪天起换的口径
+            val['congestion']['own_from'] = str(c2.loc[c2['own'], 'date'].iloc[0])
 
     # ---------------- 新高新低
     hl = read('highlow.csv')
