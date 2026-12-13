@@ -343,6 +343,29 @@ def check_best(model, html, problems):
             problems.append(f'最好组合榜单含禁用内容（{label}）')
     if re.search(BEST_INTERNAL, text):
         problems.append('最好组合榜单含内部实验编号')
+    if 'margin' in best:
+        try:
+            m = best['margin']
+            lab_keys(m, 'start dates rows gaps interval')
+            date.fromisoformat(m['start'])
+            for field in ('gaps', 'interval'):
+                if len(m[field]) != 2:
+                    raise ValueError('对照数量')
+                for v in m[field]:
+                    lab_num(v)
+            expected = {(k, n) for k in (30, 300) for n in ('融资倾斜', '纯价量')}
+            for row in m['rows']:
+                lab_keys(row, 'name keep end ann mdd recent values')
+                expected.remove((row['keep'], row['name']))
+                lab_points(zip(m['dates'], row['values'], strict=True))
+                for key in ('end', 'ann', 'mdd', 'recent'):
+                    lab_num(row[key])
+                if abs(row['end'] - row['values'][-1]) > 0.0051:
+                    raise ValueError('期末总值')
+            if expected or 'id="m_margin"' not in html:
+                raise ValueError('缺少对照或图表')
+        except (ValueError, TypeError, KeyError, IndexError) as exc:
+            problems.append(f'融资倾斜对照异常（{exc}）')
     names = stock_name_pattern()
     if any(names.search(re.sub(r'[ \t　]+', '', line)) for line in text.splitlines()):
         problems.append('最好组合榜单含禁用内容（证券名称）')

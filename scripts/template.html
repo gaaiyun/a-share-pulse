@@ -663,6 +663,7 @@ tr.sum td{border-top:1px solid var(--ink)}
 
     <div class="mpart" id="mt_sum">
       <p class="verdict" id="m_lead"></p>
+      <p class="mnote" id="m_margin_link" hidden><a href="#m_margin">融资倾斜能多赚多少？看两种留仓规则下的扣费曲线 ↓</a></p>
       <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
       <p class="mnote" id="m_lead_note" hidden></p>
       <div class="grid g23">
@@ -690,6 +691,20 @@ tr.sum td{border-top:1px solid var(--ink)}
     <div class="mpart" id="mt_port">
       <header class="ph"><span class="num">10.1</span><h3>组合与仓位</h3></header>
       <div id="m_best" hidden></div>
+      <div class="card" id="m_margin" hidden>
+        <h3>融资倾斜的收益有多依赖留仓规则？</h3>
+        <p class="gist" id="m_margin_gist"></p>
+        <p class="sub" id="m_margin_period"></p>
+        <div class="grid g2">
+          <div><h4 class="ch4">跌出前 30 名换出 · 账户总值（万元）</h4>
+            <div class="chart" id="c_margin30" style="height:260px"></div></div>
+          <div><h4 class="ch4">跌出前 300 名换出 · 账户总值（万元）</h4>
+            <div class="chart" id="c_margin300" style="height:260px"></div></div>
+        </div>
+        <div class="scroll"><table class="yt mt" id="m_margin_tb"></table></div>
+        <p class="mnote">两组都从价量排名前 100 的股票中选股。融资倾斜还看近 20 个交易日融资余额的增量占流通市值的比例，将其排名与价量排名各按一半权重合并。30 和 300 指原持仓的保留名次，账户持股约 10 只。</p>
+        <p class="mnote" id="m_margin_note"></p>
+      </div>
       <div class="card" id="m_small" hidden>
         <h3>钱少的时候：十只以内</h3><p class="gist" id="m_small_say"></p>
         <div class="scroll"><table class="yt mt" id="m_small_tiers"></table></div>
@@ -1126,6 +1141,18 @@ function texts() {
           h('p', {class: 'mnote'}, g.lede), h('p', {class: 'mnote'}, '口径：' + g.unit + '。' + cal)));
       }
     }
+
+    if (BE?.margin) guard('融资倾斜', () => {
+      const m = BE.margin, gap = v => (v < 0 ? '落后 ' : '领先 ') + f2(Math.abs(v)) + ' 个百分点';
+      $('m_margin_gist').textContent = '2023 年以来，融资倾斜对比纯价量，留仓线设在前 30 名时累计' + gap(m.gaps[0]) + '，放宽到前 300 名时累计' + gap(m.gaps[1]) + '。';
+      $('m_margin_period').textContent = m.start + ' 至 ' + m.dates.at(-1) + ' · 初始 10 万元 · 股票类目标 65% · 单组历史回测，已扣费，未额外打折 · 月末及期末取点，回撤按日计算';
+      $('m_margin_tb').append(
+        h('thead', null, h('tr', null, ...['留仓线', '选股排序', '期末（万元）', '复合年化', '最大回撤', '2023 年起累计'].map(x => h('th', null, x)))),
+        h('tbody', null, m.rows.map(r => h('tr', null, h('td', null, '前 ' + r.keep + ' 名'), h('td', null, r.name),
+          h('td', null, f2(r.end)), h('td', null, h('b', null, pct(r.ann))), h('td', null, pct(r.mdd)), h('td', null, pct(r.recent))))));
+      $('m_margin_note').textContent = '按前 30 名留仓，2023 年以来日均收益差折年后的 95% 区间为 ' + m.interval.map(v => sg(v, 2)).join(' 至 ') + ' 个百分点，仍包含零。组合榜单中的五组模型各自调整了股债比例并打折，不能直接与这里的年化比较。历史模型与日常模型有差异，收益能否延续还需独立前瞻验证。';
+      $('m_margin').hidden = $('m_margin_link').hidden = false;
+    });
 
     // ---- 手工因子体检
     const FA = MM.factor_audit;
@@ -2171,6 +2198,16 @@ function drawInsight() {
   const tag = (at, color) => at ? {label: {show: true, position: at[0], distance: 6, color, fontSize: 11.5, formatter: () => at[1]}} : {};
   // 收益与回撤：四组对照里的每一行一个点；挨在一起的几行合用一个名字
   const BE = D.model?.models?.best;
+  if (BE?.margin) {
+    const m = BE.margin, all = m.rows.flatMap(r => r.values);
+    const min = Math.floor(Math.min(...all) / 5) * 5, max = Math.ceil(Math.max(...all) / 5) * 5;
+    for (const keep of [30, 300]) {
+      mk('c_margin' + keep, {zoom: false, legend: lg, grid: {left: 30, right: 20, top: 36},
+        xAxis: {data: m.dates, axisLabel: {color: ink3, fontSize: 11, interval: (_, v) => v.slice(5, 7) === '01', formatter: v => v.slice(0, 4), hideOverlap: true}},
+        yAxis: {min, max, interval: 5}, tooltip: {valueFormatter: v => v.toFixed(2) + ' 万元'},
+        series: m.rows.filter(r => r.keep === keep).map(r => line(r.name, r.values, r.name === '融资倾斜' ? s2 : s3, 2.3))});
+    }
+  }
   if (BE?.groups?.length && $('c_map')) {
     const gc = {'组合策略': ink, '选股模型': s2, '单项策略': s3, '因子与信号': s4};
     const rows = BE.groups.flatMap(g => g.rows.filter(r => r.ann != null && r.mdd != null).map(r => ({...r, g: g.title, x: Math.abs(r.mdd), y: r.ann})));
