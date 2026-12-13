@@ -705,6 +705,10 @@ tr.sum td{border-top:1px solid var(--ink)}
         <p class="mnote">两组都从价量排名前 100 的股票中选股。融资倾斜还看近 20 个交易日融资余额的增量占流通市值的比例，将其排名与价量排名各按一半权重合并。30 和 300 指原持仓的保留名次，账户持股约 10 只。</p>
         <p class="mnote" id="m_margin_note"></p>
       </div>
+      <div class="card" id="m_reviews" hidden>
+        <h3>同期复核 · 仓位、调仓频率与资金流</h3>
+        <div class="grid g3" id="m_review_rows"></div>
+      </div>
       <div class="card" id="m_small" hidden>
         <h3>钱少的时候：十只以内</h3><p class="gist" id="m_small_say"></p>
         <div class="scroll"><table class="yt mt" id="m_small_tiers"></table></div>
@@ -1152,6 +1156,13 @@ function texts() {
           h('td', null, f2(r.end)), h('td', null, h('b', null, pct(r.ann))), h('td', null, pct(r.mdd)), h('td', null, pct(r.recent))))));
       $('m_margin_note').textContent = '按前 30 名留仓，2023 年以来日均收益差折年后的 95% 区间为 ' + m.interval.map(v => sg(v, 2)).join(' 至 ') + ' 个百分点，仍包含零。组合榜单中的五组模型各自调整了股债比例并打折，不能直接与这里的年化比较。历史模型与日常模型有差异，收益能否延续还需独立前瞻验证。';
       $('m_margin').hidden = $('m_margin_link').hidden = false;
+    });
+
+    if (BE?.reviews?.length) guard('同期复核', () => {
+      for (const r of BE.reviews) {
+        $('m_review_rows').append(h('div', null, h('h4', {class: 'ch4'}, r.title), h('p', {class: 'mnote'}, r.text)));
+      }
+      $('m_reviews').hidden = false;
     });
 
     // ---- 手工因子体检

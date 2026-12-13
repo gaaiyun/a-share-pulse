@@ -343,6 +343,9 @@ def check_best(model, html, problems):
             problems.append(f'最好组合榜单含禁用内容（{label}）')
     if re.search(BEST_INTERNAL, text):
         problems.append('最好组合榜单含内部实验编号')
+    for review in best.get('reviews', []):
+        if not isinstance(review, dict) or set(review) != {'title', 'text'} or not all(isinstance(v, str) for v in review.values()):
+            problems.append('同期复核只允许公开标题和摘要')
     if 'margin' in best:
         try:
             m = best['margin']
