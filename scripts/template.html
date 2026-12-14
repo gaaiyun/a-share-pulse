@@ -752,12 +752,12 @@ tr.sum td{border-top:1px solid var(--ink)}
       <div class="card"><h3>各模型自己的口径：比股票池多赚多少</h3><p class="gist" id="m_table_say"></p>
         <div class="scroll"><table class="yt mt" id="m_table"></table></div>
         <p class="mnote" id="m_tb_sub"></p><dl class="spec" id="m_spec"></dl></div>
+      <p class="gist" id="m_pair_note"></p>
       <div class="grid g32" id="m_curves">
         <div class="card"><div class="tabs" id="m_tabs"><button class="on" data-k="ex">累计超额</button><button data-k="nav">净值</button><button type="button" id="m_focus" aria-pressed="false" hidden>只看融资对照</button></div>
           <p class="sub" id="m_curve_sub"></p><div class="chart" id="c_models" style="height:340px"></div></div>
         <div class="card"><h3>分年超额</h3><p class="sub">相对股票池等权，扣费后。横向滑动查看其余模型。</p><div class="scroll"><table class="yt" id="m_years"></table></div></div>
       </div>
-      <p class="mnote" id="m_pair_note"></p>
       <div class="card" id="m_mechanism" hidden>
         <h3>融资倾斜为什么在集中持仓时有效？</h3>
         <p class="gist" id="m_mech_lead"></p>
@@ -1234,11 +1234,11 @@ function texts() {
           })));
       }
       const mix = x.sector[0] + x.style[0], mixR = x.sector[1] + x.style[1];
-      $('m_mech_lead').textContent = '全期优势几乎都来自买入时的排序，留仓用哪种排名差别不大。收益主要落在同一行业内的个股差异上：选股部分总差 ' + f('stock') + '，行业和风格合计只有 ' + sg(mix, 2) + '，2023 年起为 ' + sg(mixR, 2) + '。融资版换手更高，每年多付费用约 ' + (-x.cost[0]).toFixed(2) + ' 个百分点，是拖累而不是来源。2023 年起，账户增量降至 ' + f('net',1) + '，95% 区间为 ' + ci('net',4) + '。目前还不能断定持股越少越好。';
+      $('m_mech_lead').textContent = '全期优势几乎都来自买入时的排序，留仓用哪种排名差别不大。收益主要落在同一行业内的个股差异上：选股部分总差 ' + f('stock') + '，行业和风格合计只有 ' + sg(mix, 2) + '，2023 年起为 ' + sg(mixR, 2) + '。融资版换手更高，每年多付费用约 ' + (-x.cost[0]).toFixed(2) + ' 个百分点，是拖累而不是来源。2023 年起，账户增量降至 ' + f('net',1) + '，区间仍包含零（见上方账户一节）。目前还不能断定持股越少越好。';
       rows('m_mech_account','融资用于',[['买入排名','buy'],['留仓排名','keep'],['合计','net']],10);
       $('m_mech_rank').textContent = '买入和留仓各用两种排序，交叉成四组。两种切换顺序取平均，均按前 30 名留仓。买入贡献的全期 95% 区间为 ' + ci('buy') + '。';
       rows('m_mech_width','每批持有',[['3 只','three'],['10 只','ten'],['50 只','fifty'],['3 只减 50 只','width']],12);
-      $('m_mech_width_note').textContent = '两批轮换，均按比例成交，前 200 名留仓，每批同行业最多 10 只。3 只与 50 只的增量差全期 95% 区间为 ' + ci('width') + '，近段方向反转。';
+      $('m_mech_width_note').textContent = '两批轮换，均按比例成交，前 200 名留仓，每批同行业最多 10 只。3 只与 50 只的增量差全期 95% 区间为 ' + ci('width') + '，近段方向反转。每批 50 只即上方选股模型图的规则，' + f('fifty') + ' 就是图中融资倾斜与同版价量的差。';
       rows('m_mech_stock','来源',[['行业','sector'],['五类风格','style'],['行业内剩余','within'],['仓位、池外与成交','other'],['费用影响','cost'],['合计','stock']],21);
       $('m_mech_turn').textContent = '前 30 名留仓，每批同行业限 1 只。年单边换手由 ' + x.baseTurn[0].toFixed(2) + ' 倍升至 ' + x.tiltTurn[0].toFixed(2) + ' 倍。风格包括规模、股票换手率、非流动性、波动和动量。';
       rows('m_mech_head','等权名单',[['前 3 名','top3'],['前 10 名','top10'],['前 50 名','top50']],110);
@@ -1250,9 +1250,10 @@ function texts() {
     if (BE?.stress && MM.stats.tilt) guard('融资长历史', () => {
       const a = MM.stats.tilt, b = MM.stats.neutral;
       $('m_focus').hidden = false;
-      $('m_pair_note').textContent = '两批各 50 只时，融资倾斜的年化超额为 ' + pct(a.ex * 100) + '，同版价量为 ' + pct(b.ex * 100) + '。两者使用同一组逐年预测，只改变排序。原 NN3 采用另一版本。融资规则用这段历史研究过，仍需前瞻验证。';
+      $('m_pair_note').textContent = '持股分散时，加融资排名没有带来增量：两批各 50 只、前 200 名留仓，融资倾斜的年化超额为 ' + pct(a.ex * 100) + '，同版价量为 ' + pct(b.ex * 100) + '。增量只出现在约 10 只的集中账户，见上方「10 万元账户」和下方「集中持仓」两节。两者使用同一组逐年预测，只改变排序；原 NN3 采用另一版本。融资规则用这段历史研究过，仍需前瞻验证。';
       const crash = BE.crash;
-      $('m_stress_say').textContent = '2018 年，加入融资排名后全年收益为 ' + pct(crash.mg) + '，原排序为 ' + pct(crash.base) + '。全期和两个分段的收益差区间都包含零。';
+      const s0 = BE.stress[0];
+      $('m_stress_say').textContent = '换一套模型、拉长到 2016 年，持 10 只时融资排名仍略占优，但不显著：' + s0.period + '融资年化 ' + pct(s0.tilt) + '，原排序 ' + pct(s0.base) + '，全期和两个分段的收益差区间都包含零。其中 2018 年熊市，加入融资排名后全年 ' + pct(crash.mg) + '，原排序 ' + pct(crash.base) + '。';
       $('m_stress_tb').append(h('thead', null, h('tr', null, ...['区间','融资年化','原排序年化','融资最大回撤','原排序最大回撤','年化日均差 95% 区间'].map(k => h('th', null, k)))),
         h('tbody', null, BE.stress.map(r => h('tr', null, h('td', null, r.period), ...[r.tilt,r.base,r.draw,r.control].map(v => h('td', null, pct(v))), h('td', null, r.interval.map(v => sg(v, 2)).join(' 至 '))))));
       $('m_stress').hidden = false;
