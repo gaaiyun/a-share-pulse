@@ -358,6 +358,23 @@ def check_best(model, html, problems):
                     raise ValueError('分年区间')
                 if abs(curve[k][-1] / curve['ew'][-1] - prod(1 + v for v in models['years'][k].values())) > .0001:
                     raise ValueError('分年超额与曲线不符')
+            x = best['mechanism']
+            lab_keys(x, 'net buy keep three ten fifty width sector style within other cost stock baseTurn tiltTurn top3 top10 top50 strict3 trim count strictCount')
+            if (any(type(x[k]) is not int or x[k] <= 0 for k in ('count', 'strictCount'))
+                    or x['strictCount'] > x['count'] or 'id="m_mechanism"' not in html):
+                raise ValueError('集中归因缺失')
+            for k, row in x.items():
+                if k in ('count', 'strictCount'):
+                    continue
+                if len(row) != 6 or None in row or row[2] > row[3] or row[4] > row[5]:
+                    raise ValueError('归因区间异常')
+                for v in row:
+                    lab_num(v)
+            for i in range(2):
+                if (abs(x['net'][i] - x['buy'][i] - x['keep'][i]) > .00001
+                        or abs(x['width'][i] - x['three'][i] + x['fifty'][i]) > .00001
+                        or abs(x['stock'][i] - sum(x[k][i] for k in ('sector', 'style', 'within', 'other', 'cost'))) > .00001):
+                    raise ValueError('归因合计不符')
             lab_keys(best['crash'], 'base mg')
             for item in best['stress']:
                 lab_keys(item, 'period tilt base draw control interval')

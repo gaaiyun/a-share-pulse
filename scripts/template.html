@@ -291,7 +291,15 @@ tbody tr:hover td{background:var(--panel2)}
 .subhead h3{margin:0;font:600 19px/1.4 var(--serif)}.subhead p{display:none}
 .subhead+.card{border-top:0;padding-top:0}
 #model_sec .card,#model_sec .mpart{scroll-margin-top:52px}
-#m_curves,#m_stress{scroll-margin-top:100px}
+#m_curves,#m_stress,#m_mechanism{scroll-margin-top:100px}
+#m_mechanism .grid{row-gap:24px;margin-top:22px}
+#m_mechanism .yt{width:100%;font-size:13px}
+#m_mechanism .yt :is(td,th){padding:7px 5px;white-space:nowrap}
+#m_mechanism .yt td:not(:first-child){font-family:var(--mono)}
+#m_mechanism .rail{width:29%}
+#m_mechanism .rail div{position:relative;height:9px;border-left:1px solid var(--line2);margin-left:25%}
+#m_mechanism .rail i{position:absolute;top:1px;height:7px}
+@media(max-width:570px){#m_mechanism .rail{display:none}#m_mechanism .yt :is(td,th){padding:6px 3px;font-size:12px}}
 #m_margin_tabs{margin:8px 0 12px}
 #m_focus{font-size:13px;color:var(--cyan);margin-left:auto;white-space:nowrap}
 #m_tabs{flex-wrap:wrap;row-gap:6px}
@@ -667,7 +675,7 @@ tr.sum td{border-top:1px solid var(--ink)}
 
     <div class="mpart" id="mt_sum">
       <p class="verdict" id="m_lead"></p>
-      <p class="mnote" id="m_margin_link" hidden>融资倾斜　<a href="#m_curves">选股超额</a>　<a href="#m_margin">10 万元账户</a>　<a href="#m_stress">2016 年起压力测试</a></p>
+      <p class="mnote" id="m_margin_link" hidden>融资倾斜　<a href="#m_curves">选股超额</a>　<a href="#m_margin">10 万元账户</a>　<a href="#m_mechanism">集中持仓归因</a>　<a href="#m_stress">2016 年起压力测试</a></p>
       <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
       <p class="mnote" id="m_lead_note" hidden></p>
       <div class="grid g23">
@@ -712,6 +720,7 @@ tr.sum td{border-top:1px solid var(--ink)}
         <div class="scroll"><table class="yt mt" id="m_margin_tb"></table></div>
         <p class="mnote">两组都从价量排名前 100 的股票中选股。融资倾斜还看近 20 个交易日融资余额的增量占流通市值的比例，将其排名与价量排名各按一半权重合并。30 和 300 指原持仓的保留名次，账户持股约 10 只。</p>
         <p class="mnote" id="m_margin_note"></p>
+        <p class="mnote"><a href="#m_mechanism">查看买入排名、留仓和持仓只数各自的影响 ↓</a></p>
       </div>
       <div class="card" id="m_reviews" hidden>
         <h3>同期复核 · 仓位、调仓频率与资金流</h3>
@@ -749,6 +758,27 @@ tr.sum td{border-top:1px solid var(--ink)}
         <div class="card"><h3>分年超额</h3><p class="sub">相对股票池等权，扣费后。横向滑动查看其余模型。</p><div class="scroll"><table class="yt" id="m_years"></table></div></div>
       </div>
       <p class="mnote" id="m_pair_note"></p>
+      <div class="card" id="m_mechanism" hidden>
+        <h3>融资倾斜为什么在集中持仓时有效？</h3>
+        <p class="gist" id="m_mech_lead"></p>
+        <p class="sub">2019-01-02 至 2026-11-04 · 融资倾斜减同版价量 · 费后日均差 × 244，单位为百分点。条形表示全期差值，左负右正。</p>
+        <div class="grid g2">
+          <div><h4 class="ch4">10 万元账户 · 哪一步产生了差距？</h4>
+            <div class="scroll"><table class="yt" id="m_mech_account"></table></div>
+            <p class="mnote" id="m_mech_rank"></p></div>
+          <div><h4 class="ch4">只看选股部分 · 固定规则后改变每批只数</h4>
+            <div class="scroll"><table class="yt" id="m_mech_width"></table></div>
+            <p class="mnote" id="m_mech_width_note"></p></div>
+          <div><h4 class="ch4">只看选股部分 · 每批 3 只，整手成交</h4>
+            <div class="scroll"><table class="yt" id="m_mech_stock"></table></div>
+            <p class="mnote" id="m_mech_turn"></p></div>
+          <div><h4 class="ch4">只看排名 · 十个交易日平均收益差（基点）</h4>
+            <div class="scroll"><table class="yt" id="m_mech_head"></table></div>
+            <p class="mnote" id="m_mech_head_note"></p>
+            <p class="mnote" id="m_mech_tail"></p></div>
+        </div>
+        <p class="mnote">四张表分别回答不同问题，不能跨表相加。行业内剩余仍可能包含遗漏风格和个股偶然波动。区间按 20 个交易日或 4 期名单分块重抽 3,000 次。这段历史已用于研究，前瞻验证另行记录。</p>
+      </div>
       <div class="card" id="m_stress" hidden>
         <h3>融资倾斜能否经受更早的行情？</h3>
         <p class="gist" id="m_stress_say"></p>
@@ -1188,6 +1218,33 @@ function texts() {
         };
       }
       $('m_margin').hidden = $('m_margin_link').hidden = false;
+    });
+
+    if (BE?.mechanism) guard('融资集中持仓归因', () => {
+      const x = BE.mechanism, f = (k, i = 0) => sg(x[k][i], 2);
+      const ci = (k, i = 2) => f(k, i) + ' 至 ' + f(k, i + 1);
+      function rows(id, label, list, scale) {
+        const header = [label, '全期', '', '2023 年起'];
+        $(id).append(h('thead', null, h('tr', null, header.map((v,i) => h('th', i === 2 ? {class:'rail'} : null, v)))),
+          h('tbody', null, list.map(([name,key]) => {
+            const [v,r] = x[key], width = Math.abs(v) / scale * 100;
+            const style = (v < 0 ? 'right:100%;background:var(--down)' : 'left:0;background:var(--up)') + ';width:' + width + '%';
+            return h('tr', null, h('td', null, name), h('td', {class:cls(v)}, f(key)),
+              h('td', {class:'rail','aria-hidden':'true'}, h('div',null,h('i',{style}))), h('td',{class:cls(r)},f(key,1)));
+          })));
+      }
+      const mix = x.sector[0] + x.style[0], mixR = x.sector[1] + x.style[1];
+      $('m_mech_lead').textContent = '全期优势几乎都来自买入时的排序，留仓用哪种排名差别不大。收益主要落在同一行业内的个股差异上：选股部分总差 ' + f('stock') + '，行业和风格合计只有 ' + sg(mix, 2) + '，2023 年起为 ' + sg(mixR, 2) + '。融资版换手更高，每年多付费用约 ' + (-x.cost[0]).toFixed(2) + ' 个百分点，是拖累而不是来源。2023 年起，账户增量降至 ' + f('net',1) + '，95% 区间为 ' + ci('net',4) + '。目前还不能断定持股越少越好。';
+      rows('m_mech_account','融资用于',[['买入排名','buy'],['留仓排名','keep'],['合计','net']],10);
+      $('m_mech_rank').textContent = '买入和留仓各用两种排序，交叉成四组。两种切换顺序取平均，均按前 30 名留仓。买入贡献的全期 95% 区间为 ' + ci('buy') + '。';
+      rows('m_mech_width','每批持有',[['3 只','three'],['10 只','ten'],['50 只','fifty'],['3 只减 50 只','width']],12);
+      $('m_mech_width_note').textContent = '两批轮换，均按比例成交，前 200 名留仓，每批同行业最多 10 只。3 只与 50 只的增量差全期 95% 区间为 ' + ci('width') + '，近段方向反转。';
+      rows('m_mech_stock','来源',[['行业','sector'],['五类风格','style'],['行业内剩余','within'],['仓位、池外与成交','other'],['费用影响','cost'],['合计','stock']],21);
+      $('m_mech_turn').textContent = '前 30 名留仓，每批同行业限 1 只。年单边换手由 ' + x.baseTurn[0].toFixed(2) + ' 倍升至 ' + x.tiltTurn[0].toFixed(2) + ' 倍。风格包括规模、股票换手率、非流动性、波动和动量。';
+      rows('m_mech_head','等权名单',[['前 3 名','top3'],['前 10 名','top10'],['前 50 名','top50']],110);
+      $('m_mech_head_note').textContent = x.count + ' 期，模拟成交日收盘起算，停牌沿用前收盘，未扣费。100 基点等于 1 个百分点。近段前 3 名的 95% 区间为 ' + ci('top3',4) + ' 基点。只保留两端都有真实成交的 ' + x.strictCount + ' 期，前 3 名为 ' + f('strict3') + ' 基点，2023 年起 ' + f('strict3',1) + '，结论不变。';
+      $('m_mech_tail').textContent = '少数赢家影响很大。按全期贡献事后扣除最大的 5 只，保持其余仓位不变，整手组合的股票净增量从 ' + f('stock') + ' 降至 ' + f('trim') + '，近段仅余 ' + f('trim',1) + '。';
+      $('m_mechanism').hidden = false;
     });
 
     if (BE?.stress && MM.stats.tilt) guard('融资长历史', () => {
