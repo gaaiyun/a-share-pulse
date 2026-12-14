@@ -291,6 +291,10 @@ tbody tr:hover td{background:var(--panel2)}
 .subhead h3{margin:0;font:600 19px/1.4 var(--serif)}.subhead p{display:none}
 .subhead+.card{border-top:0;padding-top:0}
 #model_sec .card,#model_sec .mpart{scroll-margin-top:52px}
+#m_curves,#m_stress{scroll-margin-top:100px}
+#m_margin_tabs{margin:8px 0 12px}
+#m_focus{font-size:13px;color:var(--cyan);margin-left:auto;white-space:nowrap}
+#m_tabs{flex-wrap:wrap;row-gap:6px}
 /* 模型版块的说明是正文，不是图注：字号和颜色按正文给 */
 #model_sec .card .sub{font-size:13.5px;line-height:1.78;color:var(--ink2);max-width:50em}
 #m_lead_wrap{margin:-8px 0 0}#m_lead_tb td:first-child{min-width:0;white-space:nowrap;color:var(--ink3);font-family:var(--cjk)}
@@ -663,7 +667,7 @@ tr.sum td{border-top:1px solid var(--ink)}
 
     <div class="mpart" id="mt_sum">
       <p class="verdict" id="m_lead"></p>
-      <p class="mnote" id="m_margin_link" hidden><a href="#m_margin">融资倾斜能多赚多少？看两种留仓规则下的扣费曲线 ↓</a></p>
+      <p class="mnote" id="m_margin_link" hidden>融资倾斜　<a href="#m_curves">选股超额</a>　<a href="#m_margin">10 万元账户</a>　<a href="#m_stress">2016 年起压力测试</a></p>
       <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
       <p class="mnote" id="m_lead_note" hidden></p>
       <div class="grid g23">
@@ -693,6 +697,10 @@ tr.sum td{border-top:1px solid var(--ink)}
       <div id="m_best" hidden></div>
       <div class="card" id="m_margin" hidden>
         <h3>融资倾斜的收益有多依赖留仓规则？</h3>
+        <div class="tabs sm" id="m_margin_tabs" hidden>
+          <button type="button" class="on" data-set="extended" aria-pressed="true">2019 年起</button>
+          <button type="button" data-set="margin" aria-pressed="false">2020 年起 · 原回测</button>
+        </div>
         <p class="gist" id="m_margin_gist"></p>
         <p class="sub" id="m_margin_period"></p>
         <div class="grid g2">
@@ -735,10 +743,18 @@ tr.sum td{border-top:1px solid var(--ink)}
       <div class="card"><h3>各模型自己的口径：比股票池多赚多少</h3><p class="gist" id="m_table_say"></p>
         <div class="scroll"><table class="yt mt" id="m_table"></table></div>
         <p class="mnote" id="m_tb_sub"></p><dl class="spec" id="m_spec"></dl></div>
-      <div class="grid g32">
-        <div class="card"><div class="tabs" id="m_tabs"><button class="on" data-k="ex">累计超额</button><button data-k="nav">净值</button></div>
+      <div class="grid g32" id="m_curves">
+        <div class="card"><div class="tabs" id="m_tabs"><button class="on" data-k="ex">累计超额</button><button data-k="nav">净值</button><button type="button" id="m_focus" aria-pressed="false" hidden>只看融资对照</button></div>
           <p class="sub" id="m_curve_sub"></p><div class="chart" id="c_models" style="height:340px"></div></div>
-        <div class="card"><h3>分年超额</h3><p class="sub">相对股票池等权，费后；2019 年起每一年都是样本外</p><div class="scroll"><table class="yt" id="m_years"></table></div></div>
+        <div class="card"><h3>分年超额</h3><p class="sub">相对股票池等权，扣费后。横向滑动查看其余模型。</p><div class="scroll"><table class="yt" id="m_years"></table></div></div>
+      </div>
+      <p class="mnote" id="m_pair_note"></p>
+      <div class="card" id="m_stress" hidden>
+        <h3>融资倾斜能否经受更早的行情？</h3>
+        <p class="gist" id="m_stress_say"></p>
+        <p class="sub">2016-02-16 至 2026-11-04 · 独立的树模型压力测试 · 持 10 只，跌出前 30 名换出 · 成本按换手的 0.3% 估算</p>
+        <div class="scroll"><table class="yt mt" id="m_stress_tb"></table></div>
+        <p class="mnote">同版神经网络的逐年预测从 2019 年才可配对。更早的测试用另一套模型，在前 100 名里按相同方法加入融资排名。未模拟整手和最低佣金。区间用配对日收益差乘 244 折年，每 20 个交易日为一块重抽，单位为百分点。</p>
       </div>
       <div class="card"><h3>每个模型怎么做的、怕什么</h3><div class="scroll"><table class="tx" id="m_desc"></table></div></div>
       <div class="grid g3 imp">
@@ -1147,15 +1163,42 @@ function texts() {
     }
 
     if (BE?.margin) guard('融资倾斜', () => {
-      const m = BE.margin, gap = v => (v < 0 ? '落后 ' : '领先 ') + f2(Math.abs(v)) + ' 个百分点';
+      const showAccount = m => {
+      const gap = v => (v < 0 ? '落后 ' : '领先 ') + f2(Math.abs(v)) + ' 个百分点';
       $('m_margin_gist').textContent = '2023 年以来，融资倾斜对比纯价量，留仓线设在前 30 名时累计' + gap(m.gaps[0]) + '，放宽到前 300 名时累计' + gap(m.gaps[1]) + '。';
       $('m_margin_period').textContent = m.start + ' 至 ' + m.dates.at(-1) + ' · 初始 10 万元 · 股票类目标 65% · 单组历史回测，已扣费，未额外打折 · 月末及期末取点，回撤按日计算';
-      $('m_margin_tb').append(
+      $('m_margin_tb').replaceChildren(
         h('thead', null, h('tr', null, ...['留仓线', '选股排序', '期末（万元）', '复合年化', '最大回撤', '2023 年起累计'].map(x => h('th', null, x)))),
         h('tbody', null, m.rows.map(r => h('tr', null, h('td', null, '前 ' + r.keep + ' 名'), h('td', null, r.name),
           h('td', null, f2(r.end)), h('td', null, h('b', null, pct(r.ann))), h('td', null, pct(r.mdd)), h('td', null, pct(r.recent))))));
       $('m_margin_note').textContent = '按前 30 名留仓，2023 年以来日均收益差折年后的 95% 区间为 ' + m.interval.map(v => sg(v, 2)).join(' 至 ') + ' 个百分点，仍包含零。组合榜单中的五组模型各自调整了股债比例并打折，不能直接与这里的年化比较。历史模型与日常模型有差异，收益能否延续还需独立前瞻验证。';
+      };
+      showAccount(BE.extended || BE.margin);
+      if (BE.extended) {
+        const tabs = $('m_margin_tabs');
+        tabs.hidden = false;
+        tabs.onclick = e => {
+          const btn = e.target.closest('button'); if (!btn) return;
+          for (const item of tabs.children) {
+            item.classList.toggle('on', item === btn);
+            item.setAttribute('aria-pressed', String(item === btn));
+          }
+          showAccount(BE[btn.dataset.set]);
+          drawMargin();
+        };
+      }
       $('m_margin').hidden = $('m_margin_link').hidden = false;
+    });
+
+    if (BE?.stress && MM.stats.tilt) guard('融资长历史', () => {
+      const a = MM.stats.tilt, b = MM.stats.neutral;
+      $('m_focus').hidden = false;
+      $('m_pair_note').textContent = '两批各 50 只时，融资倾斜的年化超额为 ' + pct(a.ex * 100) + '，同版价量为 ' + pct(b.ex * 100) + '。两者使用同一组逐年预测，只改变排序。原 NN3 采用另一版本。融资规则用这段历史研究过，仍需前瞻验证。';
+      const crash = BE.crash;
+      $('m_stress_say').textContent = '2018 年，加入融资排名后全年收益为 ' + pct(crash.mg) + '，原排序为 ' + pct(crash.base) + '。全期和两个分段的收益差区间都包含零。';
+      $('m_stress_tb').append(h('thead', null, h('tr', null, ...['区间','融资年化','原排序年化','融资最大回撤','原排序最大回撤','年化日均差 95% 区间'].map(k => h('th', null, k)))),
+        h('tbody', null, BE.stress.map(r => h('tr', null, h('td', null, r.period), ...[r.tilt,r.base,r.draw,r.control].map(v => h('td', null, pct(v))), h('td', null, r.interval.map(v => sg(v, 2)).join(' 至 '))))));
+      $('m_stress').hidden = false;
     });
 
     if (BE?.reviews?.length) guard('同期复核', () => {
@@ -1397,12 +1440,12 @@ function texts() {
       h('tbody', null, MM.order.map(k => { const m = MM.meta[k]; return h('tr', null, h('td', null, m.name), h('td', null, m.idea), h('td', null, m.hold), h('td', null, m.risk)); })));
     const NM = Object.fromEntries(MM.order.map(k => [k, MM.meta[k].name.split(' ')[0]]));
     NM.mix = '各半';
-    $('m_curve_sub').textContent = MM.start + ' 至 ' + MM.end + ' · 周频 · 累计超额 = 模型净值 ÷ 股票池等权净值，向上表示跑赢';
+    $('m_curve_sub').textContent = MM.start + ' 至 ' + MM.end + ' · 周频 · 累计超额 = 模型净值 ÷ 股票池等权净值 − 1';
     const yrs = Object.keys(MM.years.v1);
     const heat = (v) => v == null ? '' : `background:color-mix(in srgb, var(--${v >= 0 ? 'up' : 'down'}) ${Math.round(Math.min(Math.abs(v) / .25, 1) * 38)}%, transparent)`;
     const S = MM.stats;
     $('m_years').append(h('thead', null, h('tr', null, h('th', null, '年份'), ...MM.order.map(k => h('th', null, NM[k])))),
-      h('tbody', null, yrs.map(y => h('tr', null, h('td', {class: 'num'}, y + (y === MM.end.slice(0, 4) ? ' 至今' : '')),
+      h('tbody', null, yrs.map(y => h('tr', null, h('td', {class: 'num'}, y + (y === MM.end.slice(0, 4) ? ' 至 ' + MM.end.slice(5) : '')),
         ...MM.order.map(k => { const v = MM.years[k][y]; return h('td', {class: 'c ' + cls(v), style: heat(v)}, p1(v)); })))),
       h('tfoot', null, [['年化超额', k => p1(S[k].ex)], ['信息比率', k => S[k].ir.toFixed(2)], ['平均持有', k => S[k].hold_days ? Math.round(S[k].hold_days) + ' 天' : '—'],
         ['年换手', k => S[k].turnover ? S[k].turnover.toFixed(1) + ' 倍' : '—']].map(([a, f]) => h('tr', null, h('td', null, a), ...MM.order.map(k => h('td', null, f(k)))))));
@@ -2142,10 +2185,13 @@ function drawModels() {
   const C = MM.curve, col = {nn3: css('--ink'), f2: css('--s2'), libm: css('--s4'), v1: css('--ink3'), p14: css('--s2'), lgb: css('--s3'), mix: css('--s4'), t5: css('--up')};
   const name = {nn3: 'NN3', f2: 'F2', libm: '公式因子库', v1: 'v1', p14: 'P14', lgb: 'LGB', mix: 'P14+LGB 各半', t5: 'T5 稳进'};
   const dash = {libm: true};   // 与 P14+LGB 同色，用虚线区分
-  const ser = MM.order.map(k => line(name[k] || MM.meta?.[k]?.name || k, mKind === 'ex' ? C[k].map((v, i) => +(v / C.ew[i]).toFixed(4)) : C[k], col[k], k === 'nn3' ? 2.6 : 1.5,
+  col.tilt = css('--down'); col.neutral = css('--ink2');
+  const focus = $('m_focus').getAttribute('aria-pressed') === 'true';
+  const order = focus ? ['tilt','neutral'] : MM.order;
+  const ser = order.map(k => line(name[k] || MM.meta?.[k]?.name || k, mKind === 'ex' ? C[k].map((v, i) => +(v / C.ew[i]).toFixed(4)) : C[k], col[k], k === 'tilt' ? 3 : k === 'neutral' || k === 'nn3' ? 2.2 : 1.5,
     dash[k] ? {lineStyle: {width: 1.5, color: col[k], type: 'dashed'}} : undefined));
   if (mKind === 'ex') ser[0].markLine = {silent: true, symbol: 'none', label: {show: false}, lineStyle: {color: css('--ink3'), type: 'dashed'}, data: [{yAxis: 1}]};
-  else ser.push(line('股票池等权', C.ew, css('--ink2'), 1.2, {lineStyle: {width: 1.2, color: css('--ink2'), type: 'dashed'}}), line('中证1000', C.csi1000, css('--line2'), 1.2));
+  else if (!focus) ser.push(line('股票池等权', C.ew, css('--ink2'), 1.2, {lineStyle: {width: 1.2, color: css('--ink2'), type: 'dashed'}}), line('中证1000', C.csi1000, css('--line2'), 1.2));
   const last = (n) => { const s = ser.find(x => x.name === n); return s ? s.data[s.data.length - 1] : null; };
   mk('c_models', {xAxis: yearAxis(C.d), grid: {top: 34, left: 52},
     legend: {top: 0, left: 0, itemWidth: 16, itemHeight: 3, icon: 'path://M0,0 L16,0 L16,3 L0,3 Z', textStyle: {color: css('--ink2'), fontSize: 12},
@@ -2154,6 +2200,19 @@ function drawModels() {
     yAxis: {axisLabel: {formatter: (v) => mKind === 'ex' ? pct((v - 1) * 100, 0) : v.toFixed(1)}}, series: ser});
 }
 // 模型版块的图：收益与回撤、回撤预算、收益归因（五块、风格、分年）、因子两端、前瞻记录
+function drawMargin() {
+  const be = D.model?.models?.best;
+  if (!be?.margin) return;
+  const m = be[$('m_margin_tabs').querySelector('.on')?.dataset.set] || be.margin;
+  const all = m.rows.flatMap(r => r.values);
+  const min = Math.floor(Math.min(...all) / 5) * 5, max = Math.ceil(Math.max(...all) / 5) * 5;
+  for (const keep of [30, 300]) {
+    mk('c_margin' + keep, {zoom: false, legend: {top: 0, left: 0, textStyle: {color: css('--ink2')}}, grid: {left: 30, right: 20, top: 36},
+      xAxis: {data: m.dates, axisLabel: {color: css('--ink3'), fontSize: 11, interval: (_, v) => v.slice(5, 7) === '01', formatter: v => v.slice(0, 4), hideOverlap: true}},
+      yAxis: {min, max, interval: 5}, tooltip: {valueFormatter: v => v.toFixed(2) + ' 万元'},
+      series: m.rows.filter(r => r.keep === keep).map(r => line(r.name, r.values, css(r.name === '融资倾斜' ? '--down' : '--ink2'), 2.3))});
+  }
+}
 function drawInsight() {
   const IN = D.model?.models?.insight; if (!IN) return;
   const ink = css('--ink'), ink2 = css('--ink2'), ink3 = css('--ink3'), ln = css('--line'), s2 = css('--s2'), s3 = css('--s3'), s4 = css('--s4'), up = css('--up');
@@ -2209,16 +2268,7 @@ function drawInsight() {
   const tag = (at, color) => at ? {label: {show: true, position: at[0], distance: 6, color, fontSize: 11.5, formatter: () => at[1]}} : {};
   // 收益与回撤：四组对照里的每一行一个点；挨在一起的几行合用一个名字
   const BE = D.model?.models?.best;
-  if (BE?.margin) {
-    const m = BE.margin, all = m.rows.flatMap(r => r.values);
-    const min = Math.floor(Math.min(...all) / 5) * 5, max = Math.ceil(Math.max(...all) / 5) * 5;
-    for (const keep of [30, 300]) {
-      mk('c_margin' + keep, {zoom: false, legend: lg, grid: {left: 30, right: 20, top: 36},
-        xAxis: {data: m.dates, axisLabel: {color: ink3, fontSize: 11, interval: (_, v) => v.slice(5, 7) === '01', formatter: v => v.slice(0, 4), hideOverlap: true}},
-        yAxis: {min, max, interval: 5}, tooltip: {valueFormatter: v => v.toFixed(2) + ' 万元'},
-        series: m.rows.filter(r => r.keep === keep).map(r => line(r.name, r.values, r.name === '融资倾斜' ? s2 : s3, 2.3))});
-    }
-  }
+  drawMargin();
   if (BE?.groups?.length && $('c_map')) {
     const gc = {'组合策略': ink, '选股模型': s2, '单项策略': s3, '因子与信号': s4};
     const rows = BE.groups.flatMap(g => g.rows.filter(r => r.ann != null && r.mdd != null).map(r => ({...r, g: g.title, x: Math.abs(r.mdd), y: r.ann})));
@@ -2299,7 +2349,19 @@ function drawAttrYears() {
     series: [...AT.blocks.map((n, i) => ({type: 'bar', name: n, stack: 'y', barMaxWidth: 34, data: Y[i], itemStyle: {color: col[i % col.length], borderColor: bg, borderWidth: 1}})),
       {type: 'line', name: '合计', data: Y[AT.blocks.length], lineStyle: {width: 0, color: ink}, itemStyle: {color: ink, borderColor: bg, borderWidth: 1.5}, symbol: 'circle', symbolSize: 9, showSymbol: true, z: 6}]});
 }
-if ($('m_tabs')) $('m_tabs').onclick =(e) => { const b = e.target.closest('button'); if (!b) return; [...$('m_tabs').children].forEach(x => x.classList.toggle('on', x === b)); mKind = b.dataset.k; drawModels(); };
+if ($('m_tabs')) $('m_tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'm_focus') {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? '显示全部模型' : '只看融资对照';
+  } else {
+    for (const x of $('m_tabs').querySelectorAll('[data-k]')) x.classList.toggle('on', x === b);
+    mKind = b.dataset.k;
+    $('m_curve_sub').textContent = D.model.models.start + ' 至 ' + D.model.models.end + (mKind === 'ex' ? ' · 周频 · 累计超额 = 模型净值 ÷ 股票池等权净值 − 1' : ' · 周频 · 起始净值为 1');
+  }
+  drawModels();
+};
 
 function drawModelLab() {
   const el = $('m_lab_chart'), picker = $('m_lab_groups');

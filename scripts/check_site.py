@@ -10,7 +10,7 @@ import sys
 import unicodedata
 from datetime import date
 from html import unescape
-from math import isfinite
+from math import isfinite, prod
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -346,9 +346,30 @@ def check_best(model, html, problems):
     for review in best.get('reviews', []):
         if not isinstance(review, dict) or set(review) != {'title', 'text'} or not all(isinstance(v, str) for v in review.values()):
             problems.append('同期复核只允许公开标题和摘要')
-    if 'margin' in best:
+    if 'extended' in best:
         try:
-            m = best['margin']
+            models = model['models']
+            curve = models['curve']
+            if models['order'][:2] != ['tilt', 'neutral'] or curve['d'][-1] != models['end']:
+                raise ValueError('配对顺序或结束日期')
+            for k in ('tilt', 'neutral'):
+                lab_points(zip(curve['d'], curve[k], strict=True))
+                if set(models['years'][k]) != set(models['years']['nn3']):
+                    raise ValueError('分年区间')
+                if abs(curve[k][-1] / curve['ew'][-1] - prod(1 + v for v in models['years'][k].values())) > .0001:
+                    raise ValueError('分年超额与曲线不符')
+            lab_keys(best['crash'], 'base mg')
+            for item in best['stress']:
+                lab_keys(item, 'period tilt base draw control interval')
+                for v in [item['tilt'], item['base'], item['draw'], item['control'], *item['interval']]:
+                    lab_num(v)
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            problems.append(f'融资延长回测异常（{exc}）')
+    for field_name in ('margin', 'extended'):
+        if field_name not in best:
+            continue
+        try:
+            m = best[field_name]
             lab_keys(m, 'start dates rows gaps interval')
             date.fromisoformat(m['start'])
             for field in ('gaps', 'interval'):
