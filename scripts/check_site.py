@@ -187,7 +187,7 @@ def validate_lab(d):
     lab_keys(e, 'total species bans gates')
     for s in e['species']:
         lab_keys(s, 'name status representative records')
-        if s['status'] not in {'活跃', '休眠', '禁区'}:
+        if s['status'] not in {'活跃', '休眠', '禁区', '回收'}:
             raise ValueError('物种状态无效')
         if s['representative'] not in s['records']:
             raise ValueError('代表实验未登记')

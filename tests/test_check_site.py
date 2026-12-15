@@ -92,10 +92,6 @@ class DeskCheckTest(unittest.TestCase):
         self.assertTrue(self.desk(self.NAV, self.SHELL.replace("fetch('desk.json", "fetch('other.json")))
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class InsightBudgetCheckTest(unittest.TestCase):
     """“股票放多少”这一块：模拟账户实际用的比例（聚合数）放行，多余字段拦下。"""
     PAGE = ''.join(f'<div id="{i}"></div>' for i in ('m_budget', 'm_attr', 'm_fwd', 'c_budget', 'c_attr_blocks', 'c_attr_styles', 'c_fwd'))
@@ -114,3 +110,47 @@ class InsightBudgetCheckTest(unittest.TestCase):
     def test_extra_fields_are_blocked(self):
         self.assertTrue(self.run_check(dict(self.BUDGET, holdings=['x'])))
         self.assertTrue(self.run_check(dict(self.BUDGET, parts=[dict(name='价量十只', share=37.14, code='x')])))
+
+
+class SpeciesStatusCheckTest(unittest.TestCase):
+    """实验物种状态：回收池是正式状态应放行，未知状态仍拦下。"""
+    MODEL_NAMES = ('NN3T1', 'NN3W20', 'PVPLUS', 'PVW', 'PVO', 'PVPLUSB', 'PVWB', 'PVT', 'PVTB', 'PVENS',
+                   'B_PV2', 'ARCH3', 'MT1', 'EV11', 'EV12', 'SEQ1', 'LIST1', 'LIST2', 'TDW1', 'TDW2',
+                   'TDW3', 'HUBER', 'HUBERM', 'FMA1', 'FMB1', 'v1', 'P14', 'LGB', 'T5', 'NN3', 'NN3S',
+                   'C1', 'ABLCORE', 'ABLPV', 'ABLMOD', 'ABLFUND', 'ABLF2', 'ONLYPV', 'ONLYFUND', 'ONLYMOD',
+                   'R3_IRANK_G', 'R3_IRANK_25', 'R3_IRANK_50', 'R3_IRANK_100', 'R3_IRANK_50P')
+
+    def lab(self, status):
+        year = [None] * 7 + [{'return_pct': 0.0, 'band_pct': None}]
+        record = dict(id='X1', conclusion='完成', metrics='')
+        return dict(
+            schema=2,
+            strategies=[dict(name='策略A', group='回测', rule='规则', period=['2020-01-01'], paths=1,
+                             annual_pct=0.0, sharpe=0.0, calmar=0.0, drawdown_pct=0.0, worst_year_pct=0.0)],
+            accounts=[dict(name='账户A', start='2020-01-01', end='2020-01-01', latest_nav=1.0, return_pct=0.0,
+                           series=[['2020-01-01', 1.0]],
+                           benchmarks=[dict(name=n, return_pct=0.0, series=[['2020-01-01', 1.0]])
+                                       for n in ('沪深300', '中证1000', '中证2000')])],
+            models=[dict(name=n, delta_pp=0.0, nw_t=0.0, wins=None, conclusion='结论', category='类别',
+                         structure='结构', features='特征', target='目标', seeds=None, date='2020-01-01', note='')
+                    for n in self.MODEL_NAMES],
+            annual=[dict(name=n, group=g, end='2026-01-01', values=year)
+                    for g, n in (('回测', 'NN3T1 候选池 100 只'), ('回测', '策略A'), ('模拟账户', '账户A'))],
+            factors=dict(rounds=0, families=[], models=[], events=[]),
+            experiments=dict(
+                total=1, bans=[], gates=[],
+                species=[dict(name='基本面月频', status=status, representative=record, records=[record])]),
+            dataset=dict(samples=0, period='', unavailable_days=0, fields=[], review_count=0,
+                         agreement_fields=[], agreement=[], event_windows=[], events=[], predictions=[]),
+        )
+
+    def test_recycle_status_passes(self):
+        check_site.validate_lab(self.lab('回收'))
+
+    def test_unknown_status_is_blocked(self):
+        with self.assertRaisesRegex(ValueError, '物种状态无效'):
+            check_site.validate_lab(self.lab('放弃'))
+
+
+if __name__ == '__main__':
+    unittest.main()
