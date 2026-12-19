@@ -430,6 +430,32 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
 .ph+div:empty+.card,.ph+div[hidden]+.card{margin-top:0;border-top:0;padding-top:0}
 .mnote{margin:11px 0 0;max-width:62em;font-size:13px;line-height:1.72;color:var(--ink2);text-wrap:pretty}
 .mnote:empty{display:none}
+.ex-switches{display:flex;align-items:center;flex-wrap:wrap;gap:12px 32px;margin:16px 0}
+.ex-switches>div{display:flex;gap:10px;align-items:center}
+.ex-switches span,.ex-head{font-size:13px;color:var(--ink2)}
+.ex-switches button{font:inherit;font-size:14px;padding:5px 10px;border:1px solid transparent;color:var(--ink2);background:transparent;cursor:pointer;border-radius:5px}
+.ex-switches button[aria-pressed="true"]{background:var(--panel2);border-color:var(--line2);font-weight:600;color:var(--ink)}
+.ex-switches button:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
+.ex-grid{display:grid;grid-template-columns:minmax(86px,.75fr) repeat(2,minmax(0,2.3fr));column-gap:clamp(12px,3vw,46px);align-items:center}
+.ex-grid>div{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.ex-grid+.ex-grid{font-size:14px;border-top:1px solid var(--line);padding:11px 0}
+.ex-head{padding:0 0 8px}
+.ex-grid .ex-value{font:500 14px var(--mono);text-align:right;min-width:66px}
+.ex-rail{position:relative;flex:1;height:8px;background:var(--panel2);border-radius:2px}
+.ex-rail>i{display:block;border-radius:2px;background:var(--s2);height:100%}
+.ex-grid div:last-child .ex-rail>i{background:var(--s3)}
+.ex-rail:after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--target);border-left:1px solid var(--ink2)}
+#m_execution_table td,#m_execution_table th{padding:8px}
+@media(max-width:600px){
+  .ex-grid{grid-template-columns:80px repeat(2,minmax(0,1fr));column-gap:12px}
+  .ex-grid+.ex-grid{font-size:13px;padding:10px 0}
+  .ex-grid>div{flex-direction:column-reverse;align-items:stretch;gap:7px}
+  .ex-grid .ex-value{font-size:13px;min-width:0;text-align:left}
+  .ex-rail{height:6px;flex:auto}
+  .ex-head{font-size:12px}
+  .ex-switches{gap:6px 12px}
+  .ex-switches button{font-size:13px;padding:5px 9px}
+}
 .mnote+.mnote{margin-top:6px}
 .mnote+details.more,.spec+details.more{margin-top:12px}
 .mnote+.spec{margin-top:12px}
@@ -751,6 +777,34 @@ tr.sum td{border-top:1px solid var(--ink)}
         <div class="chart" id="c_size_stress" style="height:285px" role="img" aria-label="十三档股票仓位下，三种选股规则最坏路径的最大回撤"></div>
         <div class="scroll"><table class="yt mt" id="m_size_stress_tb" aria-label="相同股票仓位下的历史压力对照"></table></div>
         <p class="mnote" id="m_size_stress_note"></p>
+      </div>
+      <div class="card" id="m_execution" hidden>
+        <h3>卖出的钱，什么时候能用来买入？</h3>
+        <p class="gist" id="m_execution_say" aria-live="polite"></p>
+        <p class="sub">十万元模拟账户，两批各五个名额。固定选股顺序，改变回款、买入和确定股数的时间。新买预算按每个名额计算，实际股票仓位随成交变化。</p>
+        <div class="ex-switches" id="m_execution_controls">
+          <div role="group" aria-label="每个名额的新买预算">
+            <span>新买预算</span>
+            <button type="button" data-budget="65" aria-pressed="true">65%</button>
+            <button type="button" data-budget="100" aria-pressed="false">全额</button>
+          </div>
+          <div role="group" aria-label="观察区间">
+            <span>观察区间</span>
+            <button type="button" data-window="full" aria-pressed="true">全期</button>
+            <button type="button" data-window="recent" aria-pressed="false">2023 年起</button>
+          </div>
+        </div>
+        <p class="sub" id="m_execution_sub"></p>
+        <div id="m_execution_plot" role="group" aria-label="四种成交假设的年化收益与最大回撤幅度"></div>
+        <p class="mnote" id="m_execution_note"></p>
+        <div class="scroll" tabindex="0" role="region" aria-label="成交指标明细，窄屏可左右滑动">
+          <table class="yt mt" id="m_execution_table" aria-label="各项指标的五组中位数及双窗达标数量"></table>
+        </div>
+        <details class="more"><summary>四种成交假设和统计口径</summary>
+          <p class="mnote">同日回款按当日均价卖出再买入。只用昨日现金时，今天的卖款要到下一交易日才可使用。隔日买入让全部买单再等一个交易日，按实际成交均价计算手数。提前定量在隔日买入的基础上，按前收的 110% 预留资金并锁定股数，买不到就空着。预留价只用来控制预算。</p>
+          <p class="mnote">单边滑点 0.1%，每笔佣金最低 5 元，印花税按交易日计算。夏普比率按 244 个交易日、无风险收益为零计算，卡玛比率用年化除以最大回撤幅度。最差年只计完整自然年。近段沿用上年末净值。每项各取五组中位数，不能用表中两项中位数相除复原另一项。</p>
+          <p class="mnote">当天卖款能否赶上买单取决于成交顺序。日均价无法还原盘口、排队和回款时点，五组模型也共享一段行情。这些数字只用于比较执行假设，不能外推为预期收益。</p>
+        </details>
       </div>
     </div>
 
@@ -1357,6 +1411,48 @@ function texts() {
       $('m_small_note').textContent = SM.note;
     }
 
+    if (D.executionReview) guard('成交时序', () => {
+      const report = D.executionReview, controls = $('m_execution_controls');
+      const names = {same: '同日回款', previous: '只用昨日现金', next: '隔日买入', fixed: '提前定量'};
+      const fmt = v => v.toFixed(2).replace('-', '−') + '%';
+      let budget = 65, period = 'full';
+      const render = () => {
+        const scenarios = report.rows.filter(row => row.budget === budget);
+        const rows = scenarios.map(row => ({...row[period], name: names[row.method], both: row.both}));
+        const [first,,, last] = rows;
+        const limit = Math.max(40, ...rows.map(r => Math.ceil(Math.max(Math.abs(r.annual), r.loss) / 5) * 5));
+        const metric = (v, mark) => h('div', null, h('span', {class: 'ex-rail', 'aria-hidden': 'true',
+          style: '--target:' + mark / limit * 100 + '%'}, h('i', {style: 'width:' + Math.abs(v) / limit * 100 + '%'})),
+          h('span', {class: 'ex-value'}, fmt(v)));
+        const change = (d, up, down) => Math.abs(d) < .005 ? '持平' : (d > 0 ? up : down) + Math.abs(d).toFixed(2) + ' 个百分点';
+        say('m_execution_say', '从同日回款改成隔日买入并提前定量，年化收益从 ' + fmt(first.annual) + ' 变为 '
+          + fmt(last.annual) + '，最大回撤' + change(last.loss - first.loss, '加深 ', '减轻 ') + '。');
+        say('m_execution_sub', (period === 'full' ? report.start : report.recentStart) + ' 至 ' + report.end
+          + '，每项取五组模型中位数。竖线标出 20% 年化与 30% 回撤，回撤条越短越好。');
+        $('m_execution_plot').replaceChildren(
+          h('div', {class: 'ex-grid ex-head'}, h('span', null, '执行假设'), h('span', null, '年化收益'), h('span', null, '最大回撤幅度')),
+          ...rows.map(r => h('div', {class: 'ex-grid'}, h('span', null, r.name), metric(r.annual, 20), metric(r.loss, 30))));
+        say('m_execution_note', '提前定量后，日均股票仓位为 ' + fmt(last.exposure) + '。在全期和 2023 年以来都达到年化至少 20%、回撤不超过 30% 的有 '
+          + last.both + ' 组，共 ' + report.models + ' 组。');
+        const heads = ['执行假设', '日均股票仓位', '夏普', '卡玛', '最差年', '本段达标', '两段均达标'];
+        $('m_execution_table').replaceChildren(
+          h('thead', null, h('tr', null, heads.map(x => h('th', {scope: 'col'}, x)))),
+          h('tbody', null, rows.map(r => h('tr', null, h('td', null, r.name),
+            ...[fmt(r.exposure), r.sharpe.toFixed(2), r.calmar.toFixed(2), fmt(r.worstYear),
+              r.passCount + '/' + report.models, r.both + '/' + report.models].map(v => h('td', {class:'c'}, v))))));
+        for (const button of controls.querySelectorAll('button')) {
+          button.setAttribute('aria-pressed', String(button.dataset.budget ? +button.dataset.budget === budget : button.dataset.window === period));
+        }
+      };
+      controls.onclick = ev => {
+        const b = ev.target.closest('button'); if (!b) return;
+        if (b.dataset.budget) budget = +b.dataset.budget;
+        if (b.dataset.window) period = b.dataset.window;
+        render();
+      };
+      render();
+      $('m_execution').hidden = false;
+    });
     // ---- 回撤预算、收益归因、前瞻记录（聚合数字，已是百分数）；回撤预算和前瞻记录的图在 drawInsight 里画
     const IN = MM.insight;
     if (IN) {

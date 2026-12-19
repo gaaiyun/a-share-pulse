@@ -174,5 +174,37 @@ class SpeciesStatusCheckTest(unittest.TestCase):
             check_site.validate_lab(self.lab('放弃'))
 
 
+class ExecutionReviewTest(unittest.TestCase):
+    def setUp(self):
+        import json
+        path = Path(__file__).resolve().parents[1] / 'data' / 'execution_review.json'
+        self.data = json.loads(path.read_text(encoding='utf-8'))
+
+    def test_aggregate_only(self):
+        self.assertTrue(check_site.valid_execution(self.data))
+        for key in ['code', 'portfolio', 'path', 'label']:
+            self.data['rows'][0]['full'][key] = 'forbidden'
+            self.assertFalse(check_site.valid_execution(self.data))
+            del self.data['rows'][0]['full'][key]
+
+    def test_scope_and_counts(self):
+        first = self.data['rows'][0]
+        for key, value in [('method', 'other'), ('budget', 50), ('both', 4), ('both', False)]:
+            self.assertFalse(check_site.valid_execution(dict(self.data, rows=[dict(first, **{key: value})]
+                                                               + self.data['rows'][1:])))
+        self.assertFalse(check_site.valid_execution(dict(self.data, end='2020-01-02')))
+        self.assertFalse(check_site.valid_execution(dict(self.data, rows=self.data['rows'][:-1])))
+        self.assertFalse(check_site.valid_execution(dict(self.data, rows=self.data['rows'][:2]*4)))
+
+    def test_numbers_are_finite_and_plausible(self):
+        for key, value in [('annual', float('inf')), ('sharpe', '1.2'), ('loss', -1), ('calmar', False),
+                           ('exposure', 120), ('passCount', 7), ('passCount', 2.5)]:
+            row = self.data['rows'][0]['recent']
+            old = row[key]
+            row[key] = value
+            self.assertFalse(check_site.valid_execution(self.data))
+            row[key] = old
+
+
 if __name__ == '__main__':
     unittest.main()

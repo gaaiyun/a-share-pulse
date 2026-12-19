@@ -1,0 +1,192 @@
+{
+  "start": "2020-01-02",
+  "end": "2026-11-04",
+  "recentStart": "2023-01-03",
+  "models": 5,
+  "rows": [
+    {
+      "method": "same",
+      "budget": 65,
+      "full": {
+        "annual": 18.46,
+        "calmar": 0.72,
+        "exposure": 61.93,
+        "loss": 24.98,
+        "sharpe": 1.18,
+        "worstYear": -14.32,
+        "passCount": 0
+      },
+      "recent": {
+        "annual": 17.1,
+        "calmar": 0.78,
+        "exposure": 62.63,
+        "loss": 21.83,
+        "sharpe": 1.09,
+        "worstYear": 4.03,
+        "passCount": 0
+      },
+      "both": 0
+    },
+    {
+      "method": "same",
+      "budget": 100,
+      "full": {
+        "annual": 28.9,
+        "calmar": 0.71,
+        "exposure": 96.59,
+        "loss": 39.03,
+        "sharpe": 1.18,
+        "worstYear": -24.07,
+        "passCount": 0
+      },
+      "recent": {
+        "annual": 26.56,
+        "calmar": 0.81,
+        "exposure": 97.79,
+        "loss": 32.99,
+        "sharpe": 1.09,
+        "worstYear": 6.62,
+        "passCount": 0
+      },
+      "both": 0
+    },
+    {
+      "method": "previous",
+      "budget": 65,
+      "full": {
+        "annual": 16.21,
+        "calmar": 0.68,
+        "exposure": 56.46,
+        "loss": 22.46,
+        "sharpe": 1.11,
+        "worstYear": -11.15,
+        "passCount": 0
+      },
+      "recent": {
+        "annual": 15.29,
+        "calmar": 0.74,
+        "exposure": 57.16,
+        "loss": 20.58,
+        "sharpe": 1.06,
+        "worstYear": 6.03,
+        "passCount": 0
+      },
+      "both": 0
+    },
+    {
+      "method": "previous",
+      "budget": 100,
+      "full": {
+        "annual": 17.08,
+        "calmar": 0.6,
+        "exposure": 59.72,
+        "loss": 29.0,
+        "sharpe": 1.04,
+        "worstYear": -9.1,
+        "passCount": 0
+      },
+      "recent": {
+        "annual": 11.13,
+        "calmar": 0.43,
+        "exposure": 60.27,
+        "loss": 26.15,
+        "sharpe": 0.73,
+        "worstYear": 0.21,
+        "passCount": 0
+      },
+      "both": 0
+    },
+    {
+      "method": "next",
+      "budget": 65,
+      "full": {
+        "annual": 17.73,
+        "calmar": 0.73,
+        "exposure": 57.93,
+        "loss": 24.21,
+        "sharpe": 1.17,
+        "worstYear": -12.54,
+        "passCount": 0
+      },
+      "recent": {
+        "annual": 16.57,
+        "calmar": 0.74,
+        "exposure": 58.77,
+        "loss": 21.34,
+        "sharpe": 1.12,
+        "worstYear": 3.12,
+        "passCount": 0
+      },
+      "both": 0
+    },
+    {
+      "method": "next",
+      "budget": 100,
+      "full": {
+        "annual": 27.38,
+        "calmar": 0.7,
+        "exposure": 90.35,
+        "loss": 37.01,
+        "sharpe": 1.17,
+        "worstYear": -20.8,
+        "passCount": 0
+      },
+      "recent": {
+        "annual": 25.41,
+        "calmar": 0.76,
+        "exposure": 91.72,
+        "loss": 31.81,
+        "sharpe": 1.11,
+        "worstYear": 5.15,
+        "passCount": 0
+      },
+      "both": 0
+    },
+    {
+      "method": "fixed",
+      "budget": 65,
+      "full": {
+        "annual": 15.58,
+        "calmar": 0.67,
+        "exposure": 52.34,
+        "loss": 22.33,
+        "sharpe": 1.17,
+        "worstYear": -10.72,
+        "passCount": 0
+      },
+      "recent": {
+        "annual": 14.97,
+        "calmar": 0.73,
+        "exposure": 53.09,
+        "loss": 19.46,
+        "sharpe": 1.12,
+        "worstYear": 2.64,
+        "passCount": 0
+      },
+      "both": 0
+    },
+    {
+      "method": "fixed",
+      "budget": 100,
+      "full": {
+        "annual": 25.31,
+        "calmar": 0.69,
+        "exposure": 82.04,
+        "loss": 33.47,
+        "sharpe": 1.18,
+        "worstYear": -18.23,
+        "passCount": 1
+      },
+      "recent": {
+        "annual": 23.62,
+        "calmar": 0.77,
+        "exposure": 83.27,
+        "loss": 29.02,
+        "sharpe": 1.12,
+        "worstYear": 4.87,
+        "passCount": 2
+      },
+      "both": 1
+    }
+  ]
+}

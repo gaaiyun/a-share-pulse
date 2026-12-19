@@ -466,6 +466,42 @@ def _valid_size_stress(block):
             abs(rows[0]['ann'] - rows[1]['ann'] - block['loss']) < .016)
 
 
+def valid_execution(block):
+    """资金时序只接受固定的四组对照和两个窗口。禁止自由文本、逐股和逐账户数据。"""
+    if not isinstance(block, dict) or set(block) != {'start', 'end', 'recentStart', 'models', 'rows'}:
+        return False
+    try:
+        labels = [block[k] for k in ('start', 'recentStart', 'end')]
+        stamps = [date.fromisoformat(x) for x in labels]
+    except (ValueError, TypeError):
+        return False
+    if labels != [d.isoformat() for d in stamps] or not stamps[0] < stamps[1] < stamps[2]:
+        return False
+    size, rows = block['models'], block['rows']
+    if type(size) is not int or size != 5 or not isinstance(rows, list) or len(rows) != 8:
+        return False
+    limits = {'annual': (-100, 500), 'loss': (0, 100), 'exposure': (0, 100), 'sharpe': (-10, 10),
+              'calmar': (-30, 30), 'worstYear': (-100, 500), 'passCount': (0, size)}
+    expected = [(m, b) for m in ('same', 'previous', 'next', 'fixed') for b in (65, 100)]
+    for row, pair in zip(rows, expected):
+        if not isinstance(row, dict) or set(row) != {'method', 'budget', 'full', 'recent', 'both'}:
+            return False
+        if (row['method'], row['budget']) != pair or type(row['budget']) is not int:
+            return False
+        for window in ('full', 'recent'):
+            stats = row[window]
+            if not isinstance(stats, dict) or set(stats) != set(limits) or type(stats['passCount']) is not int:
+                return False
+            for key, (lo, hi) in limits.items():
+                v = stats[key]
+                if type(v) not in (int, float) or not lo <= v <= hi or round(v, 2) != v:
+                    return False
+        a, b = row['full']['passCount'], row['recent']['passCount']
+        if type(row['both']) is not int or not max(0, a + b - size) <= row['both'] <= min(a, b):
+            return False
+    return True
+
+
 def check_insight(model, html, problems):
     """选股模型「股票放多少 / 收益从哪来 / 前瞻记录」：字段白名单，只放聚合数字和白话名称。"""
     block = ((model or {}).get('models') or {}).get('insight')
@@ -626,6 +662,11 @@ def main():
     check_factor_audit(D.get('model'), html, problems)
     check_formula_recalc(D.get('model'), html, problems)
     check_insight(D.get('model'), html, problems)
+    if not valid_execution(D.get('executionReview')):
+        problems.append('成交时序对照数据缺失、字段越界或计数不一致')
+    for name in ('m_execution', 'm_execution_plot', 'm_execution_table', 'm_execution_controls'):
+        if f'id="{name}"' not in html:
+            problems.append(f'首页缺少 {name}')
     check_lab_artifacts(html, problems)
     check_desk(html, problems)
     for p in problems:
