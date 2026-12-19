@@ -418,7 +418,9 @@ def check_best(model, html, problems):
 
 
 INSIGHT_FIELDS = {
-    '': {'updated', 'attribution', 'budget', 'forward'},
+    '': {'updated', 'attribution', 'budget', 'forward', 'sizeStress'},
+    'sizeStress': {'share', 'shares', 'paths', 'period', 'gain', 'loss', 'improved', 'rows', 'note'},
+    'sizeStress.rows': {'name', 'ann', 'mdd', 'mdd_worst', 'cap30', 'cap25', 'worstSeries'},
     'attribution': {'period', 'weeks', 'paths', 'objects', 'blocks', 'styles', 'years', 'yearly', 'note'},
     # exposure：九项风格的平均暴露（和 styles 同序）；yearly：这个对象自己的分年拆分（和顶层 yearly 同形）。都是聚合数，可有可无
     'attribution.objects': {'name', 'total', 'blocks', 'bands', 'style', 'specific_t', 'exposure', 'yearly'},
@@ -432,6 +434,38 @@ INSIGHT_FIELDS = {
 }
 
 
+def _valid_size_stress(block):
+    def numeric(v):
+        return type(v) in (int, float) and isfinite(v)
+
+    shares = list(range(40, 101, 5))
+    if not isinstance(block, dict) or set(block) != INSIGHT_FIELDS['sizeStress']:
+        return False
+    if block['share'] != 65 or block['paths'] != 20 or block['shares'] != shares:
+        return False
+    if not all(numeric(block[k]) for k in ('gain', 'loss', 'improved')) or not 0 <= block['improved'] <= 20:
+        return False
+    if not isinstance(block['period'], list) or len(block['period']) != 2 or not isinstance(block['note'], str):
+        return False
+    if not all(isinstance(s, str) and re.fullmatch(r'\d{4}-\d\d-\d\d', s) for s in block['period']):
+        return False
+    rows = block['rows']
+    if not isinstance(rows, list) or len(rows) != 3:
+        return False
+    for row, name in zip(rows, ('原规则', '提高市值门槛', '等量随机剔除')):
+        if not isinstance(row, dict) or set(row) != INSIGHT_FIELDS['sizeStress.rows'] or row['name'] != name:
+            return False
+        if not all(numeric(row[k]) for k in ('ann', 'mdd', 'mdd_worst')) or not -100 <= row['mdd_worst'] <= row['mdd'] <= 0:
+            return False
+        line = row['worstSeries']
+        if not isinstance(line, list) or len(line) != len(shares) or not all(numeric(v) and -100 <= v <= 0 for v in line):
+            return False
+        if line[5] != row['mdd_worst'] or row['cap25'] not in shares or row['cap30'] not in shares or row['cap25'] > row['cap30']:
+            return False
+    return (abs(rows[1]['mdd'] - rows[0]['mdd'] - block['gain']) < .016 and
+            abs(rows[0]['ann'] - rows[1]['ann'] - block['loss']) < .016)
+
+
 def check_insight(model, html, problems):
     """选股模型「股票放多少 / 收益从哪来 / 前瞻记录」：字段白名单，只放聚合数字和白话名称。"""
     block = ((model or {}).get('models') or {}).get('insight')
@@ -440,6 +474,12 @@ def check_insight(model, html, problems):
     for id_ in ('m_budget', 'm_attr', 'm_fwd', 'c_budget', 'c_attr_blocks', 'c_attr_styles', 'c_fwd'):
         if f'id="{id_}"' not in html:
             problems.append(f'首页缺少 {id_}')
+    if 'sizeStress' in block:
+        if not _valid_size_stress(block['sizeStress']):
+            problems.append('市值压力对照数据不完整或不一致')
+        for part in ('m_size_stress', 'c_size_stress', 'm_size_stress_tb'):
+            if f'id="{part}"' not in html:
+                problems.append(f'首页缺少 {part}')
     for path, allowed in INSIGHT_FIELDS.items():
         node, *rest = [block] if not path else [block] + path.split('.')
         for key in rest:

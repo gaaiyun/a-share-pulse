@@ -107,6 +107,28 @@ class InsightBudgetCheckTest(unittest.TestCase):
     def test_in_use_fields_pass(self):
         self.assertEqual(self.run_check(self.BUDGET), [])
 
+    def test_size_stress_requires_three_consistent_aggregate_series(self):
+        page = self.PAGE + '<div id="m_size_stress"><div id="c_size_stress"></div><table id="m_size_stress_tb"></table></div>'
+        rows = [dict(name=n, ann=10, mdd=-24, mdd_worst=-29, cap25=55, cap30=65, worstSeries=[-18,-20,-22,-24,-26,-29,-32,-33,-37,-42,-44,-47,-51])
+                for n in ('原规则', '提高市值门槛', '等量随机剔除')]
+        data = dict(share=65, shares=list(range(40, 101, 5)), paths=20, period=['2010-01-08', '2026-11-27'],
+                    gain=0, loss=0, improved=14, rows=rows, note='历史回放')
+
+        def check(html=page):
+            errors = []
+            check_site.check_insight(dict(models=dict(insight=dict(sizeStress=data))), html, errors)
+            return errors
+
+        self.assertEqual(check(), [])
+        self.assertTrue(check(self.PAGE))
+        rows[0]['holding'] = '不可公开'
+        self.assertTrue(check())
+        rows[0].pop('holding')
+        rows[1]['worstSeries'][5] = -27
+        self.assertTrue(check())
+        rows.pop()
+        self.assertTrue(check())
+
     def test_extra_fields_are_blocked(self):
         self.assertTrue(self.run_check(dict(self.BUDGET, holdings=['x'])))
         self.assertTrue(self.run_check(dict(self.BUDGET, parts=[dict(name='价量十只', share=37.14, code='x')])))

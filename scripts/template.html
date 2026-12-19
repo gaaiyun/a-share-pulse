@@ -744,6 +744,14 @@ tr.sum td{border-top:1px solid var(--ink)}
         <div class="scroll"><table class="yt mt" id="m_budget_tb"></table></div>
         <p class="mnote" id="m_budget_note"></p>
       </div>
+      <div class="card" id="m_size_stress" hidden>
+        <h3>少买小市值股票，回撤能降多少？</h3>
+        <p class="gist" id="m_size_stress_say"></p>
+        <p class="sub" id="m_size_stress_sub"></p>
+        <div class="chart" id="c_size_stress" style="height:285px" role="img" aria-label="十三档股票仓位下，三种选股规则最坏路径的最大回撤"></div>
+        <div class="scroll"><table class="yt mt" id="m_size_stress_tb" aria-label="相同股票仓位下的历史压力对照"></table></div>
+        <p class="mnote" id="m_size_stress_note"></p>
+      </div>
     </div>
 
     <div class="mpart" id="mt_model">
@@ -1384,6 +1392,26 @@ function texts() {
             h('td', {class: 'c'}, over(r.year_worst)), h('td', {class: 'c'}, over(r.shock))))));
         $('m_budget_note').textContent = BU.note + '加粗的格子超过了 ' + BU.limit + '% 的上限。回测不是预期：这段历史里国债走了长牛，往后股债的搭配效果要打折。';
       }
+      const SS = IN.sizeStress;
+      if (SS?.rows?.length === 3) guard('市值门槛与回撤', () => {
+        const [base, higher] = SS.rows;
+        $('m_size_stress').hidden = false;
+        const change = (v, pos, neg) => (v >= 0 ? pos : neg) + Math.abs(v).toFixed(2) + ' 个百分点';
+        const cap = higher.cap30 === base.cap30 ? '两种规则在 30% 回撤限制下都只能放到 ' + higher.cap30 + '%。'
+          : '按 30% 回撤限制倒推，股票仓位上限从 ' + base.cap30 + '% 变为 ' + higher.cap30 + '%。';
+        say('m_size_stress_say', '股票占 ' + SS.share + '% 时，提高市值门槛使最大回撤中位数'
+          + change(SS.gain, '改善 ', '加深 ') + '，年化收益' + change(SS.loss, '少 ', '多 ') + '。' + cap);
+        say('m_size_stress_sub', SS.period.join(' 至 ') + '。' + SS.paths + ' 条路径里有 ' + SS.improved
+          + ' 条回撤变浅。图中每个点都取该档最差的一条路径，越靠上回撤越小。');
+        const head = ['选股规则', '年化中位', '回撤中位', '最坏回撤', '限回撤 30%', '限回撤 25%'];
+        const fmt = v => v.toFixed(2).replace('-', '−') + '%';
+        $('m_size_stress_tb').append(h('thead', null, h('tr', null, ...head.map(x => h('th', null, x)))),
+          h('tbody', null, SS.rows.map(r => h('tr', r === higher ? {style:'background:var(--panel2)'} : null,
+            h('td', null, r.name), ...[r.ann, r.mdd, r.mdd_worst].map(v => h('td', {class:'c'}, fmt(v))),
+            h('td', {class:'c'}, r.cap30 + '%'), h('td', {class:'c'}, r.cap25 + '%')))));
+        say('m_size_stress_note', '表中前三项按股票占 ' + SS.share + '% 计算，后两列是所有路径都不越线时能选的最高仓位。'
+          + SS.note + ' 随机组只用作对照。');
+      });
       const AT = IN.attribution;
       if (AT?.objects?.length) guard('收益归因', () => {
         $('m_attr').hidden = false;
@@ -2293,6 +2321,20 @@ function drawInsight() {
         line('只年初调回·最坏', R.map(r => r.year_worst), s3, 1.6, dot(1.6, s3, 'dashed')),
         line('假想熊市', R.map(r => r.shock), ink3, 1.4, dot(1.4, ink3, 'dotted', 5)),
       ]});
+  }
+  const SS = IN.sizeStress;
+  if (SS?.rows?.length === 3) {
+    const colors = [ink2, s2, s3];
+    mk('c_size_stress', {zoom: false, grid: {top: 40, left: 46, right: 22, bottom: 28},
+      legend: {...lg, type: 'scroll', right: 0, itemGap: 10},
+      xAxis: {data: SS.shares.map(s => s + '%'), boundaryGap: false, axisLabel: {hideOverlap: true, showMinLabel: true, showMaxLabel: true}},
+      yAxis: {scale: true, axisLabel: {formatter: '{value}%'}},
+      series: SS.rows.map((r, i) => line(r.name, r.worstSeries, colors[i], 2, {
+        showSymbol: true, symbol: ['circle', 'diamond', 'rect'][i], symbolSize: i === 1 ? 8 : 5,
+        lineStyle: {color: colors[i], width: i === 1 ? 2.4 : 1.6, type: i === 2 ? 'dashed' : 'solid'},
+        ...(i === 0 ? {markLine: {silent: true, symbol: 'none', lineStyle: {color: ink3, type: 'dashed'},
+          label: {position: 'insideStartBottom', formatter: '回撤 30% 限制', color: ink2}, data: [{yAxis: -30}]}} : {})
+      }))});
   }
   const FW = IN.forward;
   if (FW?.accounts?.length) {
