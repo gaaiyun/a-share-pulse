@@ -446,8 +446,20 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
 .ex-grid div:last-child .ex-rail>i{background:var(--s3)}
 .ex-rail:after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--target);border-left:1px solid var(--ink2)}
 #m_execution_table td,#m_execution_table th{padding:8px}
-#model_sec #m_cash{scroll-margin-top:108px}
-#m_cash h3{font-size:19px}
+#model_sec #m_cash,#model_sec #m_pair_live{scroll-margin-top:108px}
+#m_cash h3,#m_pair_live h3{font-size:19px}
+#m_pair_live .grid{align-items:start}
+#m_pair_live .grid>*{min-width:0}
+#m_pair_live table{table-layout:fixed;margin-bottom:9px}
+#m_pair_live th:first-child{width:28%}
+#m_pair_live tbody th{color:var(--ink2);border-bottom:1px solid var(--line)}
+#m_pair_live td{font:500 clamp(12px,1.4vw,15px) var(--mono);padding:8px 3px}
+#m_pair_live thead th{font-size:14px;color:var(--ink);padding-right:3px}
+#m_pair_live thead th:nth-child(2){color:var(--s3)}
+#m_pair_live thead th:last-child{color:var(--s2)}
+#m_pair_live .chart{height:230px}
+#m_pair_lag{color:var(--amber);font-weight:600}
+#m_pair_live_link{color:var(--cyan);font-weight:600}
 #m_cash .stat{margin:14px 0 22px}
 #m_cash .stat b{white-space:nowrap;font-variant-numeric:tabular-nums}
 #m_cash .grid>*{min-width:0}
@@ -724,7 +736,7 @@ tr.sum td{border-top:1px solid var(--ink)}
 
     <div class="mpart" id="mt_sum">
       <p class="verdict" id="m_lead"></p>
-      <p class="mnote" id="m_margin_link" hidden>融资研究　<a href="#m_cash" id="m_cash_link">10 万元融资重排</a>　<a href="#m_curves">分散选股超额</a>　<a href="#m_margin">留仓规则</a>　<a href="#m_mechanism">集中持仓归因</a>　<a href="#m_stress">2016 年起压力测试</a></p>
+      <p class="mnote" id="m_margin_link" hidden>融资研究　<a href="#m_pair_live" id="m_pair_live_link">双账户每日模拟</a>　<a href="#m_cash" id="m_cash_link">10 万元融资重排</a>　<a href="#m_curves">分散选股超额</a>　<a href="#m_margin">留仓规则</a>　<a href="#m_mechanism">集中持仓归因</a>　<a href="#m_stress">2016 年起压力测试</a></p>
       <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
       <p class="mnote" id="m_lead_note" hidden></p>
       <div class="grid g23">
@@ -832,7 +844,7 @@ tr.sum td{border-top:1px solid var(--ink)}
     </div>
 
     <div class="mpart" id="mt_model">
-      <header class="ph"><span class="num">10.2</span><h3>选股模型</h3></header>
+      <header class="ph"><span class="num">10.2</span><h3>选股模型</h3><a href="#m_pair_live">看每日模拟 ↓</a></header>
       <div class="card" id="m_cash" hidden>
         <h3>10 万元账户 · 融资重排</h3>
         <p class="gist" id="m_cash_gist"></p>
@@ -869,6 +881,30 @@ tr.sum td{border-top:1px solid var(--ink)}
           <p class="mnote">10 万元分成两批，每批 5 万元、5 个名额，交替调整。原持仓仍在前 30 名可继续持有。每批同一行业最多一只，两批可持有同一只。排定名单后的第一个交易日先卖出，收盘后按收盘价的 110% 预留资金，提前锁定 100 股的整数倍。再下一个交易日按日均价加滑点模拟买入。超出预留价或无法买入就跳过，不递补。预留价只用于计算可买股数。</p>
           <p class="mnote">佣金双边万分之 2.5，每笔至少 5 元。卖出印花税在 2023 年 8 月 28 日前为千分之一，此后为万分之五。单边滑点从 0.10% 加到 0.20% 时，其他费率不变。按自然日折算复合年化，夏普按日收益、每年 244 个交易日及零无风险利率计算。卡玛为年化收益除以最大回撤幅度。</p>
           <p class="mnote">五组排序使用同一段历史。事后挑出的这一组仍需前瞻验证，日均价也无法还原真实成交队列。<a href="#m_execution">查看五组模型的成交对照</a></p>
+        </details>
+      </div>
+      <div class="card" id="m_pair_live">
+        <h3>双账户每日模拟 · 各 10 万元</h3>
+        <p class="gist" id="m_pair_status" role="status">正在读取两账户的估值。</p>
+        <p class="sub" id="m_pair_date"></p>
+        <p class="mnote" id="m_pair_lag"></p>
+        <div class="grid" id="m_pair_values" hidden>
+          <div>
+            <table class="yt" aria-label="两个独立模拟账户的资产与收益">
+              <thead><tr><th scope="col">账户</th><th scope="col">原模型</th><th scope="col">融资重排</th></tr></thead>
+              <tbody id="m_pair_stats"></tbody>
+            </table>
+            <p class="mnote" id="m_pair_base"></p>
+          </div>
+          <div id="m_pair_plot" hidden>
+            <div class="chart" id="c_pair_live" role="img" aria-label="原模型和融资重排的每日费后净值"></div>
+          </div>
+        </div>
+        <p class="mnote">原模型对应上方历史年化 25.92% 的方案，融资重排对应 25.86% 的方案。两组都用融资余额变化调整排名，底层打分模型不同。跟踪使用按原方法重训的模型，权重与历史版本可能有差异。</p>
+        <p class="mnote">两户各用自有现金独立模拟，开户前的历史收益不计入。通常次晨按上一交易日收盘行情更新估值。错过盘前截止时间的名单和买单不补录。未接入实盘。</p>
+        <details class="more"><summary>两账户如何执行同一套规则</summary>
+          <p class="mnote">每个账户分两批，每批 5 万元、5 个名额，按周交替调整。信号确定后的首个交易日先卖出，收盘后按收盘价的 110% 预留买款，锁定整手股数。再下一个交易日按日均价加滑点模拟买入。若超出预留价或无法成交，跳过该笔。</p>
+          <p class="mnote">两边单边滑点均为 0.10%，买卖各收万分之 2.5 的佣金，每笔至少 5 元。卖出另收万分之五的印花税。累计收益以各自的 10 万元本金计算，最大回撤从开户以来的资产最高点计算。</p>
         </details>
       </div>
       <div id="m_g_model"></div>
@@ -2025,6 +2061,79 @@ function rotation() {
   }
 }
 
+// 双账户只读独立快照，历史回测和其他账户均不参与计算。
+let pairSeries = null;
+function validPair(p, today) {
+  if (!p || Object.keys(p).sort().join(',') !== 'dates,firstSignal,opened,original,reranked,version'
+      || p.version !== 1 || p.opened !== '2026-12-20') return false;
+  const {dates, original, reranked, firstSignal} = p;
+  const day = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && s >= p.opened && s <= today
+    && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+  if (firstSignal !== null && !day(firstSignal)) return false;
+  return [dates, original, reranked].every(Array.isArray) && dates.length === original.length
+    && dates.length === reranked.length && dates.every((d, i) => day(d) && d > (i ? dates[i - 1] : p.opened)
+      && [original[i], reranked[i]].every(v => Number.isFinite(v) && v > 0 && v <= 90071992547409
+        && Number(v.toFixed(2)) === v && (v === 100000 || (firstSignal && d > firstSignal))));
+}
+function renderPair(p) {
+  const {dates, original, reranked, firstSignal} = p, last = dates.at(-1);
+  const changed = dates.findIndex((d, i) => original[i] !== 100000 || reranked[i] !== 100000);
+  const active = changed >= 0, values = [original, reranked];
+  const assets = values.map(a => a.at(-1) ?? 100000);
+  const gap = Math.round(assets[1] * 100) - Math.round(assets[0] * 100);
+  const comparison = gap ? '融资重排的净资产比原模型' + (gap > 0 ? '多 ' : '少 ') + fx(Math.abs(gap) / 100, 2) + ' 元。'
+    : '两个账户的净资产相同。';
+  $('m_pair_status').textContent = active ? comparison : firstSignal
+    ? '已锁定首次信号，两账户净资产尚未变化。' : '两个模拟账户已建立，各有 10 万元初始现金，等待首次信号。';
+  $('m_pair_date').textContent = '开户日 ' + p.opened + (firstSignal ? ' · 首次信号日 ' + firstSignal : '')
+    + (last ? ' · 最新估值日 ' + last : ' · 尚无收盘估值');
+  $('m_pair_lag').textContent = D.asof > (last || p.opened) ? '行情已更新至 ' + D.asof + '，账户估值待更新。' : '';
+  const row = (label, cells) => h('tr', null, h('th', {scope:'row'}, label), cells.map(v => h('td', null, v)));
+  const rows = [row(active ? '净资产（元）' : '初始现金（元）', assets.map(v => fx(v, 2)))];
+  if (active) {
+    const drawdown = a => {
+      let high = 100000, loss = 0;
+      for (const v of a) {
+        high = Math.max(high, v);
+        loss = Math.min(loss, v / high - 1);
+      }
+      return pct(loss * 100);
+    };
+    rows.push(row('累计收益', assets.map(v => pct((v - 100000) / 1000))), row('最大回撤', values.map(drawdown)));
+    const start = Math.max(0, changed - 1);
+    pairSeries = {dates:dates.slice(start), nav:values.map(a => a.slice(start).map(v => v / 100000))};
+  }
+  $('m_pair_stats').replaceChildren(...rows);
+  $('m_pair_values').classList.toggle('g2', active);
+  $('m_pair_values').hidden = false;
+  $('m_pair_plot').hidden = !active;
+  $('m_pair_base').textContent = active ? '每日费后净值按净资产除以 10 万元计算。图中略去首次变化前的连续平线。' : '';
+  if (active) drawPair();
+}
+async function loadPair() {
+  try {
+    const r = await fetch('pair.json', {cache:'no-store'});
+    if (!r.ok) throw new Error();
+    const p = await r.json();
+    if (!validPair(p, new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10))) throw new Error();
+    renderPair(p);
+  } catch {
+    $('m_pair_status').textContent = '暂时无法读取双账户估值，请稍后刷新。';
+    $('m_pair_values').hidden = true;
+  }
+}
+function drawPair() {
+  if (!pairSeries) return;
+  const {dates, nav} = pairSeries;
+  const series = ['原模型', '融资重排'].map((name, i) => {
+    const color = css(i ? '--s2' : '--s3');
+    return line(name, nav[i], color, 2, {showSymbol:dates.length < 8,
+      lineStyle:{width:2, color, type:i ? 'solid' : 'dashed'}});
+  });
+  mk('c_pair_live', {xAxis:yearAxis(dates), grid:{left:55}, legend:{show:true}, series,
+    yAxis:{axisLabel:{formatter:v => v.toFixed(4)}}, tooltip:{valueFormatter:v => v.toFixed(5)}});
+}
+
 // ---------------- 盘中：每 10 分钟一份 live.json，收盘数据进来后自动隐藏
 let liveDrawn = null;
 async function loadLive() {
@@ -2377,6 +2486,7 @@ function drawCharts() {
       series: names.map((n, i) => line(n, ET.tracks[n].series, pal[i % pal.length], 1.8))});
   }
   guard('十万元账户曲线', drawCash);
+  guard('双账户模拟净值', drawPair);
   drawModels();
   guard('模型拆解', drawInsight);
   drawModelLab();
@@ -2753,6 +2863,7 @@ renderX();
 guard('图表', drawCharts);
 guard('轮动圈', rotation);
 loadLive();
+loadPair();
 // 版块第一次进入视野：顶线画出来、内容上浮一次（.mo 在 head 里按“是否减少动效”决定加不加）
 guard('入场', () => {
   window.__mo = true;
