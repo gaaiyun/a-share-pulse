@@ -466,6 +466,56 @@ def _valid_size_stress(block):
             abs(rows[0]['ann'] - rows[1]['ann'] - block['loss']) < .016)
 
 
+def valid_cash_review(block):
+    """核对冻结的三条账户曲线和 59 个启动月。仅允许日期及汇总数值。"""
+    curves = {'standard': (25.86, -29.00), 'stress': (22.29, -31.54), 'benchmark': (5.01, -45.82)}
+    if not isinstance(block, dict) or set(block) != {'dates', 'starts', *curves}:
+        return False
+    dates, starts = block['dates'], block['starts']
+    if not isinstance(dates, list) or len(dates) != 1656 or not isinstance(starts, list) or len(starts) != 59:
+        return False
+    try:
+        days = [date.fromisoformat(x) for x in dates]
+    except (ValueError, TypeError):
+        return False
+    if (days != sorted(set(days)) or dates != [x.isoformat() for x in days]
+            or dates[0] != '2020-01-02' or dates[-1] != '2026-11-04' or '2022-09-02' not in dates):
+        return False
+    for key, expected in curves.items():
+        values = block[key]
+        if not isinstance(values, list) or len(values) != len(days):
+            return False
+        peak, draw = 1., 0.
+        for day, value in zip(dates, values):
+            if key == 'benchmark' and day == '2022-09-02':
+                if value is not None:
+                    return False
+                continue
+            if type(value) not in (float, int) or not 0 < value < 20:
+                return False
+            peak = max(peak, value)
+            draw = min(draw, value / peak - 1)
+        annual = values[-1] ** (365.25 / ((days[-1] - days[0]).days + 1)) - 1
+        if (round(100 * annual, 2), round(100 * draw, 2)) != expected:
+            return False
+    tests = ('full10', 'full20', 'first10', 'first20')
+    passes = []
+    for i, row in enumerate(starts):
+        if not isinstance(row, dict) or set(row) != {'month', *tests}:
+            return False
+        if row['month'] != f'{2020 + i // 12}-{1 + i % 12:02d}':
+            return False
+        hits = []
+        for k in tests:
+            pair = row[k]
+            if (not isinstance(pair, list) or len(pair) != 2 or any(type(v) not in (float, int) for v in pair)
+                    or not -100 < pair[0] < 500 or not -100 < pair[1] <= 0):
+                return False
+            hits.append(pair[0] >= 20 and pair[1] >= -30)
+        passes.append(hits)
+    return [sum(col) for col in zip(*passes)] == [49, 18, 37, 35] and [all(x) for x in passes] == [False]*42 + [True]*17
+
+
 def valid_execution(block):
     """资金时序只接受固定的四组对照和两个窗口。禁止自由文本、逐股和逐账户数据。"""
     if not isinstance(block, dict) or set(block) != {'start', 'end', 'recentStart', 'models', 'rows'}:
@@ -662,6 +712,15 @@ def main():
     check_factor_audit(D.get('model'), html, problems)
     check_formula_recalc(D.get('model'), html, problems)
     check_insight(D.get('model'), html, problems)
+    account = D.get('cashReview')
+    if not valid_cash_review(account):
+        problems.append('十万元融资重排的净值、回撤、启动月份或公开字段异常')
+    elif (account != json.loads((ROOT / 'data' / 'cash_review.json').read_text(encoding='utf-8'))
+          or '"cashReview":' + json.dumps(account, separators=(',', ':')) not in html):
+        problems.append('十万元融资重排的页面数据与源文件不符')
+    for name in ('m_cash', 'c_cash', 'm_cash_stats', 'm_cash_years', 'm_cash_launch', 'm_cash_compare'):
+        if f'id="{name}"' not in html:
+            problems.append(f'首页缺少 {name}')
     if not valid_execution(D.get('executionReview')):
         problems.append('成交时序对照数据缺失、字段越界或计数不一致')
     for name in ('m_execution', 'm_execution_plot', 'm_execution_table', 'm_execution_controls'):

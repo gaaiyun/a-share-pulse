@@ -206,5 +206,41 @@ class ExecutionReviewTest(unittest.TestCase):
             row[key] = old
 
 
+class CashReviewTest(unittest.TestCase):
+    def setUp(self):
+        import json
+        file = Path(__file__).resolve().parents[1] / 'data' / 'cash_review.json'
+        self.data = json.loads(file.read_text(encoding='utf-8'))
+
+    def test_frozen_summary_and_no_private_fields(self):
+        self.assertTrue(check_site.valid_cash_review(self.data))
+        self.assertFalse(check_site.valid_cash_review(dict(self.data, portfolio=[])))
+        self.data['starts'][0]['code'] = 'hidden'
+        self.assertFalse(check_site.valid_cash_review(self.data))
+
+    def test_verified_paths_and_windows(self):
+        # 逐点核过的定版快照。保护年化、回撤和达标数捕捉不到的中间值。
+        import hashlib
+        import json
+        payload = json.dumps(self.data, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(payload).hexdigest(),
+                         '18d4415acc2dcdf42c4ec52f64f80865bf4c66db1d3d98ad6f8603abd2f955f5')
+
+    def test_no_gaps_or_substituted_dates(self):
+        for key in ('standard', 'stress', 'benchmark'):
+            for bad in (None, 'x', True, float('inf'), -1):
+                self.assertFalse(check_site.valid_cash_review(
+                    dict(self.data, **{key: [bad] + self.data[key][1:]})))
+        self.data['benchmark'][self.data['dates'].index('2022-09-02')] = 1.0
+        self.assertFalse(check_site.valid_cash_review(self.data))
+
+    def test_independent_checks(self):
+        for key in ('dates', 'standard', 'stress', 'benchmark', 'starts'):
+            self.assertFalse(check_site.valid_cash_review(dict(self.data, **{key: self.data[key][:-1]})))
+        self.assertFalse(check_site.valid_cash_review(dict(self.data, stress=self.data['standard'])))
+        self.data['starts'][0]['full20'] = [True, -10]
+        self.assertFalse(check_site.valid_cash_review(self.data))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -446,6 +446,29 @@ button,summary,a{-webkit-tap-highlight-color:transparent}
 .ex-grid div:last-child .ex-rail>i{background:var(--s3)}
 .ex-rail:after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--target);border-left:1px solid var(--ink2)}
 #m_execution_table td,#m_execution_table th{padding:8px}
+#model_sec #m_cash{scroll-margin-top:108px}
+#m_cash h3{font-size:19px}
+#m_cash .stat{margin:14px 0 22px}
+#m_cash .stat b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#m_cash .grid>*{min-width:0}
+#m_cash .yt{width:100%}
+#m_cash .yt :is(td,th){padding:8px 7px;white-space:nowrap}
+#m_cash .yt td:not(:first-child){font:13px var(--mono)}
+#m_cash_compare tr:nth-child(2){background:var(--panel2);font-weight:600}
+#m_cash_compare{margin-top:12px}
+#m_cash h4{font:600 16px/1.45 var(--serif);margin:0 0 7px}
+#m_cash .launch{border-top:1px solid var(--line2);padding-top:15px;margin-top:22px;align-items:start}
+#m_cash .launch p{margin-bottom:8px}
+#m_cash label{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink2)}
+#m_cash select{font:14px var(--mono);background:var(--bg);color:var(--ink);padding:5px 9px;border:1px solid var(--line2)}
+#m_cash .launch a,#m_pair_note a{color:var(--cyan);text-underline-offset:3px}
+#m_cash .launch .yt :is(td,th){font-size:12px;padding:7px 5px}
+#m_cash .launch caption{text-align:left;color:var(--ink2);padding-bottom:5px;font-size:13px}
+@media(max-width:720px){
+  #m_cash .yt :is(td,th){padding:7px 5px;font-size:12px}
+  #m_cash .stat b{font-size:26px}
+  #m_cash .grid{gap:20px}
+}
 @media(max-width:600px){
   .ex-grid{grid-template-columns:80px repeat(2,minmax(0,1fr));column-gap:12px}
   .ex-grid+.ex-grid{font-size:13px;padding:10px 0}
@@ -701,7 +724,7 @@ tr.sum td{border-top:1px solid var(--ink)}
 
     <div class="mpart" id="mt_sum">
       <p class="verdict" id="m_lead"></p>
-      <p class="mnote" id="m_margin_link" hidden>融资倾斜　<a href="#m_curves">选股超额</a>　<a href="#m_margin">10 万元账户</a>　<a href="#m_mechanism">集中持仓归因</a>　<a href="#m_stress">2016 年起压力测试</a></p>
+      <p class="mnote" id="m_margin_link" hidden>融资研究　<a href="#m_cash" id="m_cash_link">10 万元融资重排</a>　<a href="#m_curves">分散选股超额</a>　<a href="#m_margin">留仓规则</a>　<a href="#m_mechanism">集中持仓归因</a>　<a href="#m_stress">2016 年起压力测试</a></p>
       <div class="scroll" id="m_lead_wrap" hidden><table class="yt mt bst" id="m_lead_tb"></table></div>
       <p class="mnote" id="m_lead_note" hidden></p>
       <div class="grid g23">
@@ -810,6 +833,44 @@ tr.sum td{border-top:1px solid var(--ink)}
 
     <div class="mpart" id="mt_model">
       <header class="ph"><span class="num">10.2</span><h3>选股模型</h3></header>
+      <div class="card" id="m_cash" hidden>
+        <h3>10 万元账户 · 融资重排</h3>
+        <p class="gist" id="m_cash_gist"></p>
+        <div class="stat" id="m_cash_stats"></div>
+        <div class="grid g32">
+          <div>
+            <div class="tabs" id="m_cash_tabs" role="group" aria-label="切换十万元账户曲线">
+              <button type="button" class="on" data-view="net" aria-pressed="true">净值</button>
+              <button type="button" data-view="draw" aria-pressed="false">回撤</button>
+            </div>
+            <p class="sub" id="m_cash_sub"></p>
+            <div class="chart" id="c_cash" role="img" aria-label="融资重排、滑点翻倍和中证1000ETF的每日净值与回撤"></div>
+          </div>
+          <div>
+            <h4>分年收益</h4><p class="sub">按年复利计算，2026 年只计至 11 月 4 日。</p>
+            <div class="scroll"><table class="yt mt" id="m_cash_years" aria-label="各年账户绝对收益率"></table></div>
+            <p class="mnote" id="m_cash_recovery"></p>
+          </div>
+        </div>
+        <p class="gist">同样用 10 万元分两批、提前确定股数，原模型费后年化 25.92%，最大回撤 −37.53%。融资重排的年化低 0.06 个百分点，最大回撤少了 8.54 个百分点。</p>
+        <div class="scroll"><table class="yt mt" id="m_cash_compare" aria-label="融资重排、滑点压力与宽基持有对比"></table></div>
+        <p class="mnote">股票收益已扣佣金、印花税和滑点。中证1000ETF 按复权收盘价持有，计入份额合并，不另扣买卖费用。2022 年 9 月 2 日停牌，图中留空。两种投资的风险不同。</p>
+        <div class="grid g32 launch">
+          <div>
+            <h4>换个月份从现金开始，结果如何？</h4>
+            <p class="gist" id="m_cash_stability"></p>
+            <label>选择启动月<select id="m_cash_launch" aria-controls="m_cash_window"></select></label>
+            <p class="mnote" id="m_cash_restart"></p>
+          </div>
+          <div class="scroll" aria-live="polite"><table class="yt mt" id="m_cash_window" aria-label="从选定月份首个交易日起，以两档滑点和两段期限复算"></table></div>
+        </div>
+        <details class="more"><summary>选股、成交与费用怎么算</summary>
+          <p class="mnote">先选价量排名前 100 的股票，再把价量排名和融资余额近 20 个交易日增量占流通市值的排名各按一半权重合并。融资数据滞后一个交易日。账户只用自有现金，不借钱买股。</p>
+          <p class="mnote">10 万元分成两批，每批 5 万元、5 个名额，交替调整。原持仓仍在前 30 名可继续持有。每批同一行业最多一只，两批可持有同一只。排定名单后的第一个交易日先卖出，收盘后按收盘价的 110% 预留资金，提前锁定 100 股的整数倍。再下一个交易日按日均价加滑点模拟买入。超出预留价或无法买入就跳过，不递补。预留价只用于计算可买股数。</p>
+          <p class="mnote">佣金双边万分之 2.5，每笔至少 5 元。卖出印花税在 2023 年 8 月 28 日前为千分之一，此后为万分之五。单边滑点从 0.10% 加到 0.20% 时，其他费率不变。按自然日折算复合年化，夏普按日收益、每年 244 个交易日及零无风险利率计算。卡玛为年化收益除以最大回撤幅度。</p>
+          <p class="mnote">五组排序使用同一段历史。事后挑出的这一组仍需前瞻验证，日均价也无法还原真实成交队列。<a href="#m_execution">查看五组模型的成交对照</a></p>
+        </details>
+      </div>
       <div id="m_g_model"></div>
       <div class="card"><h3>各模型自己的口径：比股票池多赚多少</h3><p class="gist" id="m_table_say"></p>
         <div class="scroll"><table class="yt mt" id="m_table"></table></div>
@@ -1176,6 +1237,7 @@ function texts() {
     const txt = 'font-family:var(--cjk);text-align:left';
     const say = (id, t) => { const el = $(id); if (el) el.textContent = t || ''; };
     const POINTS = [], GLOSS = new Map();   // 结论那一节的“六块各一句”和名词表，下面各块边画边攒
+    guard('十万元融资重排', renderCash);
 
     // ---- 各模型自己的口径
     $('m_spec').append(...[
@@ -1312,8 +1374,9 @@ function texts() {
     if (BE?.stress && MM.stats.tilt) guard('融资长历史', () => {
       const a = MM.stats.tilt, b = MM.stats.neutral;
       $('m_focus').hidden = false;
-      $('m_pair_note').textContent = '持股分散时，加融资排名没有带来增量：两批各 50 只、前 200 名留仓，融资倾斜的年化超额为 ' + pct(a.ex * 100) + '，同版价量为 ' + pct(b.ex * 100) + '。增量只出现在约 10 只的集中账户，见上方「10 万元账户」和下方「集中持仓」两节。两者使用同一组逐年预测，只改变排序；原 NN3 采用另一版本。融资规则用这段历史研究过，仍需前瞻验证。';
+      $('m_pair_note').textContent = '下图按两批各 50 只、前 200 名留仓计算。相对股票池等权，融资倾斜的年化超额为 ' + pct(a.ex * 100) + '，同版价量为 ' + pct(b.ex * 100) + '。两者使用同一组逐年预测，只改变排序。原 NN3 采用另一版本。上方 10 万元账户只设 10 个名额，展示的是账户绝对收益。';
       const crash = BE.crash;
+      if (!$('m_cash').hidden) $('m_pair_note').append(' ', h('a', {href:'#m_cash'}, $('m_cash_link').textContent + '，看费后净值与回撤'));
       const s0 = BE.stress[0];
       $('m_stress_say').textContent = '换一套模型、拉长到 2016 年，持 10 只时融资排名仍略占优，但不显著：' + s0.period + '融资年化 ' + pct(s0.tilt) + '，原排序 ' + pct(s0.base) + '，全期和两个分段的收益差区间都包含零。其中 2018 年熊市，加入融资排名后全年 ' + pct(crash.mg) + '，原排序 ' + pct(crash.base) + '。';
       $('m_stress_tb').append(h('thead', null, h('tr', null, ...['区间','融资年化','原排序年化','融资最大回撤','原排序最大回撤','年化日均差 95% 区间'].map(k => h('th', null, k)))),
@@ -2313,6 +2376,7 @@ function drawCharts() {
     mk('c_etf', {xAxis: {data: ET.dates}, legend: {type: 'scroll', top: 0, left: 0, itemWidth: 14, itemHeight: 3, icon: 'path://M0,0 L16,0 L16,3 L0,3 Z', textStyle: {color: css('--ink2'), fontSize: 11}}, grid: {top: 30},
       series: names.map((n, i) => line(n, ET.tracks[n].series, pal[i % pal.length], 1.8))});
   }
+  guard('十万元账户曲线', drawCash);
   drawModels();
   guard('模型拆解', drawInsight);
   drawModelLab();
@@ -2359,6 +2423,100 @@ function drawCharts() {
       series: [{type: 'bar', data: SS.map(x => ({value: x.med, itemStyle: {color: x.med >= 0 ? up : down, opacity: x.m === M ? 1 : .4, borderRadius: 2}})), barWidth: '64%'}]}); }
   });
   drawLive();
+}
+
+// 现金账户单列。分散模型用周频相对收益，这里从每日净值复算绝对收益。
+function cashPath(name, nav) {
+  const dates = D.cashReview.dates, years = {}, returns = [];
+  let last = 1, high = 1;
+  const draw = nav.map((v, i) => {
+    if (v === null) return null;
+    returns.push(v / last - 1);
+    years[dates[i].slice(0, 4)] = v;
+    last = v; high = Math.max(high, v);
+    return (v / high - 1) * 100;
+  });
+  const days = (Date.parse(dates.at(-1)) - Date.parse(dates[0])) / 86400000 + 1;
+  const annual = (last ** (365.25 / days) - 1) * 100;
+  const loss = Math.min(...draw.filter(v => v !== null));
+  const mean = returns.reduce((a, v) => a + v, 0) / returns.length;
+  const sd = Math.sqrt(returns.reduce((a, v) => a + (v - mean) ** 2, 0) / (returns.length - 1));
+  const sharpe = mean * Math.sqrt(244) / sd;
+  let base = 1;
+  for (const y of Object.keys(years)) {
+    const end = years[y]; years[y] = (end / base - 1) * 100; base = end;
+  }
+  return {name, nav, draw, last, years, annual, loss, sharpe};
+}
+function renderCash() {
+  const r = D.cashReview;
+  if (!r) return;
+  const paths = [cashPath('融资重排', r.standard), cashPath('滑点翻倍', r.stress), cashPath('中证1000ETF', r.benchmark)];
+  const [a, b] = paths, d = r.dates, rate = x => x.toFixed(2) + '%';
+  $('m_cash').hidden = false;
+  $('m_cash_link').textContent = '10 万元融资重排 · 年化 ' + rate(a.annual);
+  $('m_cash_gist').textContent = d[0] + ' 至 ' + d.at(-1) + '，两批各 5 万元、各 5 个名额，在买入前一天收盘后确定股数。历史回测费后年化 '
+    + rate(a.annual) + '，单边滑点从 0.10% 加到 0.20% 后降至 ' + rate(b.annual)
+    + '，最大回撤扩大到 ' + rate(b.loss) + '。这套方案是看过五组回测后选出的，尚未用于实盘。';
+  const metric = (label, value) => h('div', null, h('span', null, label), h('b', null, value));
+  $('m_cash_stats').replaceChildren(metric('费后复合年化', rate(a.annual)), metric('最大回撤', rate(a.loss)),
+    metric('期末净值', a.last.toFixed(4)), metric('期末资产', (a.last * 10).toFixed(2) + ' 万元'));
+  const head = labels => h('thead', null, h('tr', null, labels.map(s => h('th', {scope:'col'}, s))));
+  $('m_cash_years').replaceChildren(head(['年份', '融资重排', '滑点翻倍', '中证1000ETF']),
+    h('tbody', null, Object.keys(a.years).map(y => h('tr', null, h('td', null, y),
+      ...paths.map(x => h('td', {class:cls(x.years[y])}, pct(x.years[y])))))));
+  const trough = a.draw.indexOf(a.loss), peak = Math.max(...a.nav.slice(0, trough));
+  const recovery = a.nav.findIndex((v, i) => i > trough && v >= peak);
+  $('m_cash_recovery').textContent = '账户从 ' + d[a.nav.indexOf(peak)] + ' 的高点回落，' + d[trough]
+    + ' 跌至谷底，' + d[recovery] + ' 才收复前高。';
+  $('m_cash_compare').replaceChildren(head(['同区间对照', '复合年化', '最大回撤', '夏普', '卡玛', '最差自然年', '期末净值']),
+    h('tbody', null, [paths[2], a, b].map(x => {
+      const worst = Object.keys(x.years).filter(y => y !== '2026').sort((i, j) => x.years[i] - x.years[j])[0];
+      return h('tr', null, h('td', null, x.name), ...[rate(x.annual), rate(x.loss), x.sharpe.toFixed(2),
+        (x.annual / -x.loss).toFixed(2), worst + '  ' + rate(x.years[worst]), x.last.toFixed(4)].map(v => h('td', null, v)));
+    })));
+  const cases = [['full10','至 2026-11-04','0.10%'], ['full20','至 2026-11-04','0.20%'],
+    ['first10','前 480 个交易日','0.10%'], ['first20','前 480 个交易日','0.20%']];
+  const pass = ([annual, loss]) => annual >= 20 && loss >= -30;
+  const hits = r.starts.filter(s => cases.every(([key]) => pass(s[key])));
+  $('m_cash_stability').textContent = r.starts.length + ' 个启动月中，只有 ' + hits.length + ' 个在两档滑点、两段期限下都达到年化至少 20%、最大回撤不超过 30% 的目标，低于预设的 40 个。达标起点集中在 '
+    + hits[0].month + ' 至 ' + hits.at(-1).month + '。各窗口大幅重叠，不能当作独立试验。';
+  const select = $('m_cash_launch');
+  select.replaceChildren(...r.starts.map((s, i) => h('option', {value:i}, s.month)));
+  select.value = String(r.starts.findIndex(s => s.month === '2022-01'));
+  select.onchange = () => {
+    const s = r.starts[+select.value];
+    const ix = d.findIndex(x => x.startsWith(s.month));
+    const days = (Date.parse(d.at(-1)) - Date.parse(d[ix])) / 86400000 + 1;
+    const carry = ((a.last / (a.nav[ix - 1] ?? 1)) ** (365.25 / days) - 1) * 100;
+    $('m_cash_restart').textContent = d[ix] + ' 起，单边滑点 0.10%，'
+      + (ix ? '沿用原持仓的年化为 ' + rate(carry) + '，重新投入 10 万元现金为 ' : '首月以 10 万元现金启动，年化为 ')
+      + rate(s.full10[0]) + '。';
+    $('m_cash_window').replaceChildren(h('caption', null, s.month + ' 首个交易日 · 10 万元现金起步'),
+      head(['期限', '单边滑点', '年化', '最大回撤']),
+      h('tbody', null, cases.map(([key, label, slip]) => h('tr', null, h('td', null, label), h('td', null, slip),
+        h('td', null, rate(s[key][0])), h('td', null, rate(s[key][1]))))));
+  };
+  select.onchange();
+  $('m_cash_tabs').onclick = e => {
+    const button = e.target.closest('button[data-view]'); if (!button) return;
+    for (const x of $('m_cash_tabs').children) {
+      x.classList.toggle('on', x === button); x.setAttribute('aria-pressed', String(x === button));
+    }
+    drawCash();
+  };
+}
+function drawCash() {
+  const r = D.cashReview;
+  if (!r || $('m_cash').hidden) return;
+  const draw = $('m_cash_tabs').querySelector('.on').dataset.view === 'draw';
+  $('m_cash_sub').textContent = draw ? '每日净值相对历史最高点的跌幅，回到 0 表示收复前高。' : '日频 · 初始净值为 1，三条曲线均为账户绝对净值。';
+  const series = [['融资重排', r.standard, '--s2', 2.6], ['滑点翻倍', r.stress, '--s3', 1.7], ['中证1000ETF', r.benchmark, '--ink3', 1.5]]
+    .map(([name, nav, c, w], i) => line(name, draw ? cashPath(name, nav).draw : nav, css(c), w,
+      {connectNulls:false, lineStyle:{color:css(c), width:w, type:i === 2 ? 'dashed' : 'solid'}}));
+  mk('c_cash', {xAxis:yearAxis(r.dates), grid:{left:44}, legend:{show:true}, series,
+    yAxis:draw ? {max:0, axisLabel:{formatter:'{value}%'}} : {axisLabel:{formatter:v => v.toFixed(1)}},
+    tooltip:{valueFormatter:v => v == null ? '—' : draw ? v.toFixed(2) + '%' : v.toFixed(4)}});
 }
 
 // 三套模型的曲线：累计超额（÷ 股票池等权）或净值，两个视图共用一张图
