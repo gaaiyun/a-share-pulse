@@ -1,45 +1,65 @@
 {
- "date": "2026-12-18",
- "at": "2026-12-19 02:23",
- "wave": "morning",
- "next": "2026-12-21",
+ "date": "2026-12-21",
+ "at": "2026-12-22 03:51",
+ "wave": "close",
+ "next": "2026-12-22",
  "ok": 15,
  "total": 15,
  "steps": [
   {
    "step": "指数日线",
    "ok": true,
-   "sec": 4.9
+   "sec": 4.0
+  },
+  {
+   "step": "乐咕估值与宽度",
+   "ok": true,
+   "sec": 20.4
+  },
+  {
+   "step": "两融账户",
+   "ok": true,
+   "sec": 15.8
+  },
+  {
+   "step": "国债收益率",
+   "ok": true,
+   "sec": 3.3
   },
   {
    "step": "涨停池回填",
    "ok": true,
-   "sec": 4.8
+   "sec": 5.2
   },
   {
    "step": "新浪全市场截面",
    "ok": true,
-   "sec": 78.7
+   "sec": 55.5
   },
   {
    "step": "当日涨停池",
    "ok": true,
-   "sec": 4.2
+   "sec": 4.5
   },
   {
    "step": "行业与概念板块",
    "ok": true,
-   "sec": 4.7
+   "sec": 3.9
   },
   {
    "step": "龙虎榜",
    "ok": true,
-   "sec": 4.7
+   "sec": 4.1
+  },
+  {
+   "step": "上交所宽基ETF份额",
+   "ok": true,
+   "sec": 4.2
   },
   {
    "step": "赚钱效应(乐咕)",
    "ok": true,
-   "sec": 0.9
+   "sec": 1.0
   },
   {
    "step": "财报与股东户数",
@@ -49,37 +69,17 @@
   {
    "step": "解禁",
    "ok": true,
-   "sec": 3.2
+   "sec": 8.3
   },
   {
    "step": "新股与股息率",
    "ok": true,
-   "sec": 6.2
+   "sec": 7.8
   },
   {
    "step": "全市场聚合",
    "ok": true,
-   "sec": 2.4
-  },
-  {
-   "step": "两融账户",
-   "ok": true,
-   "sec": 13.5
-  },
-  {
-   "step": "乐咕估值与宽度",
-   "ok": true,
-   "sec": 16.9
-  },
-  {
-   "step": "国债收益率",
-   "ok": true,
-   "sec": 3.9
-  },
-  {
-   "step": "上交所宽基ETF份额",
-   "ok": true,
-   "sec": 1.2
+   "sec": 3.1
   }
  ]
 }
